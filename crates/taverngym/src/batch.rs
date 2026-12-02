@@ -114,8 +114,13 @@ fn advance(g: &mut Game, controlled: &[PlayerId]) {
     }
 }
 
-/// Run `f` on consecutive chunks of `items` (and the matching chunks of `outs`, `per`
-/// entries per item) on up to `threads` worker threads.
+/// Run `f` on every item of `items` (and the matching `per` entries of `outs`) on up to
+/// `threads` worker threads. `f` gets the item's index and one-item slices.
+///
+/// Games differ a lot in cost (a late-game combat can take a hundred times a quiet turn), so the
+/// workers take the next game as soon as they are free instead of owning a fixed block of games;
+/// otherwise the slowest block decides the speed of the whole step. Every game is computed on its
+/// own, so the result does not depend on which worker ran it, nor on `threads`.
 fn par_chunks<T: Send, O: Send>(
     threads: usize,
     items: &mut [T],
@@ -127,19 +132,23 @@ fn par_chunks<T: Send, O: Send>(
     if n == 0 {
         return;
     }
-    let chunk = n.div_ceil(threads.clamp(1, n));
-    if chunk >= n {
+    let workers = threads.clamp(1, n);
+    if workers == 1 {
         f(0, items, outs);
         return;
     }
+    let queue = std::sync::Mutex::new(items.iter_mut().zip(outs.chunks_mut(per)).enumerate());
     std::thread::scope(|s| {
-        let jobs: Vec<_> = items
-            .chunks_mut(chunk)
-            .zip(outs.chunks_mut(chunk * per))
-            .enumerate()
-            .map(|(i, (it, out))| {
-                let f = &f;
-                crate::workers::spawn(s, move || f(i * chunk, it, out))
+        let jobs: Vec<_> = (0..workers)
+            .map(|_| {
+                let (f, queue) = (&f, &queue);
+                crate::workers::spawn(s, move || {
+                    loop {
+                        let next = queue.lock().expect("game queue").next();
+                        let Some((i, (item, out))) = next else { break };
+                        f(i, std::slice::from_mut(item), out);
+                    }
+                })
             })
             .collect();
         for j in jobs {
