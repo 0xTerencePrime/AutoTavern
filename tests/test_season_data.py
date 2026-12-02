@@ -116,3 +116,20 @@ def test_returning_spell_dependencies_use_the_new_season_values():
     assert (sanctify["cost"], sanctify["tier"]) == (1, 4)
     assert "+4 Attack" in sanctify["text"]
     assert "+4" in sanctify["text_alt_zh"]
+
+
+def test_deferred_client_differences_never_touch_the_available_season_pool():
+    """60 client/engine field differences were deliberately not imported (outside the audited
+    scope). That is only safe while none of the gameplay-affecting ones (atk, hp, tier, cost)
+    can be drawn this season. If a card with such a difference is ever made available, this
+    fails: import its client values (and review its script) before enabling it."""
+    audit = json.loads((ROOT / "docs/patch_37_2/client_258741.audit.json").read_text(encoding="utf8"))
+    roots = [json.loads(line) for line in (ROOT / "docs/patch_37_2/pool.roots.jsonl").read_text(encoding="utf8").splitlines()]
+    available = set()
+    for r in roots:
+        if r["status"] == "available_preview":
+            available |= {r["card_id"], r["card_id"] + "_G"}
+    assert len(audit["deferred_fields"]) == 60
+    numeric = [d["id"] for d in audit["deferred_fields"] if {"atk", "hp", "tier", "cost"} & set(d["differences"])]
+    assert numeric, "audit no longer lists numeric differences; update this guard"
+    assert not [i for i in numeric if i in available], "deferred numeric difference is in the season pool"
