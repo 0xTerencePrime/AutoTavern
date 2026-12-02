@@ -29,3 +29,8 @@ def test_render_marks_verdict_and_failure_details():
 def test_render_pass():
     ok = dict(SAMPLE, passed=True, stages=[SAMPLE["stages"][0]])
     assert "### Acceptance: PASS" in post_report.render(ok)
+
+
+def test_missing_report_is_rendered_as_a_failure():
+    md = post_report.render(post_report.missing_report(), "abcdef1234567")
+    assert "### Acceptance: FAIL" in md and "produced no report" in md
