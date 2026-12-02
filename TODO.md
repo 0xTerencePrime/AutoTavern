@@ -19,5 +19,6 @@ Status: `OPEN` (can be worked now) · `BLOCKED` (needs evidence or a decision fr
 | T10 | OPEN | Benchmark | TavernBench (960 tasks) still targets 36.6.3; no Season 15 task set or model results exist. Tool-use scenes saved under 36.6.3 report `state_incompatible` under the Season 15 engine. | Design and generate a Season 15 task set (generators are not part of this repo). |
 | T11 | DONE | Process | Acceptance job added to the GitHub workflow (`python ci/acceptance.py --strict`). | Verify the first remote run; this environment cannot read Actions results. |
 | T12 | OPEN | Data | Policy tags such as `USER-S15-0003` remain in `docs/patch_37_2/*.jsonl` as opaque identifiers; the ledger they point to is not published. | Replace with public issue numbers once an issue tracker is used. |
+| T13 | BLOCKED | Data | No official 37.2 patch notes or post-258741 hotfix notes could be found online on 2026-12-02 (only 37.0.2 notes are indexed), so the card data rests on the pinned client build and the reviewed overlay. | When Blizzard publishes the 37.2 notes or a newer build ships: diff against `tools/overlays/37.2.json`, re-run `tools/import_client.py`, then `python ci/acceptance.py`. |
 
 When you close an item, change its status to `DONE` in the same commit that fixes it, and mention the test that guards it.
