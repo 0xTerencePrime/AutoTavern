@@ -81,7 +81,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 listens: ev::SUMMONED,
                 on_event: Some(|c, me, e| {
                     if c.combat
-                        && matches!(e, Event::Summoned { side, eid } if *side == me.side && c.minion(*eid).is_some_and(|m| m.is(Races::MECH)))
+                        && matches!(e, Event::Summoned { side, eid } if *side == me.side && *eid != me.eid && c.minion(*eid).is_some_and(|m| m.is(Races::MECH)))
                     {
                         c.buff(me.eid, 2 * me.g(), 0);
                         c.give_kw(me.eid, Kw::DIVINE_SHIELD);

@@ -320,6 +320,27 @@ fn deflect_only_gains_attack_and_shield_from_friendly_combat_mechs() {
 }
 
 #[test]
+fn deflect_o_bot_does_not_trigger_on_its_own_reborn() {
+    // Confirmed by the maintainer: its own Reborn summon does not count.
+    for gold in [false, true] {
+        let mut g = game(373120);
+        let mut m = minion(&mut g, 0, form("BGS_071", gold));
+        let base_atk = m.atk;
+        m.give(Kw::REBORN);
+        let old = m.eid;
+        let mut c = Ctx::new(&mut g, [vec![m], vec![]], [Some(0), None], true);
+        c.boards[0][0].destroyed = true;
+        c.resolve_deaths();
+        assert_eq!(c.boards[0].len(), 1, "it came back");
+        assert_ne!(c.boards[0][0].eid, old, "as a new body");
+        assert_eq!(
+            c.boards[0][0].atk, base_atk,
+            "its own Reborn must not trigger it"
+        );
+    }
+}
+
+#[test]
 fn earthsong_plays_base_gems_plus_one_repeat_for_every_distinct_bonus_keyword() {
     for gold in [false, true] {
         let mut g = game(373110);
