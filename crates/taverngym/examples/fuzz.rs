@@ -231,7 +231,7 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool
                     t,
                 );
                 if cfg.record_log {
-                    for l in g.log.iter().rev().take(80).rev() {
+                    for l in g.log.iter().rev().take(4000).rev() {
                         println!("   {l}");
                     }
                 }
