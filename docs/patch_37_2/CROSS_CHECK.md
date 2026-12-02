@@ -31,3 +31,17 @@ same upstream), was read as untrusted data and compared with this repository. No
 | Eternus | skips turn 1 for the Major Timewarp, bought cards locked until 45 Gold is spent | same (45 Gold) |
 
 Two derivations that coincide do not prove the server does the same, but nothing contradicts them.
+
+## Second source: Gallo13th/HSBRSIM (37.2.0.258741 data upgrade, read-only, not executed)
+
+It does implement Season 15: its `docs/UPGRADE_37_2_0.md` documents an engine data upgrade to client 37.2.0.258741 (4293 cards), with a training stack on top.
+
+| Item | Result |
+| --- | --- |
+| Murcules, Razorfen Flapper, Conveyor Construct | Also absent from its minion pool: an independent second confirmation of the quarantine above (Wakatsuki's data agrees too) |
+| Pool sizes (ours / Wakatsuki / HSBRSIM) | minion 239 / 239 / 256, spell 74 / 74 / 77, hero 118 / 118 / 120, tier 7 12 / 12 / 12, Timewarp 203 / 206 / 277, trinket 214 / 216 / 234 |
+| Its 17 extra minions | 12 are tier-7 minions (Captain Sanders, Stone Age Slab, Sha of Fear, The Last One Standing, ...) that carry the client pool flag but are not in the regular pool, plus 5 Dark Paradox variants (Dark Paradox is on the official removed list) |
+| Its 75 extra Timewarp cards | 24 are listed as removed in the official change list, 49 are not mentioned there (client flag only), 2 are new/returning cards we hold out. Looks like the raw client flag, not the effective pool; not adopted |
+| Only theirs: Recurring Nightmare (BG26_055), Primalfin Lookout | Not in the official change list; open (TODO T22) |
+
+Conclusion: no change to our pool beyond the three quarantined minions; everything else it differs on is either the raw client flag or already open in TODO.

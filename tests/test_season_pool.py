@@ -25,7 +25,7 @@ def test_season_preset_keeps_defaults_and_static_pool_features_separate():
     assert (a[rows["BG36_181"], pool], b[rows["BG36_181"], pool]) == (1, 0)
     assert (a[rows["PREVIEW_DBF_134521"], pool], b[rows["PREVIEW_DBF_134521"], pool]) == (0, 1)
     assert b[rows["PREVIEW_DBF_134533"], pool] == 1  # E44 resolves golden picture and relation
-    assert b[rows["PREVIEW_DBF_135985"], pool] == 0  # Ooze growth scope remains a candidate
+    assert b[rows["PREVIEW_DBF_135985"], pool] == 1  # Ominous Ooze released after the 2026-12-02 maintainer answer
     assert b[rows["BG33_809"], pool] == 1  # E45: official golden record and art now available
     assert cfg["dark_gift_uses"] == 0
     with pytest.raises(ValueError):
