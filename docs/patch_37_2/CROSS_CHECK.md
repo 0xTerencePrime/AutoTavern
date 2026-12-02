@@ -21,6 +21,13 @@ same upstream), was read as untrusted data and compared with this repository. No
 | Only ours: Timewarped Master Thief | Needs the previous game's warband; we take it as an input, they omit it | None |
 | Text snapshots differ ("Once you have space" vs "When you have space", "cast" vs "play" in Wandering Willbreaker) | Different snapshots of the client text | Open: which one 258741 has (TODO T13) |
 
-## Rules they document as assumptions (to compare with ours)
-Resilient does not reduce Cleave splash by default; tripling incomplete Missions keeps the highest progress;
-Eternus' bought cards stay locked until 45 Gold is spent; Deities awaken where the most recent Aberration died.
+## Rules they document as assumptions, compared with ours: all agree
+| Rule | Theirs | Ours |
+| --- | --- | --- |
+| Resilient | halves damage taken when attacked, rounded up; does not reduce Cleave splash (configurable) | same: only the directly attacked defender is halved (`combat.rs`) |
+| Cleave and Venomous | splash targets are no longer killed by Venomous | same: Venomous only affects the directly attacked minion |
+| Where a Deity awakens | at the board position of the most recent Aberration death | same (`Ctx::deity_position`) |
+| Tripling Missions | a completed Mission resets; incomplete ones keep the highest progress | same (`merge_mission`; test `golden_mission_uses_the_existing_unfinished_progress_convention`) |
+| Eternus | skips turn 1 for the Major Timewarp, bought cards locked until 45 Gold is spent | same (45 Gold) |
+
+Two derivations that coincide do not prove the server does the same, but nothing contradicts them.
