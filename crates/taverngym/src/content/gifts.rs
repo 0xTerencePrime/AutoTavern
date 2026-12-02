@@ -651,6 +651,9 @@ pub fn gift_fits(
             | ("BG36_MidGameEffect_000t15", "BG36_360t5")
             | ("BG36_MidGameEffect_000t60", "BG36_849")
             | ("BG36_MidGameEffect_000t79", "BG34_405")
+            // Amalgamation ("has all minion types") makes Kangor's Apprentice a Mech: it would
+            // summon copies of itself without end (found by the fuzzer; removed on request).
+            | ("BG36_MidGameEffect_000t22", "BGS_012")
     ) {
         return false;
     }
