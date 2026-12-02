@@ -44,9 +44,7 @@ fn compare(a: &mut Game, b: &mut Game, rng: &mut Rng, steps: usize) -> Option<St
                 "step {step}: legal masks of p{p} differ after reload"
             ));
         }
-        let Some(act) = pick(a, p, rng) else {
-            return None;
-        };
+        let act = pick(a, p, rng)?;
         let (ra, rb) = (a.apply_index(p, act), b.apply_index(p, act));
         if ra != rb {
             return Some(format!("step {step}: results differ {ra:?} vs {rb:?}"));
