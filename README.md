@@ -21,7 +21,7 @@ implementation of the live season. English card text takes precedence when local
 | Rust / Python package | `1.2.0-dev.3743` / `1.2.0.dev3743` |
 | Client / rule identity | `37.2.0.258741` / `37.2-preview.22` |
 | Card definitions | 4,290; 4,291 embedding rows including the empty sentinel |
-| Reviewed offer roots | 865: 858 available, 5 evidence quarantines, 2 official bans |
+| Reviewed offer roots | 865: 860 available, 3 cross-check holds, 2 official bans |
 | Learning interface | 245 actions, 3,857 dense features, 124 card-index slots |
 | Historical TavernBench | 960 tasks; 368-task evaluation subset |
 

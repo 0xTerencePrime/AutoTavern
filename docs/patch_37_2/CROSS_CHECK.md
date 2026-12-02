@@ -1,0 +1,26 @@
+# Cross-check against an independent Season 15 implementation (2026-12-02)
+
+Another implementation of the same patch, `Wakatsuki-0119/AutoTavern` branch `sim-37.2` (one commit, built on the
+same upstream), was read as untrusted data and compared with this repository. Nothing of it was executed or copied.
+
+## What agrees
+- Both card tables have the same 4286 `dbf` entries (ours adds 4 generated tokens). Names, attack, health and armor of
+  every common card are identical; races and the golden/normal links are identical after normalising order and ids.
+- Effective pools: heroes 118 = 118, Tavern spells 74 = 74, tier 7 12 = 12; regular minions 239 vs 239 (236 shared);
+  Timewarp 201 vs 206 (200 shared).
+- The same hero lobby changes, trinket offers and Dark Gifts off, Resilient replacing Stealth in the bonus keywords,
+  Dark Paradox rotated out.
+
+## What differed, and what was done
+| Difference | Evidence | Change |
+| --- | --- | --- |
+| In our minion pool, not theirs: Murcules, Razorfen Flapper, Conveyor Construct | Their data uses the live client's `IS_BACON_POOL_MINION`; hsbg.cards lists Murcules as removed in 37.2; the official count is 113 removed minions and our list has 108 | Quarantined (`absent_from_live_pool_2026_12_02:cross_check`) and guarded by `removed_cards_not_in_pool.rs` |
+| In their pool, quarantined here: Deflect-o-Bot, Ominous Ooze, Sickly Ooze, Timewarped Rot, Timewarped Acolyte | Official early look lists the Ooze cards and Deflect-o-Bot as Season 15 content; the reasons for the quarantine were answered (see TODO T1, T2, T3) | Made available |
+| In their pool, not ours: Power of Sylvanas, Timewarped Looter | Disabled by the official hotfix of 2026-12-01 (E48), which their snapshot may predate | Stay quarantined |
+| Only theirs: Timewarped Murcules, Timewarped Nest Swarmer | Our change list does not mention them; eligibility unknown | Open (TODO T13) |
+| Only ours: Timewarped Master Thief | Needs the previous game's warband; we take it as an input, they omit it | None |
+| Text snapshots differ ("Once you have space" vs "When you have space", "cast" vs "play" in Wandering Willbreaker) | Different snapshots of the client text | Open: which one 258741 has (TODO T13) |
+
+## Rules they document as assumptions (to compare with ours)
+Resilient does not reduce Cleave splash by default; tripling incomplete Missions keeps the highest progress;
+Eternus' bought cards stay locked until 45 Gold is spent; Deities awaken where the most recent Aberration died.
