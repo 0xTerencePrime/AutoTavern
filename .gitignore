@@ -48,3 +48,12 @@ guard-*.json
 *.npz
 *.npy
 *.pkl
+
+# Migration-local artifacts
+/local/
+/artifacts/
+/.venv/
+/.private/
+
+# External client resource bundles are never distributed.
+/content_pack/

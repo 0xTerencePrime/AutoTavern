@@ -1,0 +1,136 @@
+{
+  "checkpoint": "CLIENT-258741",
+  "at": "2026-12-02T13:19:44.004927+08:00",
+  "prior_commit": "historical-source",
+  "client_build": "37.2.0.258741",
+  "rules": "37.2-preview.22",
+  "rust_version": "1.2.0-dev.3742",
+  "python_version": "3.12.12",
+  "build_info": {
+    "source_hash": "577e42fc870c4239",
+    "profile": "release",
+    "file": "[local artifact path omitted]"
+  },
+  "wheel_sha256": "bfe51c9f3ea05a8cf31502b865654acd00714b2479264c77134f62835e20566d",
+  "wheel_python_files_compared": 5,
+  "python_prefix": "[local artifact path omitted]",
+  "rust_passed": 1250,
+  "rust_profile": "debug, cargo test --locked --workspace -j2",
+  "python_passed": 80,
+  "python_package_under_test": "fresh release wheel in isolated venv",
+  "new_rust_tests": 9,
+  "new_python_tests": 2,
+  "fuzz": {
+    "first_seed": 374200,
+    "last_seed": 374249,
+    "runs": [
+      {
+        "mode": "Implemented",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43918,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 8.5
+      },
+      {
+        "mode": "Implemented",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 44222,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 9.2
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43918,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 8.4
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 44222,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 9.6
+      }
+    ],
+    "total_games": 200,
+    "total_actions": 176280,
+    "detailed_observations": 2856,
+    "independence": "50 seeds x 4 configurations; paired ContentMode runs repeat, not 200 independent seeds",
+    "natural_completion": true
+  },
+  "cli": {
+    "completed": true,
+    "seed": 374219,
+    "seat": 0,
+    "turn": 14,
+    "actions": 1085,
+    "placements": [
+      2,
+      6,
+      1,
+      4,
+      5,
+      3,
+      8,
+      7
+    ],
+    "turn_limit_end": false,
+    "truncated_combats": 0,
+    "truncated_recruit_contexts": 0,
+    "stopped_reason": null,
+    "pool_profile": "Season372Preview",
+    "source_hash": "577e42fc870c4239",
+    "natural_end": true
+  },
+  "definition_count": 4290,
+  "preserved_indices": 4285,
+  "client_aliases_verified": 302,
+  "total_roots": 865,
+  "available_roots": 858,
+  "evidence_quarantines": [
+    61930,
+    127761,
+    135985,
+    136272,
+    136344
+  ],
+  "official_bans": [
+    127401,
+    136304
+  ],
+  "released_prior_quarantines": [
+    58535,
+    131694,
+    133104,
+    134613,
+    135874,
+    135876,
+    135962,
+    136268
+  ],
+  "self_review": {
+    "scope": "data pins/identity stability; English effects and golden forms; live bans and natural-source gates; scoped historical differences; no independent reviewer approval",
+    "local_secret_pattern_scan": {
+      "files": 556,
+      "hits": 0,
+      "full_gitleaks": "remote CI pending"
+    },
+    "known_limits": "UNRESOLVED.md; no 37.2 Power.log trace or multi-Nzoth rule certification"
+  },
+  "remote_ci": "pending exact pushed commit; final status recorded in PR to avoid a documentation-only CI loop",
+  "new_aliases_added": 290,
+  "existing_aliases_reverified": 12
+}

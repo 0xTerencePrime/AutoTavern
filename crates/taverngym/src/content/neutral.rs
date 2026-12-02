@@ -3,26 +3,25 @@
 use super::*;
 
 fn spell_stats(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.spell_atk = p.stats.spell_atk.saturating_add(a);
-        p.stats.spell_hp = p.stats.spell_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.spell_atk = p.spell_atk.saturating_add(a);
+        p.spell_hp = p.spell_hp.saturating_add(h);
     }
 }
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
-        // Intrepid Botanist: Choose One - Tavern spells give an extra +1 (+2) Attack this
-        // game; or +1 (+2) Health.
+        // Intrepid Botanist: Choose One - spells gain +2 (+4) Attack or Health.
         (
             "BG32_237",
             Script {
                 choose_one: true,
                 battlecry: Some(|c, me, _| {
                     if me.opt_a() {
-                        spell_stats(c, me.side, me.g(), 0);
+                        spell_stats(c, me.side, 2 * me.g(), 0);
                     }
                     if me.opt_b() {
-                        spell_stats(c, me.side, 0, me.g());
+                        spell_stats(c, me.side, 0, 2 * me.g());
                     }
                 }),
                 ..E
@@ -88,14 +87,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Sin'dorei Straight Shot: Rally: remove Reborn and Taunt from the target.
+        // Sin'dorei: remove every current bonus keyword; legacy Stealth is not one.
         (
             "BG25_016",
             Script {
                 rally: Some(|c, _, t| {
                     if let Some(m) = c.minion_mut(t) {
-                        m.remove(Kw::REBORN);
-                        m.remove(Kw::TAUNT);
+                        for k in Kw::BONUS {
+                            m.remove(k);
+                        }
                     }
                 }),
                 ..E

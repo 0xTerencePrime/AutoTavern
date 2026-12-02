@@ -70,6 +70,7 @@ fn board_text(g: &mut Game, i: usize) -> Option<String> {
     g.with_recruit(0, |c| {
         let m = c.boards[0][i].clone();
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card: m.card,
             golden: m.golden,
@@ -86,6 +87,7 @@ fn hand_text(g: &mut Game, i: usize) -> Option<String> {
     let card = item.card();
     g.with_recruit(0, |c| {
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card,
             golden: db().get(card).normal.is_some(),
@@ -100,6 +102,7 @@ fn hand_text(g: &mut Game, i: usize) -> Option<String> {
 fn card_text(g: &mut Game, id: &str) -> Option<String> {
     g.with_recruit(0, |c| {
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card: cid(id),
             golden: false,
@@ -127,7 +130,7 @@ fn leviathan_shows_its_improved_attack() {
         give(&mut g, "BG26_800"); // Manasaber, a Beast
         play_last(&mut g);
     }
-    let want = "Whenever you summon a Beast, give it +9 Attack and improve this permanently.";
+    let want = "Whenever you summon a Beast, give it +6 Attack and improve this permanently.";
     assert_eq!(board_text(&mut g, 0), txt(want));
     // The debug view carries it, in both languages.
     let v = taverngym::debug::view(&g, 0);
@@ -136,17 +139,17 @@ fn leviathan_shows_its_improved_attack() {
         v["me"]["board"][0]["text_zh"]
             .as_str()
             .unwrap()
-            .contains("+9")
+            .contains("+6")
     );
     assert_eq!(v["me"]["board"][1]["live_text"], serde_json::Value::Null);
 
-    // Golden: +6, then +12 after one summon.
+    // Golden: +4, then +8 after one summon.
     set_board(&mut g, &["BG35_602_G"]);
     give(&mut g, "BG26_800");
     play_last(&mut g);
     assert_eq!(
         board_text(&mut g, 0),
-        txt("Whenever you summon a Beast, give it +12 Attack and improve this permanently.")
+        txt("Whenever you summon a Beast, give it +8 Attack and improve this permanently.")
     );
 }
 
@@ -183,8 +186,8 @@ fn felboar_and_faceless_converter_count_spells() {
     assert_eq!(
         board_text(&mut g, 0),
         txt(
-            "After you cast 3 spells, consume a minion in the Tavern to gain its stats. \
-             (2 left!)"
+            "After you cast 4 spells, consume a minion in the Tavern to gain its stats. \
+             (3 left!)"
         )
     );
     assert_eq!(
@@ -205,7 +208,10 @@ fn felboar_and_faceless_converter_count_spells() {
         give(&mut g, "BG28_897");
         cast_on(&mut g, 3);
     }
-    assert_eq!(board_text(&mut g, 0), None, "it fired: 3 left again");
+    assert_eq!(
+        board_text(&mut g, 0),
+        txt("After you cast 4 spells, consume a minion in the Tavern to gain its stats. (1 left!)")
+    );
     assert_eq!(
         board_text(&mut g, 1),
         txt(
@@ -249,11 +255,11 @@ fn wrathguard_shows_its_improved_buff_and_keeps_the_activate_cost() {
     }
     assert_eq!(
         board_text(&mut g, 0),
-        txt("Deathrattle: Give minions in the Tavern +4/+4 this game. Activate (1): Improve this.")
+        txt("Deathrattle: Give minions in the Tavern +4/+2 this game. Activate (1): Improve this.")
     );
     assert_eq!(
         board_text(&mut g, 1),
-        txt("Deathrattle: Give minions in the Tavern +8/+8 this game. Activate (1): Improve this.")
+        txt("Deathrattle: Give minions in the Tavern +8/+4 this game. Activate (1): Improve this.")
     );
 }
 
@@ -267,7 +273,7 @@ fn escapist_and_revenant_show_what_is_left() {
     });
     assert_eq!(
         board_text(&mut g, 0),
-        txt("After your hero takes 4 damage, get a copy of Corrupted Cupcakes. (1 left!)")
+        txt("After your hero takes 5 damage, get a copy of Corrupted Cupcakes. (2 left!)")
     );
     assert_eq!(
         board_text(&mut g, 1),
@@ -275,12 +281,12 @@ fn escapist_and_revenant_show_what_is_left() {
     );
     // Past the threshold the remainder carries over.
     g.with_recruit(0, |c| {
-        c.hero_damage(0, 2);
+        c.hero_damage(0, 3);
         c.spend_gold(0, 10);
     });
     assert_eq!(
         board_text(&mut g, 0),
-        txt("After your hero takes 4 damage, get a copy of Corrupted Cupcakes. (3 left!)")
+        txt("After your hero takes 5 damage, get a copy of Corrupted Cupcakes. (4 left!)")
     );
     assert_eq!(
         board_text(&mut g, 1),
@@ -326,15 +332,15 @@ fn elementals_show_their_improvements() {
     assert_eq!(
         board_text(&mut g, 0),
         txt(
-            "Start of Combat: Give your other Elementals +6/+6. (Improves after you play an \
+            "Start of Combat: Give your other Elementals +8/+8. (Improves after you play an \
              Elemental!)"
         )
     );
     assert_eq!(
         board_text(&mut g, 1),
         txt(
-            "After you play 4 Elementals, gain the stats of the highest- Health minion in the \
-             Tavern. (3 left!)"
+            "After you play 3 Elementals, gain the stats of the highest- Health minion in the \
+             Tavern. (2 left!)"
         )
     );
     // Conflagration: improved by the Elemental played this turn, plus the Tavern-spell bonus.
@@ -379,7 +385,7 @@ fn tavern_spells_show_the_spell_bonus() {
     );
     assert_eq!(
         card_text(&mut g, "BG28_888"),
-        txt("Give a friendly minion of each type +7/+6.")
+        txt("Give a friendly minion of each type +6/+5.")
     );
 }
 
@@ -392,11 +398,11 @@ fn mechs_show_their_progress() {
     play_last(&mut g);
     assert_eq!(
         board_text(&mut g, 0),
-        txt("Whenever you play a Mech, Magnetize a 4/6 Satellite to it and improve this.")
+        txt("Whenever you play a Mech, Magnetize a 4/4 Satellite to it and improve this.")
     );
     assert_eq!(
         board_text(&mut g, 1),
-        txt("Whenever you play a Mech, Magnetize a 8/12 Satellite to it and improve this.")
+        txt("Whenever you play a Mech, Magnetize a 8/8 Satellite to it and improve this.")
     );
     g.with_recruit(0, |c| {
         c.emit(Event::Bought {
@@ -452,7 +458,7 @@ fn counters_on_the_minion_and_on_the_player_scale_the_amounts() {
     );
     assert_eq!(
         board_text(&mut g, 2),
-        txt("Whenever you discard a card, give your Deity +4/+2 and improve this.")
+        txt("Whenever you discard a card, give your Deity +2/+2 and improve this.")
     );
     assert_eq!(
         board_text(&mut g, 3),

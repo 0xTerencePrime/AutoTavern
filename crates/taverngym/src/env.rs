@@ -35,18 +35,33 @@ pub fn placement_reward(place: u8, n: usize) -> f32 {
 
 impl SoloEnv {
     pub fn new(seed: u64, cfg: RulesConfig, agent: PlayerId) -> SoloEnv {
+        Self::new_with_history(seed, cfg.clone(), agent, vec![None; cfg.num_players])
+            .expect("valid solo environment")
+    }
+
+    pub fn new_with_history(
+        seed: u64,
+        cfg: RulesConfig,
+        agent: PlayerId,
+        history: crate::history::PreviousWarbands,
+    ) -> Result<SoloEnv, String> {
+        if agent >= cfg.num_players {
+            return Err("agent seat out of range".into());
+        }
         let mut e = SoloEnv {
-            game: Game::new(seed, cfg.clone()),
+            game: Game::new_with_history(seed, cfg.clone(), history)?,
             agent,
             cfg,
             illegal_penalty: -0.01,
         };
         e.advance();
-        e
+        Ok(e)
     }
 
     pub fn reset(&mut self, seed: u64) {
-        self.game = Game::new(seed, self.cfg.clone());
+        let history = self.game.previous_warbands.clone();
+        self.game = Game::new_with_history(seed, self.cfg.clone(), history)
+            .expect("validated prior-game input");
         self.advance();
     }
 
@@ -58,6 +73,10 @@ impl SoloEnv {
 
     pub fn observe(&self) -> Observation {
         observe(&self.game, self.agent)
+    }
+
+    pub fn observe_details(&self) -> Vec<crate::obs::details::NumericTable> {
+        crate::obs::details::observe(&self.game, self.agent)
     }
 
     pub fn legal_mask(&self) -> Vec<bool> {

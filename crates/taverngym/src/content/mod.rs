@@ -46,8 +46,23 @@ mod neutral;
 mod pirates;
 mod pirates_p1;
 mod quests;
+mod season_37_2;
+mod season_37_2_candidates;
+pub(crate) use season_37_2_candidates::initialize as initialize_candidate_minion;
+mod season_37_2_choices;
+mod season_37_2_copy;
+mod season_37_2_hand;
+mod season_37_2_history;
+mod season_37_2_minions;
+mod season_37_2_returning;
+mod season_37_2_reuse;
+mod season_37_2_timewarp;
+mod season_37_2_timewarp_final;
+pub use season_37_2_timewarp_final::prepare_shop_offer;
+mod season_37_2_timewarp_more;
 mod secrets;
 pub mod starcraft;
+mod trinkets_3702;
 mod trinkets_p1;
 mod trinkets_p2;
 mod trinkets_p3;
@@ -62,10 +77,15 @@ pub use quests::{
     ENDLESS_REWARDS, buddy_pool, check_total_attack, discover_buddy, draw_quest_types,
     on_stats_gained, quest_goal, quest_offerable, reward_weight,
 };
+pub(crate) use trinkets_3702::prepare_options as prepare_trinket_options;
 pub use trinkets_p1::trinket_on_create;
 pub use trinkets_p2::aurum_gold_check;
 pub use trinkets_p3::{player_refresh, price_rule_used, sargeras_ready, tapestry_armed};
-pub use trinkets_p6::{cube_turn_start, grant_trinket, replace_trinket};
+pub(crate) use trinkets_p6::initialize_instance;
+pub use trinkets_p6::{
+    cube_turn_start, grant_trinket, held_tavern_bonus, is_eclipse, replace_trinket,
+    resolve_eclipse, sync_held_trinket_auras,
+};
 pub use trinkets_p8::writhing_tentacles;
 pub use yogg::wheel_of_yogg;
 pub mod helpful;
@@ -120,18 +140,27 @@ pub fn is_tavern_spell_instance(card: CardId, data: i32) -> bool {
     is_tavern_spell(card) || (card == crate::cardid!("BG20_GEM") && data == 4)
 }
 
+pub fn is_stat_tavern_spell(card: CardId, data: i32) -> bool {
+    is_tavern_spell_instance(card, data)
+        && (db().get(card).stat_spell || card == crate::cardid!("BG20_GEM"))
+}
+
 /// Copy the last actual Tavern spell with its instance parameter. Ignore an
 /// ineligible entry from an older snapshot.
 pub fn give_last_tavern_spell(c: &mut Ctx, side: Side, n: i32) {
-    let Some((card, data)) = c.player_ref(side).and_then(|p| {
+    let Some((card, data, mods)) = c.player_ref(side).and_then(|p| {
         let card = p.stats.last_spell_cast?;
-        Some((card, p.stats.last_spell_cast_data))
+        Some((
+            card,
+            p.stats.last_spell_cast_data,
+            p.stats.last_spell_cast_mods,
+        ))
     }) else {
         return;
     };
     if is_tavern_spell_instance(card, data) {
         for _ in 0..n {
-            c.add_to_hand(side, Item::Spell { card, data });
+            c.add_to_hand(side, Item::Spell { card, data, mods });
         }
     }
 }
@@ -142,6 +171,18 @@ pub const TAVERN_COIN: &str = "BG28_810";
 /// Every script, keyed by card id (normal form; golden forms resolve automatically).
 pub fn all_scripts() -> Vec<(&'static str, Script)> {
     let mut v = minions::scripts();
+    v.extend(season_37_2::scripts());
+    v.extend(season_37_2_candidates::scripts());
+    v.extend(season_37_2_returning::scripts());
+    v.extend(season_37_2_reuse::scripts());
+    v.extend(season_37_2_history::scripts());
+    v.extend(season_37_2_choices::scripts());
+    v.extend(season_37_2_minions::scripts());
+    v.extend(season_37_2_timewarp::scripts());
+    v.extend(season_37_2_timewarp_more::scripts());
+    v.extend(season_37_2_timewarp_final::scripts());
+    v.extend(season_37_2_hand::scripts());
+    v.extend(season_37_2_copy::scripts());
     v.extend(murlocs::scripts());
     v.extend(murlocs_p1::scripts());
     v.extend(pirates::scripts());
@@ -171,6 +212,7 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(trinkets_p6::scripts());
     v.extend(trinkets_p7::scripts());
     v.extend(trinkets_p8::scripts());
+    v.extend(trinkets_3702::scripts());
     v.extend(darkmoon::scripts());
     v.extend(secrets::scripts());
     v.extend(starcraft::scripts());
@@ -241,6 +283,16 @@ pub fn buff_deity(c: &mut Ctx, side: Side, atk: i32, hp: i32) {
     let e = c.cs[side].deity_eid;
     if c.combat && e != 0 && c.on_board(e) {
         c.buff(e, atk, hp);
+    }
+    // An awakening queued behind a full board is already a snapshot. Keep it
+    // in sync with the persistent Deity until it enters play. No in-play gain
+    // events fire for a body that has not been summoned yet.
+    if c.combat {
+        for req in &mut c.cs[side].waiting {
+            if let crate::engine::SpaceReq::Deity(m) = req {
+                m.add_stats(atk, hp);
+            }
+        }
     }
 }
 
@@ -319,13 +371,16 @@ pub fn take_transform_target(c: &mut Ctx, side: Side, source: CardId) -> Option<
 }
 
 /// Discard-specific effects ("if you discard this...").
-pub fn on_discard(c: &mut Ctx, side: Side, card: CardId) {
+pub fn on_discard(c: &mut Ctx, side: Side, item: &Item) {
+    let card = item.card();
     let id = db().get(card).id.as_str();
     match id {
+        "PREVIEW_DBF_132156" => season_37_2_candidates::discard_ooze(c, side, item),
         // Sludge Corrosion / Energizing Chamber: cast twice when discarded.
         "BG36_301t" | "BG36_371" => {
             for _ in 0..2 {
-                c.you_cast(side, card, 0, 0, 0);
+                let record = item.spell_record().unwrap();
+                c.you_cast_with_mods(side, card, record.data, 0, 0, record.mods);
             }
         }
         // Corrupted Coin: increase max Gold by 2.
@@ -351,6 +406,9 @@ pub fn run_scheduled(c: &mut Ctx, side: Side) {
         }
         if let Some(fx) = script(s.script).and_then(|x| x.scheduled) {
             let me = Me {
+                deathrattle_counter: None,
+                spell_mods: s.spell_mods,
+                granted_stats: None,
                 side,
                 eid: s.target,
                 card: s.script,
@@ -380,6 +438,44 @@ pub fn schedule(c: &mut Ctx, side: Side, s: Scheduled) {
 /// `start_of_turn` also runs in hand (flag TURN_IN_HAND).
 pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
     let Some(p) = c.owner[side] else { return };
+    let transforming: Vec<_> = c.g.players[p]
+        .hand
+        .iter()
+        .filter(|h| h.transform.is_some())
+        .map(|h| h.hid)
+        .collect();
+    // Explicit instance hooks are separate from the legacy in-hand minion flag.
+    // A hand lock prevents playing/discarding, not a card's own aging.
+    let hooks: Vec<_> = c.g.players[p]
+        .hand
+        .iter()
+        .filter_map(|h| {
+            let card = h.item.card();
+            script(card).and_then(|s| s.hand_start_of_turn).map(|f| {
+                let record = h.item.spell_record();
+                (
+                    f,
+                    Me {
+                        deathrattle_counter: None,
+                        side,
+                        eid: h.hid,
+                        card,
+                        golden: db().get(card).is_golden(),
+                        opt: 0,
+                        pos: 0,
+                        data: record.map_or(0, |s| s.data),
+                        granted_stats: None,
+                        spell_mods: record.map_or(Default::default(), |s| s.mods),
+                    },
+                )
+            })
+        })
+        .collect();
+    for (fx, me) in hooks {
+        let prev = c.src.replace(me.card);
+        fx(c, me);
+        c.src = prev;
+    }
     let lb = cid(LOCKBOX);
     // Lockboxes: count down, open at 0.
     let mut opened = 0;
@@ -387,7 +483,7 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
     let mut i = 0;
     while i < hand.len() {
         let open = match &mut hand[i].item {
-            Item::Spell { card, data } if *card == lb => {
+            Item::Spell { card, data, .. } if *card == lb => {
                 *data -= 1;
                 *data <= 0
             }
@@ -420,6 +516,9 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
         fx(
             c,
             Me {
+                deathrattle_counter: None,
+                spell_mods: Default::default(),
+                granted_stats: None,
                 side,
                 eid: hid,
                 card,
@@ -431,13 +530,18 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
         );
         c.src = prev_src;
     }
+    // Work from the initial hand: cards newly generated during this turn's hooks
+    // do not immediately age. Native hand hooks precede persistent transforms.
+    for hid in transforming {
+        season_37_2_history::transform_hand(c, side, hid);
+    }
 }
 
 /// `Script::shown` of a Tavern spell that gives "+atk/+hp" through `Ctx::spell_buff`: the
 /// two numbers with the "your Tavern spells give an extra" bonus.
 pub fn shown_spell_stats(c: &Ctx, sh: &crate::script::Shown, atk: i32, hp: i32) -> Vec<i32> {
-    let (a, h) = c.spell_extra(sh.side);
-    vec![atk + a, hp + h]
+    let (a, h) = c.spell_extra_with_mods(sh.side, sh.spell_mods);
+    vec![atk.saturating_add(a), hp.saturating_add(h)]
 }
 
 /// Which announcement of a cast (`bit` = SPELL_CAST) or of a minion play (PLAYED / CARD_PLAYED) a
@@ -683,14 +787,40 @@ fn hold_in_hand(c: &mut Ctx, side: Side, hid: EntityId, gold: i32) -> bool {
 pub fn release_ready_held(c: &mut Ctx, side: Side, spent: i32) {
     let Some(p) = c.owner[side] else { return };
     let pl = &mut c.g.players[p];
-    if !pl.hand.iter().any(|h| h.held) {
-        return;
+    let spent = spent.max(0);
+    let casts_on_release = |item: &Item| {
+        matches!(item, Item::Spell { .. })
+            && script(item.card()).is_some_and(|s| s.has_flag(flag::CAST_ON_BUY))
+    };
+    // Eternus preview policy: an auto-cast purchase waits for the same Gold
+    // threshold as a physical card, then resolves once, including in overflow.
+    // Remove all released spells before executing any of them to prevent reentry.
+    let mut auto_cast = Vec::new();
+    let mut queued = Vec::new();
+    pl.queue_marks();
+    for (i, (mark, item)) in pl
+        .hand_queue_marks
+        .iter_mut()
+        .zip(&pl.hand_queue)
+        .enumerate()
+    {
+        let was_locked = mark.held_gold > 0;
+        mark.held_gold = mark.held_gold.saturating_sub(spent).max(0);
+        if was_locked && mark.held_gold == 0 && casts_on_release(item) {
+            queued.push(i);
+        }
+    }
+    for i in queued.into_iter().rev() {
+        let (item, mark) = pl.queue_take(i);
+        auto_cast.push((mark.hid, item));
     }
     let tier = pl.tier;
     let mut ready: Vec<CardId> = vec![];
-    for h in pl.hand.iter_mut().filter(|h| h.held) {
+    let mut in_hand = Vec::new();
+    for (i, h) in pl.hand.iter_mut().enumerate().filter(|(_, h)| h.held) {
+        let was_gold_locked = h.held_gold > 0;
         let free = if h.held_gold > 0 {
-            h.held_gold = (h.held_gold - spent).max(0);
+            h.held_gold = h.held_gold.saturating_sub(spent).max(0);
             h.held_gold == 0
         } else {
             db().get(h.item.card()).tier <= tier
@@ -699,9 +829,16 @@ pub fn release_ready_held(c: &mut Ctx, side: Side, spent: i32) {
             h.held = false;
             h.locked = 0;
             ready.push(h.item.card());
+            if was_gold_locked && casts_on_release(&h.item) {
+                in_hand.push(i);
+            }
         }
     }
-    if ready.is_empty() {
+    for i in in_hand.into_iter().rev() {
+        let h = pl.hand.remove(i);
+        auto_cast.push((h.hid, h.item));
+    }
+    if ready.is_empty() && auto_cast.is_empty() {
         return;
     }
     // The power that gave them, if the player still has it, stops waiting for them.
@@ -716,6 +853,12 @@ pub fn release_ready_held(c: &mut Ctx, side: Side, spent: i32) {
                 hp.memory.remove(i);
                 break;
             }
+        }
+    }
+    auto_cast.sort_by_key(|(hid, _)| *hid);
+    for (_, item) in auto_cast {
+        if let Item::Spell { card, data, mods } = item {
+            c.cast_spell_with_mods(side, card, data, 0, 0, mods);
         }
     }
     if !c.combat {
@@ -773,12 +916,7 @@ pub fn consume_discover_choice(
             .power_mut(side, source)
             .map_or(0, |h| h.counter.max(0) as usize);
         let sid = item.as_minion().map_or_else(|| c.g.alloc_eid(), |m| m.eid);
-        if let Some(p) = c.player(side) {
-            p.shop.insert(
-                pos.min(p.shop.len()),
-                crate::state::ShopSlot::new(sid, item),
-            );
-        }
+        c.insert_shop_offer(side, pos, crate::state::ShopSlot::new(sid, item));
         return None;
     }
     let virtual_pick = matches!(id, putricide::STEP1 | putricide::STEP2 | "BG23_HERO_303p2")
@@ -810,6 +948,7 @@ pub fn after_discover(
     hid: Option<EntityId>,
     data: i32,
 ) {
+    season_37_2_choices::after_discover(c, side, source, card);
     let turn = c.g.turn;
     // The Discovered card: exactly the one that was added (not another copy in hand). It may
     // have been merged away by a triple, in which case it is no longer there.
@@ -949,7 +1088,7 @@ pub fn after_discover(
             let prev = c.card_data(side, source);
             let Some(p) = c.player(side) else { return };
             if prev > 0 {
-                let old = CardId((prev - 1) as u16);
+                let old = CardId((prev - 1) as u32);
                 if let Some(i) = p.rewards.iter().position(|r| *r == old) {
                     p.rewards.remove(i);
                 }
@@ -959,6 +1098,9 @@ pub fn after_discover(
             c.set_card_data(side, source, card.0 as i32 + 1);
             if let Some(f) = script(card).and_then(|s| s.on_attach) {
                 let me = Me {
+                    deathrattle_counter: None,
+                    spell_mods: Default::default(),
+                    granted_stats: None,
                     side,
                     eid: 0,
                     card,
@@ -1014,14 +1156,16 @@ pub fn after_discover(
                 }
                 // Golden Street Magician: the queued second pick loses this Secret.
                 for q in p.pending.iter_mut() {
-                    if let crate::state::Pending::Discover { source: s, options } = q
+                    if let crate::state::Pending::Discover {
+                        source: s, options, ..
+                    } = q
                         && *s == source
                     {
                         options.retain(|o| !secrets::same_secret(o.card(), card));
                     }
                 }
                 p.pending.retain(|q| {
-                    !matches!(q, crate::state::Pending::Discover { source: s, options }
+                    !matches!(q, crate::state::Pending::Discover { source: s, options, .. }
                         if *s == source && options.is_empty())
                 });
             }
@@ -1243,7 +1387,7 @@ pub fn refresh_random_tavern_minion(c: &mut Ctx, me: Me, e: &Event, a: i32, h: i
     };
     // A Tavern spell's effect (Easterly Winds) gets the Tavern-spell extra.
     let (ea, eh) = if is_tavern_spell(me.card) {
-        c.spell_extra(me.side)
+        c.spell_extra_with_mods(me.side, me.spell_mods)
     } else {
         (0, 0)
     };
@@ -1340,6 +1484,7 @@ pub fn lockbox_or_hasten(c: &mut Ctx, side: Side, sooner: i32) {
                 Item::Spell {
                     card: lb,
                     data: LOCKBOX_TURNS - portraits,
+                    mods: Default::default(),
                 },
             );
         }
@@ -1398,19 +1543,29 @@ pub fn sc_g(me: Me) -> i32 {
 
 /// A random (normal) Spellcraft spell; spells from any source are temporary.
 pub fn give_random_spellcraft(c: &mut Ctx, side: Side, n: i32) {
-    static IDS: std::sync::OnceLock<Vec<CardId>> = std::sync::OnceLock::new();
-    let ids = IDS.get_or_init(|| {
-        // The Spellcraft spells of pool minions (normal forms): no reward / trinket / Duos /
-        // Timewarp / rotated spells, no golden variants.
-        let mut v: Vec<CardId> = db()
-            .iter()
-            .filter(|d| d.pools.minion || d.pools.tier7)
-            .filter_map(|d| d.spellcraft)
-            .collect();
-        v.sort_unstable();
-        v.dedup();
-        v
+    static IDS: std::sync::OnceLock<[Vec<CardId>; 2]> = std::sync::OnceLock::new();
+    use crate::config::PoolProfile;
+    let sets = IDS.get_or_init(|| {
+        [PoolProfile::Baseline, PoolProfile::Season372Preview].map(|profile| {
+            // The Spellcraft spells of pool minions (normal forms): no reward / trinket / Duos /
+            // Timewarp / rotated spells, no golden variants.
+            let mut v: Vec<CardId> = db()
+                .iter()
+                .filter(|d| {
+                    let p = profile.pools(d);
+                    p.minion || p.tier7
+                })
+                .filter_map(|d| d.spellcraft)
+                .collect();
+            v.sort_unstable();
+            v.dedup();
+            v
+        })
     });
+    let ids = &sets[match c.g.cfg.pool_profile {
+        PoolProfile::Baseline => 0,
+        PoolProfile::Season372Preview => 1,
+    }];
     for _ in 0..n {
         if let Some(&s) = c.g.rng.pick(ids) {
             c.give_temp_spell(side, s, 0);
@@ -1618,6 +1773,7 @@ pub fn triple_reward_item(c: &Ctx, side: Side, tier: u8) -> Item {
     Item::Spell {
         card: cid(crate::recruit::TRIPLE_REWARD),
         data: (tier + 1).min(cap) as i32,
+        mods: Default::default(),
     }
 }
 
@@ -1631,14 +1787,7 @@ pub fn buddy_power(c: &Ctx, side: Side, id: &str) -> i32 {
 }
 
 /// The Bonus Keywords.
-pub const BONUS_KWS: [Kw; 6] = [
-    Kw::TAUNT,
-    Kw::DIVINE_SHIELD,
-    Kw::WINDFURY,
-    Kw::REBORN,
-    Kw::VENOMOUS,
-    Kw::STEALTH,
-];
+pub const BONUS_KWS: [Kw; 6] = Kw::BONUS;
 
 /// Number of different Bonus Keywords in `side`'s warband.
 pub fn distinct_bonus_keywords(c: &Ctx, side: Side) -> i32 {
@@ -1679,8 +1828,8 @@ pub fn gems_on(c: &mut Ctx, side: Side, target: EntityId, n: i32) {
 
 /// "Your Blood Gems give an extra +a/+h this game."
 pub fn gem_bonus(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.gem_atk = p.stats.gem_atk.saturating_add(a);
-        p.stats.gem_hp = p.stats.gem_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.gem_atk = p.gem_atk.saturating_add(a);
+        p.gem_hp = p.gem_hp.saturating_add(h);
     }
 }

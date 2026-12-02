@@ -567,7 +567,7 @@ fn cast_on_buy_investment_avoids_hand_and_pays_next_actual_visit() {
 #[test]
 fn purchased_turn_start_minion_does_not_replay_turn_start() {
     let mut g = experiment(PATCH);
-    let item = Item::Minion(minion(&mut g, 0, "BG34_PreMadeChamp_076"));
+    let item = Item::Minion(minion(&mut g, 0, "BG34_Giant_313"));
     g.players[0].pending.push(Pending::Timewarp {
         options: vec![(item, 1)],
         chronum: 2,
@@ -576,8 +576,9 @@ fn purchased_turn_start_minion_does_not_replay_turn_start() {
     g.apply(0, Action::Choose(0)).unwrap();
     play_last(&mut g, 0);
     assert!(g.players[0].hand.is_empty());
+    assert_eq!(g.players[0].board[0].counter, 0);
     g.start_turn();
-    assert_eq!(g.players[0].hand.len(), 5);
+    assert_eq!(g.players[0].board[0].counter, 1);
 }
 
 #[test]

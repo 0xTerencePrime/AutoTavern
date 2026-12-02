@@ -28,7 +28,9 @@ fn cast_at(g: &mut Game, id: &str, idx: usize) {
 /// The Discover on top of player 0's choices: (source, options).
 fn discover(g: &Game) -> (CardId, Vec<Item>) {
     match g.players[0].pending.last() {
-        Some(Pending::Discover { source, options }) => (*source, options.clone()),
+        Some(Pending::Discover {
+            source, options, ..
+        }) => (*source, options.clone()),
         x => panic!("expected a Discover, got {x:?}"),
     }
 }

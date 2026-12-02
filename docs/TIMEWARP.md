@@ -1,118 +1,34 @@
-# Timewarp
+# Timewarp（37.2 预览候选）
 
-The Timewarped Tavern is the global system of patch 34.2: on a visit, a player buys Timewarped
-cards with Chronum instead of Gold. The rules follow the official patch notes 34.2 and the
-Battlegrounds Developer Insight of 2025-12-01 (official forum topic 154893); card data comes from
-client 36.6.3.253932. Where those sources are silent, the simulator makes its own choice, marked
-"assumption" below. Code: `crates/taverngym/src/content/timewarp.rs`.
+当前规则与检查入口见 [实施进度](patch_37_2/PROGRESS.md)，当季成员见 [卡池账本](patch_37_2/POOLS.md)。历史卡池规模不代表当前预览。
 
-## When a visit happens
+源代码入口 `crates/taverngym/src/content/timewarp.rs`。规则来自官方 [2025 时空说明](https://us.forums.blizzard.com/en/hearthstone/t/developer-insight-timewarped-tavern/154893)；[第 15 赛季说明](https://us.forums.blizzard.com/en/hearthstone/t/developer-insights-battlegrounds-season-15/168633) 确认核心流程沿用。来源快照和逐次更正见 E35、E40、E41。下列实现惯例仍需真实客户端对照。
 
-- The global system is off by default (`timewarp_enabled = false`): the global systems of 36.6.3
-  are trinkets and Dark Gifts. When it is on, every player visits the Minor Timewarp on turn 6
-  and the Major Timewarp on turn 9 (`timewarp_turns`, default `[6, 9]`).
-- Two heroes visit whatever the setting (extra visits when the system is on): Morchie (Warped
-  Conflux: "On Turn 5, visit the Minor Timewarp") and Murozond, Unbounded (Alternate Timeline:
-  "On Turn 8, visit the Major Timewarp"). A player who gains one of these Hero Powers later still
-  visits on that turn, or not at all if that turn has already started (assumption).
+## 开启与购买
 
-## Card pool
+默认 `timewarp_enabled=false`。`RulesConfig::season_372_preview()`／Python `season_372_config()` 显式开启第 6／9 回合的小型／大型时空，并选择审阅后的季节池；普通饰品日程关闭，特殊英雄的专属访问保留。`Baseline` 只选择基线池，不能恢复旧规则。
 
-The Minor Timewarp offers the Tier 3 Timewarp cards, the Major Timewarp the Tier 5 ones:
+时空界面是独立 `Pending::Timewarp`，用 Chronum 购买，不可普通刷新、冻结、卖出或使用技能。购买不触发普通购买反应；Casts When Bought 走真实施法，其他物品入手或队列。离开或无可负担牌时结束。默认 2 Chronum；未消费余额在普通模式不保留，Investment 可保存一枚。实验模式的持久余额是另一套显式配置。伊特努丝首回合锁牌与购买即施放冲突仍未裁决，不据此开放其季节来源根。
 
-| | Minor | Major |
-| --- | --- | --- |
-| Minions | 48 | 62 |
-| Spells | 9 | 14 |
-| Second Hero Powers ("Power of ...") | 10 | none |
+## 资格与报价形状
 
-`tools/gen_carddb.py` takes the content pack's Timewarp assets without Naga (rotated out) and the
-temporarily banned Timewarped Vaelastrasz. The overlay `tools/overlays/36.6.3.json` keeps only
-the cards the client data marks as currently available (this smaller set, not the pack's larger
-list) and drops Timewarped Thief and Master Thief ("Discover a minion from your warband last
-game"): a simulated game has no previous game. Timewarped Investment stays in without the flag.
+1. 来源必须属于所选 profile、该段星级（小型 3／大型 5），且不在 excluded_cards 中。脚本筛选与来源隔离分开，AllVanilla 不解封隔离根。
+2. `tw_types` 是报价关联，可能与印刷种族不同。至少一个关联种族同时属于大厅与玩家符合条件的种族。普通门槛为小型 2 个／大型 3 个随从；英雄关联是明确例外。**数量最多只影响偏好，不能绕过人数门槛。** 现实现统计战队加手牌、ALL 按各类型计数；手牌细节是继承实现约定，客户端仍须核对。
+3. `tw_min_minions` 与卡牌条件继续过滤：战队大小、上一战真实召唤、亡语／战吼／Rally、金色、英雄伙伴、同模式上一局历史等。未知上一战不是零次，缺失上一局输入不提供历史发现。
+4. 第二技能法术使用明确 `grants_hero_power`，仅在未持有两个技能时提供，排除已有技能，并要求目标英雄属于大厅候选；新牌不依赖旧 CardID 前缀。
 
-Each pool card has three attributes from client tags (`CardDef` fields in
-`crates/taverngym/src/cards.rs`, stored in `data/cards.json`):
+完整报价为 3 随从＋2 非随从、3 张 1 费＋2 张至少 2 费，按费用排序；小型时空必须包含一个有资格的第二技能，不能因其是 2 费而漏掉。报价不可含多张 StarCraft 牌；当前同段只有一个此类根可用，多根碰撞暂不可自然复现。
 
-| Field | Meaning |
-| --- | --- |
-| `tw_types` | Types the card is tied to for offers; can differ from its own type (Timewarped Tide Razor: Pirate; Timewarped Greenskeeper, a Dragon: none) |
-| `tw_weight` | Offer weight, 100 by default (Timewarped Secrecy: 50) |
-| `tw_min_minions` | Minimum warband size: 4 for Timewarped Mothership, Recycler and Geomancer |
+实现先偏好最多种族的两张随从，再尝试符合费用与类型的形状；当只剩高费第二技能时先保留一个高费名额，不能先被两张偏好随从耗尽。偏好并列随机、固定偏好数量、形状尝试顺序、候选不足时返回最满报价与权重回退是实现选择，不冒充官方精确分布。其它非最多种族最多一张，当前权重来自数据 `tw_weight`。
 
-## A visit
+## 发现、生成与历史
 
-- It opens at the start of the turn, before the normal recruit phase, as a pending choice
-  (`Pending::Timewarp`) with `timewarp_chronum` Chronum (default 2, from the 34.2 notes). The
-  player takes a card or leaves; all other actions wait until the visit ends.
-- Cards cost Chronum only (1 or 2; 3 for Timewarped Secrecy), never Gold. "Casts When Bought"
-  spells are cast at once (a "Power of X" spell gives that Hero Power as a second one); other
-  cards go to the hand, or wait for a free slot if it is full. The board, hand and Hero Power do
-  not work inside the visit, so purchases trigger no "after you buy" effects.
-- The visit ends when no remaining card is affordable or the player leaves (the last option).
-  Unspent Chronum is lost (assumption); only Timewarped Investment carries Chronum over. No visit
-  opens if no card can be offered.
+时空发现和卷轴单张变形共享 visit eligibility，但前者继承最多种族偏好，单张变形只按资格与权重抽取；均不生成第二技能。旅者／泽鲁斯随机生成只筛大厅、profile 与脚本，不要求持有相应阵容。这些不同生成政策是明确候选约定，不能因主报价测试通过就认定全部正确。
 
-## Offer rules
+大／小劫案使用显式上一局战队，支持同模式已轮出牌；当季根隔离不会删除这些历史定义。输入与隐私边界见 [HISTORY](patch_37_2/HISTORY.md)。Buddy、奖品、任务、衍生物也有各自来源，不应一律套普通商店资格。
 
-A card can be offered only if:
+## 验收与观察
 
-1. it is in this visit's pool (Tier 3 for Minor, Tier 5 for Major);
-2. when tied to types, one of them is in the lobby and the player is "in" it: at least 2 minions
-   of that type (Minor) or 3 (Major) across warband and hand (`timewarp_type_min`, default
-   `[2, 3]`; a minion of all types counts for every type). A player is always "in" their hero's
-   associated type and their most common type;
-3. the warband holds at least `tw_min_minions` minions;
-4. it meets the Developer Insight's card conditions: Timewarped Lei needs a hero with a Buddy,
-   Whirl-O-Tron a Deathrattle and Murk-Eye a Battlecry minion on the board; Saurolisk is not for
-   N'Zoth, nor Skipper for heroes whose minions cost or sell differently (Trade Prince Gallywix,
-   Millhouse Manastorm, Sindragosa, Fungalmancer Flurgl, Cap'n Hoggarr, Kael'thas Sunstrider);
-5. for a second Hero Power: the player has a single Hero Power, the offered one is not it, and it
-   belongs to a hero in this lobby's hero pool.
+`tests/validation.rs::timewarp_offer_follows_the_official_rules` 保留原 exact-one 技能断言；内部 `prior_game_tests` 检查两 profile、0～3 个类型成员、英雄例外、只有 2 费技能、已有第二技能及历史门槛。`season_372_pools.rs` 验证 6／9 回合和专属英雄。失败 S15-0089／0091／0092 均保留修复前输出。
 
-The five cards, sorted by cost, are 3 minions and 2 non-minions (spells or second Hero Powers);
-three cost 1 Chronum and two cost 2 or more. They are filled in this order:
-
-- The most common type is the lobby type with the most minions across warband and hand (ties
-  random). The simulator draws two of the three minions from cards tied to it (fewer if there are
-  not enough) and fits the rest of the offer around their costs.
-- The three 1-Chronum cards are split between minions and non-minions as 3+0, 2+1 or 1+2, tried
-  in random order: the first split that fills all five slots wins, else the fullest (assumption).
-- A Minor offer includes one second Hero Power if one is eligible and fits, never more. The other
-  slots are drawn by `tw_weight` without repeats, at most one card per type besides the most
-  common one.
-
-## Special cards
-
-- Timewarped Investment ("Gain 1 extra Chronum at your next Timewarp") is offered, by the
-  simulator's choice, only in Minor visits of the global system, to save a Chronum for the Major.
-- Timewarped Chimera, Nalaa and Mythrax ("each type", "different types") need minions of three
-  types in warband and hand (Developer Insight); the data has no tag, so they are listed by hand.
-- Timewarped Jungle King and Timewarped Tamuzo: the Developer Insight's condition "summoned a
-  minion in the previous combat" is not implemented; only the Beast rule applies (assumption).
-- Timeworn Candelabra (2-cost minion; Lesser: Minor, Greater: Major), Timewarped Beanstalk (1-cost
-  card, Major) and Timewarped Revelation (1-cost and 2-cost minion, Minor) Discover by the visit's
-  rules: only cards the player could be offered, two of three tied to the most common type when
-  possible, other types at most once, never a second Hero Power (assumption: no official source).
-
-## Scripts, interface and settings
-
-Every pool card is scripted (`content/tw_*.rs`, second Hero Powers in `content/hero_powers.rs`;
-tests in `crates/taverngym/tests/tw_*.rs`). Where text is silent, untiered random Gets and
-Discovers are capped at the Tavern Tier and non-permanent combat buffs last for that combat only.
-
-The observation shows a pending choice of kind "timewarp" (the cards with their Chronum costs,
-then "leave") and a global feature with the Chronum of the open visit, or else the Chronum saved
-for the next. `DebugCmd::OpenTimewarp { p, major }` (`src/debug.rs`) forces a visit.
-
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `timewarp_enabled` | `false` | Every player visits on `timewarp_turns` |
-| `timewarp_turns` | `[6, 9]` | Turns of the Minor and Major visits |
-| `timewarp_chronum` | `2` | Chronum received at each visit |
-| `timewarp_type_min` | `[2, 3]` | Minions needed to be "in" a type (Minor, Major) |
-
-Enable it through the rules config, e.g. `taverngym.BatchEnv(8, config={"timewarp_enabled": True})`.
-`experimental_mode` (off by default) also turns visits on, with other opt-in systems, and keeps
-Chronum between visits; this page covers the default rules.
+详细观测 schema 2 显示 profile、待选卡和真实费用，固定摘要沿用旧布局。模型元数据需记录完整配置哈希，见 [CONTRACTS](CONTRACTS.md)。未进行正式客户端首分歧对拍，当前结果不等于正式赛季完整保真。

@@ -73,6 +73,9 @@ fn give(g: &mut Game, id: &str) -> EntityId {
 
 fn me(card: CardId, eid: EntityId, golden: bool) -> Me {
     Me {
+        deathrattle_counter: None,
+        spell_mods: Default::default(),
+        granted_stats: None,
         side: 0,
         eid,
         card,
@@ -108,6 +111,7 @@ fn timewarp_powers_keep_printed_visit_turn_and_dynamic_countdown() {
         assert_eq!(g.players[0].powers[0].counter, visit as i32);
         g.with_recruit(0, |c| {
             let sh = Shown {
+                spell_mods: Default::default(),
                 side: 0,
                 card: cid(id),
                 golden: false,
@@ -209,11 +213,11 @@ fn fish_copies_acquired_deathrattles_with_ordinary_and_golden_multiplicity() {
         let (fish, donor, target) = (c.boards[0][0].eid, c.boards[0][1].eid, c.boards[0][2].eid);
         c.destroy(donor);
         c.resolve_deaths();
-        let acquired = &c.minion(fish).unwrap().gained_dr;
+        let acquired = &c.minion(fish).unwrap().deathrattle_grants;
         assert_eq!(
             acquired
                 .iter()
-                .filter(|x| **x == cid("BG20_HERO_282p"))
+                .filter(|x| x.script_card() == Some(cid("BG20_HERO_282p")))
                 .count(),
             if golden { 2 } else { 1 }
         );
@@ -388,11 +392,9 @@ fn stoneshell_applies_to_all_recasts_of_one_reward_and_counts_physical_rewards()
                 .pending
                 .iter()
                 .filter_map(|p| match p {
-                    Pending::Discover { source, options }
-                        if *source == cid("TB_BaconShop_Triples_01") =>
-                    {
-                        Some(options)
-                    }
+                    Pending::Discover {
+                        source, options, ..
+                    } if *source == cid("TB_BaconShop_Triples_01") => Some(options),
                     _ => None,
                 })
                 .collect();
@@ -430,6 +432,7 @@ fn deaths_head_sage_copies_gem_data_for_each_variant() {
                 Item::Spell {
                     card: cid("BG20_GEM"),
                     data: 1,
+                    mods: Default::default(),
                 },
             );
         });
@@ -491,7 +494,7 @@ fn ethereal_evidence_fixes_typed_reward_data_at_offer_and_keeps_the_pick() {
         let pick = match g.players[0].pending.last().unwrap() {
             Pending::Discover { options, .. } => {
                 options.iter().enumerate().find_map(|(i, x)| match *x {
-                    Item::Spell { card, data }
+                    Item::Spell { card, data, .. }
                         if card == cid("BG24_Reward_134") || card == cid("BG27_Reward_812") =>
                     {
                         Some((i, card, data))
@@ -595,6 +598,7 @@ fn sha_buffs_the_awakened_deity_once_per_spell() {
             &[if golden { "BG36_111_G" } else { "BG36_111" }, "BGFYM_000"],
         );
         g.players[0].deity = Some(DeityState {
+            awaken_after: None,
             card: cid("BGFYM_000"),
             atk: 1,
             hp: 1,
@@ -637,6 +641,7 @@ fn futurefin_and_stone_age_slab_saturate_stats_instead_of_wrapping() {
             let mut g = game(13301);
             board(&mut g, 0, &[if golden { "BG34_950_G" } else { "BG34_950" }]);
             stock(&mut g, "BG36_345", Some((a, a)));
+            g.apply(0, Action::Activate(0)).unwrap();
             g.apply(0, Action::Buy(0)).unwrap();
             let m = g.players[0].hand[0].item.as_minion().unwrap();
             let expected =
@@ -748,7 +753,7 @@ fn broken_horn_no_morph_enchantment_survives_a_triple() {
 
 #[test]
 fn upgrade_purchase_is_not_a_tavern_spell_for_hero_buddy_and_reward_listeners() {
-    for (id, expected) in [("BG31_HERO_801ptf", 0), ("BG28_888", 2)] {
+    for (id, expected) in [("BG31_HERO_801ptf", 0), ("BG28_888", 1), ("BG28_500", 2)] {
         let mut g = game(13900);
         g.set_hero_power(0, 0, cid("BG28_HERO_800p"));
         board(&mut g, 0, &["BG31_HERO_006_Buddy"]);

@@ -136,14 +136,11 @@ fn each_cheese_wheel_improves_on_four_real_refreshes() {
                 content::grant_trinket(c, 0, cid("BG30_MagicItem_879t").copy());
             }
         });
-        assert_eq!(g.players[0].stats.tavern_atk, 2 * copies);
+        assert_eq!(g.players[0].stats.tavern_trinket_bonus, 2 * copies);
         for _ in 0..4 {
             g.apply(0, Action::Refresh).unwrap();
         }
-        assert_eq!(
-            (g.players[0].stats.tavern_atk, g.players[0].stats.tavern_hp),
-            (4 * copies, 4 * copies)
-        );
+        assert_eq!(g.players[0].stats.tavern_trinket_bonus, 4 * copies);
     }
 }
 
@@ -417,6 +414,9 @@ fn golden_cthun_splits_in_wide_precision_before_per_target_saturation() {
         content::deity_awakened(
             c,
             Me {
+                deathrattle_counter: None,
+                spell_mods: Default::default(),
+                granted_stats: None,
                 side: 0,
                 eid,
                 card: cid("BGFYM_000_G"),
@@ -652,6 +652,7 @@ fn numbered_spell_bonuses_reach_setters_deities_and_future_undead() {
             (a.saturating_add(20), h.saturating_add(20))
         );
         g.players[0].deity = Some(taverngym::state::DeityState {
+            awaken_after: None,
             card: cid("BGFYM_000"),
             atk: 1,
             hp: 1,

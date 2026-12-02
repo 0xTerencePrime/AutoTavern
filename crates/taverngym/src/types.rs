@@ -109,16 +109,18 @@ impl Kw {
     /// Takes no damage while attacking (Invulnerability gift).
     pub const IMMUNE_ATTACKING: Kw = Kw(1 << 11);
 
-    /// The "Bonus Keywords" set: Taunt, Divine Shield, Reborn, Venomous, Windfury, Stealth.
+    /// Takes half damage (rounded up) when directly attacked. Historical bits stay put.
+    pub const RESILIENT: Kw = Kw(1 << 12);
+    /// The 37.2 Bonus Keywords; Stealth's historical bit remains independently usable.
     pub const BONUS: [Kw; 6] = [
         Kw::TAUNT,
         Kw::DIVINE_SHIELD,
         Kw::REBORN,
         Kw::VENOMOUS,
         Kw::WINDFURY,
-        Kw::STEALTH,
+        Kw::RESILIENT,
     ];
-    pub const NAMES: [&'static str; 12] = [
+    pub const NAMES: [&'static str; 13] = [
         "TAUNT",
         "DIVINE_SHIELD",
         "WINDFURY",
@@ -131,6 +133,7 @@ impl Kw {
         "CLEAVE",
         "IMMUNE",
         "IMMUNE_ATTACKING",
+        "RESILIENT",
     ];
 
     pub fn from_name(s: &str) -> Kw {
@@ -151,6 +154,12 @@ impl Kw {
     }
     pub fn union(self, k: Kw) -> Kw {
         Kw(self.0 | k.0)
+    }
+    pub fn bonus(self) -> Kw {
+        Kw::BONUS
+            .into_iter()
+            .filter(|kw| self.has(*kw))
+            .fold(Kw::NONE, Kw::union)
     }
     pub fn count_bonus(self) -> usize {
         Kw::BONUS.iter().filter(|k| self.has(**k)).count()
@@ -184,6 +193,23 @@ impl Mech {
     pub const AURA: Mech = Mech(1 << 8);
     pub const MAGNETIC: Mech = Mech(1 << 9);
     pub const ACTIVATE: Mech = Mech(1 << 10);
+    pub const MISSION: Mech = Mech(1 << 11);
+
+    /// Bit order exported by the numeric observation schema.
+    pub const NAMES: [&'static str; 12] = [
+        "BATTLECRY",
+        "DEATHRATTLE",
+        "START_OF_COMBAT",
+        "END_OF_TURN_TRIGGER",
+        "AVENGE",
+        "BACON_RALLY",
+        "CHOOSE_ONE",
+        "DISCOVER",
+        "AURA",
+        "MAGNETIC",
+        "ACTIVATE",
+        "MISSION",
+    ];
 
     pub fn from_name(s: &str) -> Mech {
         match s {
@@ -197,6 +223,8 @@ impl Mech {
             "DISCOVER" => Mech::DISCOVER,
             "AURA" => Mech::AURA,
             "MAGNETIC" => Mech::MAGNETIC,
+            "ACTIVATE" => Mech::ACTIVATE,
+            "MISSION" => Mech::MISSION,
             _ => Mech(0),
         }
     }

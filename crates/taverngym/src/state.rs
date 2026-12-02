@@ -31,6 +31,14 @@ pub enum ModKind {
     Magnetic,
 }
 
+/// A minion's one-time Mission, kept separate from generic script counters.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MissionState {
+    pub progress: u32,
+    pub goal: u32,
+    pub completed: bool,
+}
+
 /// A minion instance (on a board, in a hand, or in the tavern).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Minion {
@@ -55,6 +63,10 @@ pub struct Minion {
     /// Per-attachment effect state, aligned with `attached`.
     #[serde(default)]
     pub attachment_data: Vec<i32>,
+    /// Per-attachment stat payloads (e.g. Echoing Roar); each cast retains the
+    /// bonus it had when granted, through copies, triples and save/restore.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachment_stats: Vec<Option<(i32, i32)>>,
     /// Number of shared-pool copies this instance represents (returned on sell/elimination).
     pub pool_copies: u8,
     /// Original pool species for heterogeneous triples (Elemental of Surprise). Empty
@@ -65,6 +77,8 @@ pub struct Minion {
     pub triple_reward: bool,
     /// Generic per-instance script counter ("improve this", countdowns).
     pub counter: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mission: Option<MissionState>,
     /// State of this minion's Dark Gift (Steady Growth stage, Affinity / Replication turns).
     #[serde(default)]
     pub gift_data: i32,
@@ -83,6 +97,11 @@ pub struct Minion {
     pub tavern_temp_atk: i32,
     #[serde(default)]
     pub tavern_temp_hp: i32,
+    /// Actual held-trinket aura baked into this Tavern entity, after saturation.
+    #[serde(default)]
+    pub tavern_held_atk: i32,
+    #[serde(default)]
+    pub tavern_held_hp: i32,
     pub temp_kw: Kw,
     /// Activate uses this turn.
     pub activations: u8,
@@ -117,6 +136,15 @@ pub struct Minion {
     /// Deathrattles gained from other cards (Fish of N'Zoth); only their Deathrattle runs.
     #[serde(default)]
     pub gained_dr: Vec<CardId>,
+    /// Granted effects with explicit payload and lifetime, separate from native scripts.
+    #[serde(default)]
+    pub deathrattle_grants: Vec<DeathrattleGrant>,
+    /// Whether this Automaton is included in the owner's summon total.
+    #[serde(default)]
+    pub automaton_entered: bool,
+    /// An Apprentice's taught physical spell, including per-card enrichment.
+    #[serde(default)]
+    pub learned_spell: Option<SpellRecord>,
     /// Stat change history for debugging / the UI (empty unless logging).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mods: Vec<StatMod>,
@@ -142,10 +170,12 @@ impl Minion {
             golden: d.is_golden(),
             attached: Vec::new(),
             attachment_data: Vec::new(),
+            attachment_stats: Vec::new(),
             pool_copies: 0,
             pool_parts: Vec::new(),
             triple_reward: d.is_golden(),
             counter: 0,
+            mission: None,
             gift_data: 0,
             first_play_reward_used: false,
             pbonus_atk: 0,
@@ -154,6 +184,8 @@ impl Minion {
             temp_hp: 0,
             tavern_temp_atk: 0,
             tavern_temp_hp: 0,
+            tavern_held_atk: 0,
+            tavern_held_hp: 0,
             temp_kw: Kw::NONE,
             activations: 0,
             destroyed: false,
@@ -171,6 +203,9 @@ impl Minion {
             cycle: 0,
             cycle_turn: 0,
             gained_dr: Vec::new(),
+            deathrattle_grants: Vec::new(),
+            automaton_entered: false,
+            learned_spell: None,
             mods: Vec::new(),
         }
     }
@@ -186,13 +221,25 @@ impl Minion {
         while self.attachment_data.len() < self.attached.len() {
             self.attachment_data.push(self.gift_data);
         }
+        self.attachment_stats.resize(self.attached.len(), None);
         self.attached.push(card);
         self.attachment_data.push(data);
+        self.attachment_stats.push(None);
+    }
+
+    pub fn attachment_stats_at(&self, index: usize) -> Option<(i32, i32)> {
+        self.attachment_stats.get(index).copied().flatten()
+    }
+
+    pub fn attach_stats(&mut self, card: CardId, atk: i32, hp: i32) {
+        self.attach(card, 0);
+        *self.attachment_stats.last_mut().unwrap() = Some((atk, hp));
     }
 
     pub fn extend_attachments_from(&mut self, other: &Minion) {
         for (i, &card) in other.attached.iter().enumerate() {
             self.attach(card, other.attachment_data_at(i));
+            *self.attachment_stats.last_mut().unwrap() = other.attachment_stats_at(i);
         }
     }
 
@@ -275,7 +322,28 @@ impl Minion {
         }
     }
 
+    /// Permanent gains take priority over removable held auras at the stat cap.
+    pub(crate) fn add_stats_under_tavern_held(&mut self, atk: i32, hp: i32, bonus: i32) {
+        if bonus > 0 {
+            self.sync_tavern_held(0);
+        }
+        self.add_stats(atk, hp);
+        if bonus > 0 {
+            self.sync_tavern_held(bonus);
+        }
+    }
+
+    pub(crate) fn sync_tavern_held(&mut self, bonus: i32) {
+        self.add_stats(-self.tavern_held_atk, -self.tavern_held_hp);
+        let (a, h) = (self.atk, self.max_hp);
+        self.add_stats(bonus, bonus);
+        self.tavern_held_atk = self.atk.saturating_sub(a);
+        self.tavern_held_hp = self.max_hp.saturating_sub(h);
+    }
+
     pub(crate) fn keep_tavern_buffs(&mut self) {
+        self.tavern_held_atk = 0;
+        self.tavern_held_hp = 0;
         self.temp_atk = self.temp_atk.saturating_sub(self.tavern_temp_atk);
         self.temp_hp = self.temp_hp.saturating_sub(self.tavern_temp_hp);
         self.tavern_temp_atk = 0;
@@ -344,6 +412,79 @@ impl Minion {
     }
 }
 
+/// A copied hook or a summon payload. Captured bodies live in Game's flat registry,
+/// avoiding recursive copies and nested JSON when one Graverobber captures another.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub enum DeathrattleEffect {
+    Copy(CardId),
+    /// Instance-owned improvement or remembered payload; host stats stay live.
+    CopyWithCounter {
+        card: CardId,
+        counter: i32,
+    },
+    SummonCard {
+        card: CardId,
+        copies: u8,
+    },
+    SummonSnapshot {
+        snapshot: EntityId,
+        copies: u8,
+    },
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct DeathrattleGrant {
+    pub source: CardId,
+    pub effect: DeathrattleEffect,
+    /// The owner's turn start at which this record ceases to exist.
+    pub expires_on_turn: Option<u32>,
+}
+
+impl DeathrattleGrant {
+    pub fn active(&self, turn: u32) -> bool {
+        self.expires_on_turn.is_none_or(|end| turn < end)
+    }
+    pub fn script_card(&self) -> Option<CardId> {
+        match self.effect {
+            DeathrattleEffect::Copy(card) | DeathrattleEffect::CopyWithCounter { card, .. } => {
+                Some(card)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl Minion {
+    pub fn expire_deathrattle_grants(&mut self, turn: u32) {
+        self.deathrattle_grants.retain(|g| g.active(turn));
+    }
+}
+
+/// Enrichment of one spell instance; never mutates its shared card definition.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpellMods {
+    pub atk: i32,
+    pub hp: i32,
+}
+
+impl SpellMods {
+    pub const NONE: Self = Self { atk: 0, hp: 0 };
+    pub fn add_to(self, stats: (i32, i32)) -> (i32, i32) {
+        (
+            stats.0.saturating_add(self.atk),
+            stats.1.saturating_add(self.hp),
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpellRecord {
+    pub card: CardId,
+    pub data: i32,
+    #[serde(default)]
+    pub mods: SpellMods,
+}
+
 /// A card in hand, in the tavern, or offered by a Discover.
 /// Keep minions inline: boxing every hand/shop item would add an allocation to ordinary
 /// draws and clones just to shrink the spell variant.
@@ -355,6 +496,8 @@ pub enum Item {
     Spell {
         card: CardId,
         data: i32,
+        #[serde(default)]
+        mods: SpellMods,
     },
 }
 
@@ -378,14 +521,36 @@ impl Item {
         }
     }
     pub fn spell(card: CardId) -> Item {
-        Item::Spell { card, data: 0 }
+        Item::Spell {
+            card,
+            data: 0,
+            mods: SpellMods::NONE,
+        }
     }
+    pub fn spell_record(&self) -> Option<SpellRecord> {
+        match self {
+            Item::Spell { card, data, mods } => Some(SpellRecord {
+                card: *card,
+                data: *data,
+                mods: *mods,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// A persistent hand enchantment, independent of the item's current card identity.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum HandTransform {
+    MinorTimewarpTwoCost,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct HandCard {
     pub hid: EntityId,
     pub item: Item,
+    #[serde(default)]
+    pub transform: Option<HandTransform>,
     /// Turns until this card can be played (0 = playable).
     pub locked: u8,
     /// Paired card: when one is played the other is discarded (Kith'ix, Willbreaker).
@@ -426,6 +591,12 @@ pub const MAX_SECRETS: usize = 5;
 /// Dark Gifts).
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct QueueMark {
+    #[serde(default)]
+    pub transform: Option<HandTransform>,
+    /// Gold still required before a queued Timewarp purchase unlocks. Progress
+    /// belongs to the card even if its granting Hero Power is replaced.
+    #[serde(default)]
+    pub held_gold: i32,
     /// The hand id reserved for the card (a linked partner names it).
     #[serde(default)]
     pub hid: EntityId,
@@ -455,6 +626,9 @@ pub struct ShopSlot {
     /// Buy price override for this card (Chillmere Mosaic: "They cost (1)").
     #[serde(default)]
     pub price: Option<i32>,
+    /// Price reduction bound to this Tavern entity (survives freezing, not replacement).
+    #[serde(default)]
+    pub discount: i32,
     /// Kept from last turn by a Freeze: not a new card of the turn-start refill (effects
     /// that act on the cards a Refresh brought in skip it).
     #[serde(default)]
@@ -473,6 +647,7 @@ impl ShopSlot {
             item,
             frozen: false,
             price: None,
+            discount: 0,
             kept: false,
             filled: false,
         }
@@ -497,6 +672,12 @@ pub struct PlayerStats {
     pub cards_discarded: i32,
     pub golden_played: i32,
     pub minions_bought: i32,
+    #[serde(default)]
+    pub minions_bought_turn: i32,
+    /// Discounts for successive Battlecry purchases. Independent grants add at
+    /// the same future purchase position; buying consumes the first position.
+    #[serde(default)]
+    pub battlecry_discounts: Vec<i32>,
     pub cards_bought: i32,
     pub minions_sold: i32,
     pub gold_spent_total: i32,
@@ -508,6 +689,13 @@ pub struct PlayerStats {
     /// (the bonus's Health part).
     #[serde(default)]
     pub undead_hp: i32,
+    /// Permanent Beast bonuses, including future copies in every zone.
+    #[serde(default)]
+    pub beast_atk: i32,
+    #[serde(default)]
+    pub automatons_summoned: u32,
+    #[serde(default)]
+    pub beast_hp: i32,
     pub beetle_atk: i32,
     pub beetle_hp: i32,
     pub eternal_knight_deaths: i32,
@@ -544,12 +732,20 @@ pub struct PlayerStats {
     pub spell_hp: i32,
     /// Stats for minions in the Tavern (all / Elementals).
     pub tavern_atk: i32,
+    /// Current held Trinket aura, separate from permanent Tavern growth.
+    #[serde(default)]
+    pub tavern_trinket_bonus: i32,
     pub tavern_hp: i32,
     pub tavern_elemental_atk: i32,
     pub tavern_elemental_hp: i32,
     /// "Minions of <type> in the Tavern have +a/+h this game": (types mask, a, h).
     #[serde(default)]
     pub tavern_race: Vec<(u16, i32, i32)>,
+    /// Permanent Tavern bonuses by printed Tavern Tier (0 = untiered tokens).
+    #[serde(default)]
+    pub tavern_tier_atk: [i32; 8],
+    #[serde(default)]
+    pub tavern_tier_hp: [i32; 8],
     /// "Improve your future X" counters.
     pub baller_bonus: i32,
     pub lobster_bonus: i32,
@@ -557,6 +753,8 @@ pub struct PlayerStats {
     /// Instance parameter of the last Tavern spell (e.g. Bloodbinder's Blood Gem).
     #[serde(default)]
     pub last_spell_cast_data: i32,
+    #[serde(default)]
+    pub last_spell_cast_mods: SpellMods,
     pub combats_won: i32,
     pub combats_lost: i32,
     pub won_last: bool,
@@ -575,7 +773,14 @@ pub struct PlayerStats {
     pub last_deity: bool,
     #[serde(default)]
     pub last_returned_max: i32,
+    /// Actual summons in the most recent completed combat; unknown after a cutoff.
+    #[serde(default)]
+    pub last_combat_summons: Option<u16>,
     pub damage_taken_outside_combat: i32,
+    /// Actual hero damage, including armor and end-of-combat damage. Prevention
+    /// contributes nothing; rewinding a hit does not erase that the hit occurred.
+    #[serde(default)]
+    pub damage_taken_total: i32,
     pub spell_discount_next: i32,
     /// Spells cast this turn (reset at turn start).
     pub spells_cast_turn: i32,
@@ -590,6 +795,9 @@ pub struct PlayerStats {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct DeityState {
     pub card: CardId,
+    /// Per-Deity rule; None retains the explicit simulator configuration fallback.
+    #[serde(default)]
+    pub awaken_after: Option<u32>,
     pub atk: i32,
     pub hp: i32,
     pub golden: bool,
@@ -602,11 +810,24 @@ pub struct DeityState {
 pub struct PlayerEffect {
     pub card: CardId,
     pub stacks: i32,
+    #[serde(default)]
+    pub spell_mods: SpellMods,
+}
+
+/// An armed effect for the next minion bought this turn. Effects retain activation
+/// order and belong to the player even if the source minion leaves the board.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct NextMinionBuyBuff {
+    pub atk: i32,
+    pub hp: i32,
+    pub multiplier: u8,
 }
 
 /// Something scheduled for the start of a later turn.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Scheduled {
+    #[serde(default)]
+    pub spell_mods: SpellMods,
     pub turns_left: u32,
     pub script: CardId,
     pub target: EntityId,
@@ -625,6 +846,10 @@ pub enum Pending {
     /// Pick one item to add to hand.
     Discover {
         source: CardId,
+        /// The entity bound to this choice: its source, or a card-specific target
+        /// (Clunker Junker's chosen Mech). Kept with each pending choice.
+        #[serde(default)]
+        source_eid: Option<EntityId>,
         options: Vec<Item>,
     },
     /// Pick a Choose One mode (0/1) for `cont`.
@@ -840,6 +1065,9 @@ pub type SeenStats = Vec<(EntityId, i32, i32)>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Player {
+    /// Most recent recruit turn actually started by this player (ghosts are frozen).
+    #[serde(default)]
+    pub recruit_turn: u32,
     pub id: PlayerId,
     pub hero: Option<CardId>,
     /// Hero Powers: the hero's own first, then any extra ones (Genn, Reinvigorating Light...).
@@ -869,6 +1097,8 @@ pub struct Player {
     /// Persistent "this game" effects (see `PlayerEffect`).
     #[serde(default)]
     pub effects: Vec<PlayerEffect>,
+    #[serde(default)]
+    pub next_minion_buy: Vec<NextMinionBuyBuff>,
     /// Fodders to add to the next Refreshes: `fodder_queue[i]` for the i-th next one.
     #[serde(default)]
     pub fodder_queue: Vec<u8>,
@@ -880,6 +1110,10 @@ pub struct Player {
     /// and Load): (source card, minion, attacks a random enemy when summoned).
     #[serde(default)]
     pub owed: Vec<(CardId, Minion, bool)>,
+    /// Original entity identities that earned a delayed survival reward in the
+    /// last completed combat. Copies cannot inherit these marks.
+    #[serde(default)]
+    pub survival_rewards: Vec<EntityId>,
     /// Cards from protected sources (Trinkets, Quest Rewards) waiting for hand space (official
     /// trinket rules 2026-04-06).
     #[serde(default)]
@@ -925,6 +1159,10 @@ pub struct Player {
     /// Targets of unresolved transforming Discovers, in pending-menu stack order.
     #[serde(default)]
     pub discover_targets: Vec<(CardId, EntityId)>,
+    /// Hidden answers for minion-generated guessing menus, in pending order.
+    /// Never expose the answer in the selectable card's visible stats or data.
+    #[serde(default)]
+    pub minion_guesses: Vec<(CardId, CardId, u8)>,
     /// The minions wearing hats of Asher the Haberdasher, one entry per +1/+1 hat: a hat
     /// passes to a friendly minion when its wearer is sold (`Ctx::pass_hats`).
     #[serde(default)]
@@ -974,6 +1212,9 @@ pub struct Player {
     /// cleared at the start of each turn.
     #[serde(default)]
     pub turn_data: Vec<(CardId, i32)>,
+    /// Health half of the current-turn Tavern bonus; attack is turn_data[BG32_873].
+    #[serde(default)]
+    pub tavern_turn_health: i32,
     /// Turn of the Greater Trinket offer when moved (Ornate Clock; 0 = rules default), and
     /// whether it happened.
     #[serde(default)]
@@ -1042,6 +1283,7 @@ impl Player {
 
     pub fn new(id: PlayerId) -> Player {
         Player {
+            recruit_turn: 0,
             id,
             hero: None,
             powers: Vec::new(),
@@ -1066,10 +1308,12 @@ impl Player {
             pending: Vec::new(),
             scheduled: Vec::new(),
             effects: Vec::new(),
+            next_minion_buy: Vec::new(),
             fodder_queue: Vec::new(),
             counters: Vec::new(),
             cube_sources: Vec::new(),
             discover_targets: Vec::new(),
+            minion_guesses: Vec::new(),
             hats: Vec::new(),
             quests: Vec::new(),
             rewards: Vec::new(),
@@ -1078,6 +1322,7 @@ impl Player {
             secrets: Vec::new(),
             levels: Vec::new(),
             owed: Vec::new(),
+            survival_rewards: Vec::new(),
             hand_queue: Vec::new(),
             hand_queue_marks: Vec::new(),
             chronum_saved: 0,
@@ -1100,6 +1345,7 @@ impl Player {
             freezes_this_turn: 0,
             skipping: false,
             turn_data: Vec::new(),
+            tavern_turn_health: 0,
             greater_turn: 0,
             greater_offered: false,
             next_trinket_lesser: false,
@@ -1160,17 +1406,24 @@ impl Player {
         self.rewards.iter().any(|t| db().get(*t).id == id)
     }
     pub fn has_trinket(&self, id: &str) -> bool {
-        self.trinkets.iter().any(|t| db().get(*t).id == id)
+        self.trinket_effects().any(|t| db().get(t).id == id)
+    }
+    /// Effects in the Hero Power slots (Kiri's Eclipse) are still Trinkets. Pure
+    /// display and hook-order code keeps the two physical locations separate.
+    pub fn trinket_effects(&self) -> impl Iterator<Item = CardId> + Clone + '_ {
+        trinket_effects(&self.trinkets, &self.powers)
     }
     /// Resolved-id variants for hot paths (`cardid!`).
     #[inline]
     pub fn has_trinket_id(&self, t: CardId) -> bool {
         // (`base`: Souvenir Stand's copy counts as the trinket.)
-        self.trinkets.iter().any(|x| x.base() == t)
+        self.trinket_effects().any(|x| x.base() == t.base())
     }
     #[inline]
     pub fn trinket_count(&self, t: CardId) -> u32 {
-        self.trinkets.iter().filter(|x| x.base() == t).count() as u32
+        self.trinket_effects()
+            .filter(|x| x.base() == t.base())
+            .count() as u32
     }
     #[inline]
     pub fn has_reward_id(&self, t: CardId) -> bool {
@@ -1222,4 +1475,17 @@ impl Pool {
     pub fn return_minion(&mut self, m: &Minion) {
         m.visit_pool_parts(|c, n| self.put(c, n));
     }
+}
+
+/// Borrow the active trinket sources without allocating or borrowing unrelated state.
+pub fn trinket_effects<'a>(
+    trinkets: &'a [CardId],
+    powers: &'a [HeroPowerState],
+) -> impl Iterator<Item = CardId> + Clone + 'a {
+    trinkets.iter().copied().chain(
+        powers
+            .iter()
+            .map(|p| p.card)
+            .filter(|c| db().get(*c).kind.is_trinket()),
+    )
 }

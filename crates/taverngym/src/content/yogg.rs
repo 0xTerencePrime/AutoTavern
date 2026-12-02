@@ -31,10 +31,15 @@ enum Outcome {
 }
 
 pub fn wheel_of_yogg(c: &mut Ctx, side: Side, doubled: bool) {
-    let total: u32 = WHEEL.iter().map(|x| x.1).sum();
-    let mut r = c.g.rng.below(total as usize) as u32;
+    let weights = c.g.cfg.yogg_wheel_weights.unwrap_or(WHEEL.map(|x| x.1));
+    let total: u64 = weights.iter().map(|x| u64::from(*x)).sum();
+    if total == 0 {
+        return;
+    } // Invalid hand-built configs never call RNG with zero.
+    let mut r = c.g.rng.below(total as usize) as u64;
     let mut outcome = WHEEL[0].0;
-    for (o, w) in WHEEL {
+    for ((o, _), w) in WHEEL.into_iter().zip(weights) {
+        let w = u64::from(w);
         if r < w {
             outcome = o;
             break;

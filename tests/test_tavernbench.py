@@ -1,9 +1,10 @@
 """TavernBench: tasks, labels, released answers and saved states are consistent, and the
-tool-use harness runs on the released task states."""
+tool-use harness runs on current scenes and rejects incompatible released states."""
 
 import gzip
 import json
 import sys
+import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +41,7 @@ def test_every_task_has_a_label_and_the_labels_score_themselves():
             assert score.score_answer(lab, row)[0] == 1, p["id"]
 
 
-def test_the_tool_harness_plays_on_a_released_state():
+def test_released_states_are_not_silently_reinterpreted_by_the_new_engine():
     from tavernbench import engine as E
     from tavernbench.run_tools import TOOL_SCENARIOS, Session
 
@@ -52,22 +53,31 @@ def test_the_tool_harness_plays_on_a_released_state():
     spec = states[next(i for i in tool_ids if i.startswith("P1"))]
     s = Session(spec, sims=16)
     out = s.call("test_play", {"actions": []})
-    assert "error" not in out and abs(out["win"] + out["tie"] + out["loss"] - 1) < 1e-6
-    assert "unknown action" in s.call("inspect", {"actions": ["dance"]}).get("error", "")
+    assert out["kind"] == "state_incompatible"
+    assert "explicit migration required" in out["error"]
     for spec in states.values():
         for st in spec.get("states") or [spec["state"]]:
-            # every saved state loads in this build and holds nothing this build does not write
+            # Released states and labels stay untouched; they require their original
+            # engine. Migration is not an alternate way to reproduce those scores.
             saved = json.loads(st)
-            assert set(_paths(saved)) <= set(_paths(json.loads(E.from_state(st).state_json())))
+            assert "card_id_encoding" not in saved
+            with pytest.raises(ValueError, match="explicit migration required"):
+                E.from_state(st)
             assert "hero_bans" not in saved["cfg"] and saved["cfg"]["turn_action_caps"] == []
 
 
-def _paths(x, path=""):
-    if isinstance(x, dict):
-        for k, v in x.items():
-            p = f"{path}.{'#' if k.isdigit() else k}"
-            yield p
-            yield from _paths(v, p)
-    elif isinstance(x, list):
-        for v in x:
-            yield from _paths(v, path + "[]")
+def test_the_tool_harness_plays_and_inspects_a_current_scene():
+    from tavernbench import engine as E
+    from tavernbench.run_tools import Session
+    g = E.scene(41, turn=5)
+    E.add(g, 0, "board", "BG25_001")
+    E.add(g, 1, "board", "BG25_001")
+    state = E.scene_state(g)
+    assert json.loads(state)["card_id_encoding"] == 2
+    s = Session({"state": state}, sims=16)
+    out = s.call("test_play", {"actions": []})
+    assert "error" not in out and abs(out["win"] + out["tie"] + out["loss"] - 1) < 1e-6
+    assert "unknown action" in s.call("inspect", {"actions": ["dance"]}).get("error", "")
+    saved = json.loads(state)
+    restored = json.loads(E.from_state(state).state_json())
+    assert saved == restored

@@ -27,10 +27,35 @@ fn bounties(c: &mut Ctx, me: Me) {
     give_random_of(c, me.side, &BOUNTIES, me.g());
 }
 
+fn sirens_song() -> Script {
+    Script {
+        spell_target: TargetSpec::TavernExcept(cid("BG27_514")),
+        spell: Some(|c, me, target| {
+            let Some(original) = c.find_any(target).cloned() else {
+                return;
+            };
+            if !c.tavern_minions(me.side).contains(&target) || original.is_card("BG27_514") {
+                return;
+            }
+            let copies = if me.card == cid("BG27_514t_G") { 2 } else { 1 };
+            for _ in 0..copies {
+                let copy = c.full_copy(&original);
+                c.add_to_hand(me.side, Item::Minion(copy));
+            }
+        }),
+        ..E
+    }
+}
+
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
         // ------------------------------------------------------------ Spellcraft minions
         // (their spell is given by the engine: `Ctx::give_spellcraft`)
+        // Published 37.2 Volumizer fix names this copy source. It remains out
+        // of the seasonal source pool; explicit/history inputs can now execute it.
+        ("BG27_514", E),
+        ("BG27_514t", sirens_song()),
+        ("BG27_514t_G", sirens_song()),
         ("BG23_000", E),       // Mini-Myrmidon
         ("BG23_004", E),       // Deep-Sea Angler
         ("BG26_171", E),       // Silent Swimmer
@@ -335,10 +360,7 @@ fn naga_bonus(c: &mut Ctx, me: Me, t: EntityId, kw: Kw) {
 }
 
 fn thaumaturgy(c: &mut Ctx, me: Me, t: EntityId) {
-    let cast = c
-        .player_ref(me.side)
-        .map(|p| p.stats.spells_cast)
-        .unwrap_or(0);
+    let cast = c.player_stats(me.side).map(|p| p.spells_cast).unwrap_or(0);
     let k = (1 + cast / 3) * sc_g(me);
     sc_buff(c, me, t, k, k, Kw::NONE);
 }

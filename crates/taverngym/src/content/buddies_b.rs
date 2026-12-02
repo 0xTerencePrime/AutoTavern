@@ -106,6 +106,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         side,
                         card,
                         tavern: true,
+                        data,
+                        mods,
                         ..
                     } = e
                     else {
@@ -119,7 +121,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         m.counter = 0;
                     }
                     for _ in 0..me.g() {
-                        c.give_card(me.side, *card);
+                        c.add_to_hand(
+                            me.side,
+                            Item::Spell {
+                                card: *card,
+                                data: *data,
+                                mods: *mods,
+                            },
+                        );
                     }
                 }),
                 listens: ev::SPELL_CAST,

@@ -21,9 +21,8 @@ fn game(seed: u64) -> Game {
     g
 }
 
-/// Printed numbers the client does not count by: Gunpowder Courier's "(6 Gold left!)" next
-/// to its "spend 5 Gold" - the client counts 5.
-const STALE_PRINTED: [&str; 2] = ["BG26_810", "BG26_810_G"];
+/// 37.0.2 corrected the previous printed countdown mismatch.
+const STALE_PRINTED: [&str; 0] = [];
 
 /// A card in its initial state shows exactly its printed numbers: this catches a hook that
 /// returns the wrong count, the wrong order, or wrong base values (golden cards included).
@@ -58,6 +57,7 @@ fn fresh_cards_show_their_printed_numbers() {
         let shown = g.with_recruit(0, |c| {
             let m = (d.kind == CardKind::Minion).then(|| c.new_minion(0, d.cid));
             let sh = Shown {
+                spell_mods: Default::default(),
                 side: 0,
                 card: d.cid,
                 golden: d.normal.is_some(),
@@ -91,6 +91,7 @@ fn edwin_shows_his_improved_buff_and_the_cards_left() {
     let text = |g: &mut Game| {
         g.with_recruit(0, |c| {
             let sh = Shown {
+                spell_mods: Default::default(),
                 side: 0,
                 card: edwin,
                 golden: false,
@@ -129,6 +130,7 @@ fn banana_shows_the_tavern_spell_bonus() {
     let banana = cid("BG28_897");
     let t = g.with_recruit(0, |c| {
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card: banana,
             golden: false,
@@ -195,7 +197,7 @@ fn saurfang_and_the_cheese_wheel_show_their_improved_bonus() {
         "Minions in the Tavern have +4/+4. Improves every 4 times you Refresh. (3 left!)"
     );
     assert_eq!(
-        g.players[0].stats.tavern_atk, 4,
+        g.players[0].stats.tavern_trinket_bonus, 4,
         "the text matches the effect"
     );
 }

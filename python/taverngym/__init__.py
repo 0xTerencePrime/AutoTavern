@@ -1,4 +1,4 @@
-"""TavernGym: a Hearthstone Battlegrounds (36.6.3.253932) solo-mode simulator with a
+"""TavernGym: a Hearthstone Battlegrounds (37.0.2.256589) solo-mode simulator with a
 reinforcement-learning interface.
 
 - `Game`: one eight-player game, every seat driven explicitly.
@@ -21,6 +21,7 @@ try:
         action_name,
         card_info,
         card_static,
+        card_static_layout,
         catalog_json,
         default_config_json,
         game_version,
@@ -70,6 +71,19 @@ def build_is_current(repo_root=REPO_ROOT):
 
 from taverngym.batch import BatchEnv  # noqa: E402
 from taverngym.env import BattlegroundsEnv  # noqa: E402
+from taverngym.observations import observation_schema  # noqa: E402
+
+
+def season_372_config():
+    """Explicit 37.2 reviewed preview pool and schedule; excludes documented unresolved roots.
+
+    Does not modify default environments. Pass the returned dict as `config` to
+    BattlegroundsEnv/BatchEnv, or JSON-encode it for the native Game/SoloEnv.
+    """
+    import json
+    from taverngym import _core
+    return json.loads(_core.season_372_config_json())
+
 
 __all__ = [
     "N_ACTIONS",
@@ -86,12 +100,15 @@ __all__ = [
     "build_is_current",
     "card_info",
     "card_static",
+    "card_static_layout",
+    "observation_schema",
     "catalog_json",
     "default_config_json",
     "game_version",
     "layout",
     "run_bot_games",
     "server_rules_version",
+    "season_372_config",
     "source_hash",
     "version",
 ]

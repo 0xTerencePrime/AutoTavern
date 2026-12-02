@@ -280,7 +280,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "Deathrattle: Give a random friendly Beast +2/+1. Improve your future Tasty
                 // Lobsters."
                 shown: Some(|c, sh| {
-                    let bonus = c.player_ref(sh.side).map_or(0, |p| p.stats.lobster_bonus);
+                    let bonus = c.player_stats(sh.side).map_or(0, |p| p.lobster_bonus);
                     let k = (1 + bonus) * sh.g();
                     vec![2 * k, k]
                 }),
@@ -714,9 +714,9 @@ fn bubble_gunner(c: &mut Ctx, me: Me, _t: EntityId) {
 
 fn dune_dweller(c: &mut Ctx, me: Me, _t: EntityId) {
     let g = me.g();
-    if let Some(p) = c.player(me.side) {
-        p.stats.tavern_elemental_atk = p.stats.tavern_elemental_atk.saturating_add(g);
-        p.stats.tavern_elemental_hp = p.stats.tavern_elemental_hp.saturating_add(g);
+    if let Some(p) = c.player_stats_mut(me.side) {
+        p.tavern_elemental_atk = p.tavern_elemental_atk.saturating_add(g);
+        p.tavern_elemental_hp = p.tavern_elemental_hp.saturating_add(g);
     }
     c.buff_tavern(me.side, g, g, Races::ELEMENTAL);
 }
@@ -794,10 +794,7 @@ fn winterfinner(c: &mut Ctx, me: Me, e: &Event) {
 }
 
 fn baller(c: &mut Ctx, me: Me, attack: bool) {
-    let bonus = c
-        .player_ref(me.side)
-        .map(|p| p.stats.baller_bonus)
-        .unwrap_or(0);
+    let bonus = c.player_stats(me.side).map(|p| p.baller_bonus).unwrap_or(0);
     let v = (1 + bonus) * me.g();
     for e in c.friendly(me.side) {
         if attack {
@@ -806,14 +803,14 @@ fn baller(c: &mut Ctx, me: Me, attack: bool) {
             c.buff(e, 0, v);
         }
     }
-    if let Some(p) = c.player(me.side) {
-        p.stats.baller_bonus = p.stats.baller_bonus.saturating_add(1);
+    if let Some(p) = c.player_stats_mut(me.side) {
+        p.baller_bonus = p.baller_bonus.saturating_add(1);
     }
 }
 
 /// `Script::shown` of Fire Baller and Snow Baller: the amount `baller` gives now.
 fn shown_baller(c: &Ctx, sh: &crate::script::Shown) -> Vec<i32> {
-    let bonus = c.player_ref(sh.side).map_or(0, |p| p.stats.baller_bonus);
+    let bonus = c.player_stats(sh.side).map_or(0, |p| p.baller_bonus);
     vec![(1 + bonus) * sh.g()]
 }
 
@@ -821,7 +818,7 @@ fn surfing_sylvar(c: &mut Ctx, me: Me) {
     let goldens = c.boards[me.side].iter().filter(|m| m.golden).count() as i32;
     for _ in 0..(1 + goldens) {
         for n in c.neighbors(me.eid) {
-            c.buff(n, me.g(), 0);
+            c.buff(n, 2 * me.g(), 0);
         }
     }
 }
@@ -838,7 +835,7 @@ fn paradox_played(c: &mut Ctx, me: Me, e: &Event) {
         && *side == me.side
         && (*eid != me.eid || c.magnet_play)
     {
-        c.buff(me.eid, 3 * me.g(), 0);
+        c.buff(me.eid, 0, 2 * me.g());
     }
 }
 
@@ -867,15 +864,15 @@ fn hooktail(c: &mut Ctx, me: Me, e: &Event) {
 
 fn tasty_lobster(c: &mut Ctx, me: Me) {
     let bonus = c
-        .player_ref(me.side)
-        .map(|p| p.stats.lobster_bonus)
+        .player_stats(me.side)
+        .map(|p| p.lobster_bonus)
         .unwrap_or(0);
     let k = (1 + bonus) * me.g();
     if let Some(t) = c.random_friendly(me.side, |m| m.is(Races::BEAST)) {
         c.buff(t, 2 * k, k);
     }
-    if let Some(p) = c.player(me.side) {
-        p.stats.lobster_bonus = p.stats.lobster_bonus.saturating_add(1);
+    if let Some(p) = c.player_stats_mut(me.side) {
+        p.lobster_bonus = p.lobster_bonus.saturating_add(1);
     }
 }
 
@@ -960,17 +957,13 @@ fn cutthroat_kthir(c: &mut Ctx, me: Me, e: &Event) {
 
 // ---------------------------------------------------------------------- tier 5
 
-/// Goldrinn: Beasts have +7/+7 until next turn -- in combat a combat-wide aura, so Beasts summoned
-/// later get it too (33.2.2 wording "rest of this combat").
+/// 37.2: the all-zone Beast bonus persists for the rest of the game.
 fn goldrinn(c: &mut Ctx, me: Me) {
-    let k = 7 * me.g();
-    if c.combat {
-        c.cs[me.side].beast_atk_aura += k;
-        c.cs[me.side].beast_hp_aura += k;
-    }
-    for e in c.friendly_where(me.side, |m| m.is(Races::BEAST)) {
-        c.buff_temp(e, k, k);
-    }
+    let k = 5 * me.g();
+    c.bump_player_stat(me.side, |st| {
+        st.beast_atk = st.beast_atk.saturating_add(k);
+        st.beast_hp = st.beast_hp.saturating_add(k);
+    });
 }
 
 fn ghastcoiler(c: &mut Ctx, me: Me) {
@@ -1126,9 +1119,9 @@ fn discard_then(c: &mut Ctx, me: Me, t: EntityId) {
         if locked {
             return;
         }
-        if let Some(p) = c.player(me.side) {
-            p.stats.spell_atk = p.stats.spell_atk.saturating_add(g);
-            p.stats.spell_hp = p.stats.spell_hp.saturating_add(g);
+        if let Some(p) = c.player_stats_mut(me.side) {
+            p.spell_atk = p.spell_atk.saturating_add(g);
+            p.spell_hp = p.spell_hp.saturating_add(g);
         }
         crate::recruit::discard_card(c, me.side, t);
         return;

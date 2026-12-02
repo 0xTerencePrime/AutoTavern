@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "evidence": "E47",
+  "client_build": "37.2.0.258741",
+  "hsdata_commit": "79371753e30aaeddf9d8bc33303813144bfc49ef",
+  "source_class": "client extraction distributed by HearthSim/HearthstoneJSON; not Blizzard website API",
+  "preserved_prefix": {
+    "count": 4285,
+    "ids_sha256": "b924df23e1b55f5a0a5f326df735d6161076c534da77cc134f5b86b46debd02d"
+  },
+  "policy": "English is authoritative for this implementation per USER-S15-0003. Full client identity audit; scoped scalar/text update; append-only identities; reviewed pool ledger remains authoritative.",
+  "enUS": {
+    "url": "https://api.hearthstonejson.com/v1/258741/enUS/cards.json",
+    "bytes": 10162881,
+    "sha256": "10c1e5f8c1568827eaea8e4fced1d207b3c1129ae84e0063a1bf8c4a3bdd7900",
+    "at": "2026-12-02T12:03:28.010959+08:00",
+    "records": 36802
+  },
+  "zhCN": {
+    "url": "https://api.hearthstonejson.com/v1/258741/zhCN/cards.json",
+    "bytes": 10378036,
+    "sha256": "cf97273572715d37f0485ed98e621b1a358cb0489dfce56de8d19ded86a3f79e",
+    "at": "2026-12-02T12:03:27.685358+08:00",
+    "records": 36802
+  },
+  "xml": {
+    "url": "https://raw.githubusercontent.com/HearthSim/hsdata/79371753e30aaeddf9d8bc33303813144bfc49ef/CardDefs.Bacon.xml",
+    "bytes": 17276383,
+    "sha256": "839b37f3def60aef61380394df2ada5d9731d3d15335f3adc3180955a5b6fe07",
+    "at": "2026-12-02T12:04:21.148922+08:00"
+  },
+  "delta_sha256": "03642a4f2c80dd7c1bcb981a6434b6ae8f9c1ad0e41f5c62587ba6dc07418325",
+  "audit_sha256": "f91df7d41e0bc973a49694090a93a635e9995869dc2c1af8c5d0d7cc7e09e7e1",
+  "xml_projection": {
+    "file": null,
+    "rows": 10,
+    "sha256": "bc12989ed5c843cdb78a2d20686f253f23419cf117c0af4e117636344c35db7d",
+    "distributed": false,
+    "note": "Raw client XML projection is not distributed with this repository; rows/sha256 kept for provenance only."
+  }
+}

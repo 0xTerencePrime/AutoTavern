@@ -19,7 +19,7 @@ fn crew(counter: i32) -> Vec<CardId> {
         .into_iter()
         .map(|s| (counter >> s) & CREW_MASK)
         .filter(|v| *v != 0)
-        .map(|v| CardId((v - 1) as u16))
+        .map(|v| CardId((v - 1) as u32))
         .collect()
 }
 
@@ -64,12 +64,25 @@ fn nest_swarmer(c: &mut Ctx, me: Me) {
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        // 37.2: spell casts, so shared Tavern-spell modifiers/counters apply.
+        (
+            "BG34_Giant_362",
+            Script {
+                deathrattle: Some(|c, me| {
+                    let spell = db().find_dbf(136104).expect("Goldrinn's Blessing preview");
+                    for _ in 0..2 * me.g() {
+                        c.you_cast(me.side, spell, 0, 0, 0);
+                    }
+                }),
+                ..E
+            },
+        ),
         (
             "BG34_Giant_202",
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::DeathrattleTriggered { side, .. } if *side == me.side) {
-                        c.buff_perm(me.side, me.eid, 3 * me.g(), 2 * me.g());
+                        c.buff_perm(me.side, me.eid, 4 * me.g(), 3 * me.g());
                     }
                 }),
                 listens: ev::DEATHRATTLE,
@@ -161,21 +174,23 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 // The picked Pirate boards the ship (it never enters the hand).
-                discover_pick: Some(|c, _side, _source, item| {
-                    if let Item::Minion(pirate) = &item
+                discover_pick: Some(|c, side, _source, _bound, item| {
+                    let selected = if let Item::Minion(pirate) = &item
                         && pirate.gift_data < 0
                         && let Some(ship) = c.minion_mut((-pirate.gift_data) as EntityId)
                     {
                         ship.counter = crew_add(ship.counter, pirate.card);
+                        Some(pirate.card)
+                    } else {
+                        None
+                    };
+                    if let Some(card) = selected {
+                        c.emit(Event::Discovered { side, card, hid: 0 });
                     }
                     None
                 }),
                 deathrattle: Some(|c, me| {
-                    let counter = c
-                        .minion(me.eid)
-                        .map(|m| m.counter)
-                        .or_else(|| c.dead_record(me.side, me.eid).map(|d| d.counter))
-                        .unwrap_or(0);
+                    let counter = c.deathrattle_counter(me);
                     for (i, card) in crew(counter).into_iter().enumerate() {
                         c.summon_card(me.side, me.pos + i, card, 1);
                         c.give_card(me.side, card);
@@ -297,7 +312,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Hyena: whenever a friendly Beast dies, gain +2/+2 (+4/+4) permanently.
+        // Timewarped Hyena: whenever a friendly Beast dies, gain +2/+3 (+4/+6) permanently.
         (
             "BG34_Giant_581",
             Script {
@@ -306,7 +321,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && races.intersects(Races::BEAST)
                     {
-                        c.buff_perm(me.side, me.eid, 2 * me.g(), 2 * me.g());
+                        c.buff_perm(me.side, me.eid, 2 * me.g(), 3 * me.g());
                     }
                 }),
                 listens: ev::DIED,

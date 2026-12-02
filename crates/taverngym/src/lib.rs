@@ -1,6 +1,7 @@
 #![recursion_limit = "256"]
-//! TavernGym: a Hearthstone Battlegrounds solo-mode simulator engine (client 36.6.3.253932,
-//! server rules 36.6.3) with a reinforcement-learning interface.
+//! TavernGym: a Hearthstone Battlegrounds solo-mode simulator engine with a
+//! reinforcement-learning interface. This development branch implements the public
+//! 37.2 preview; see docs/patch_37_2/PROGRESS.md for validated and pending scope.
 //!
 //! Module map:
 //! - `cards`   static card database (`data/cards.json`)
@@ -29,6 +30,7 @@ pub mod event;
 pub mod experimental;
 pub mod flow;
 pub mod guard;
+pub mod history;
 pub mod invariants;
 pub mod obs;
 pub mod recruit;
@@ -46,10 +48,10 @@ pub use env::SoloEnv;
 
 /// Simulator library version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-/// Hearthstone client build the simulator replicates.
-pub const GAME_VERSION: &str = "36.6.3.253932";
+/// Hearthstone client build supplying the reviewed data; rule coverage remains a candidate.
+pub const GAME_VERSION: &str = "37.2.0.258741";
 /// Server-side rule overlay applied on top of the client data.
-pub const SERVER_RULES_VERSION: &str = "36.6.3";
+pub const SERVER_RULES_VERSION: &str = "37.2-preview.22";
 
 #[cfg(test)]
 mod tests {
@@ -57,8 +59,8 @@ mod tests {
 
     #[test]
     fn versions() {
-        assert_eq!(GAME_VERSION, "36.6.3.253932");
-        assert_eq!(SERVER_RULES_VERSION, "36.6.3");
+        assert_eq!(GAME_VERSION, "37.2.0.258741");
+        assert_eq!(SERVER_RULES_VERSION, "37.2-preview.22");
         assert!(!VERSION.is_empty());
     }
 }

@@ -1,179 +1,115 @@
-<a name="top"></a>
+<p align="center"><img src="docs/assets/autotavern-banner.png" alt="AutoTavern" width="100%"></p>
 
-<p align="center">
-  <img src="docs/assets/autotavern-banner.png" alt="AutoTavern: fantasy tavern, tactical battlefield and AI decision trees" width="100%">
-</p>
+# TavernGym — Season 15 public preview
 
-<h3 align="center">TavernGym &amp; TavernBench</h3>
+**English** · [简体中文](README.zh-CN.md)
 
-<p align="center">
-  A fast simulator and a decision benchmark for Hearthstone Battlegrounds.
-</p>
+[![Version](https://img.shields.io/badge/version-1.2.0.dev3743-blue)](pyproject.toml)
+[![Client](https://img.shields.io/badge/client-37.2.0.258741-blue)](docs/patch_37_2/CLIENT_258741.md)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3572a5)](pyproject.toml)
+[![Rust](https://img.shields.io/badge/Rust-1.98%2B-995c3c)](rust-toolchain.toml)
+[![License](https://img.shields.io/badge/license-MIT-cb963e)](LICENSE)
+[![Paper](https://img.shields.io/badge/arXiv-2610.33845-b31b1b)](https://arxiv.org/abs/2610.33845v1)
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-cb963e?style=flat-square" alt="License: MIT"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3572a5?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10 or newer"></a>
-  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.98-995c3c?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust 1.98"></a>
-  <a href="tavernbench/data"><img src="https://img.shields.io/badge/TavernBench-960_tasks-237f89?style=flat-square" alt="TavernBench: 960 tasks"></a>
-</p>
+A seeded Hearthstone Battlegrounds solo-mode simulator with Python and Rust interfaces.
+This branch extends [MCG-NJU/AutoTavern](https://github.com/MCG-NJU/AutoTavern) with an
+explicit **37.2-preview** profile. It is an incomplete research preview, not a fully verified
+implementation of the live season. English card text takes precedence when localized texts conflict.
 
-<p align="center">
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#taverngym">TavernGym</a> ·
-  <a href="#tavernbench">TavernBench</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#citation">Citation</a>
-</p>
+| Current preview | Value |
+| --- | --- |
+| Rust / Python package | `1.2.0-dev.3743` / `1.2.0.dev3743` |
+| Client / rule identity | `37.2.0.258741` / `37.2-preview.22` |
+| Card definitions | 4,290; 4,291 embedding rows including the empty sentinel |
+| Reviewed offer roots | 865: 858 available, 5 evidence quarantines, 2 official bans |
+| Learning interface | 245 actions, 3,857 dense features, 124 card-index slots |
+| Historical TavernBench | 960 tasks; 368-task evaluation subset |
 
-## Overview
+N'Zoth is not naturally assigned; Ooze growth and several timing/probability questions
+remain unresolved. Three Naga spell eligibility conflicts are also retained separately.
+See [UNRESOLVED](docs/patch_37_2/UNRESOLVED.md), [generated content coverage](docs/CONTENT.md)
+and [the review guide](docs/patch_37_2/REVIEW.md).
 
-AutoTavern brings the decisions of Battlegrounds into a reproducible environment for AI
-research: simulate complete games, connect a learning algorithm, or evaluate a model's
-judgment against a fixed set of tasks.
+## Install and play
 
-| [TavernGym](docs/TAVERNGYM.md) | [TavernBench](docs/TAVERNBENCH.md) |
-| :--- | :--- |
-| A deterministic simulator for complete eight-player games. | A benchmark for reasoning about game decisions and rules. |
-| 978 game objects from patch 36.6.3, with [content coverage](docs/CONTENT.md). | 960 tasks in 40 scenarios across eight categories. |
-| Rust engine, Python bindings, single-seat and batched environments. | Prompts, labels, saved states, model answers, scoring and tool-use evaluation. |
-
-This is the code and data release for *Build, Don't Play: Self-Improving LLM Research Agents
-Develop a Hearthstone Battlegrounds AI That Rivals Top Players*, by Changlian Ma and Limin
-Wang, Nanjing University and Shanghai AI Laboratory.
-
-The release includes TavernGym and TavernBench. The trained TavernAgent, its weights and
-training code, and the benchmark item generators are not included.
-
-## Quick start
+Install Python 3.10 or newer and Rust. Rustup reads the pinned toolchain from
+`rust-toolchain.toml`. No raw client resource bundle is needed.
 
 ```bash
-git clone https://github.com/MCG-NJU/AutoTavern.git
+git clone --branch s15-public-release https://github.com/0xTerencePrime/AutoTavern.git
 cd AutoTavern
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python -m taverngym.play --season-372 --seed 1
 ```
 
-### Run a game
-
-Install with Python 3.10 or newer and a [Rust toolchain](https://rustup.rs). The version in
-[`rust-toolchain.toml`](rust-toolchain.toml) is installed automatically by rustup.
-
-```bash
-pip install .
-```
+The CLI controls one seat against seven scripted bots. Use `b` for one bot action,
+`auto` for the remaining game, or `q` to exit. [Play guide](docs/patch_37_2/PLAY.md).
+The default rules remain a separate profile; explicitly select Season 15.
 
 ```python
+import json
 import taverngym
 
-game = taverngym.Game(seed=1)
+game = taverngym.Game(1, json.dumps(taverngym.season_372_config()))
 while not game.is_over():
     for seat in range(game.num_players):
         if game.needs_action(seat):
             game.step(seat, game.bot_action(seat))
-
 print(list(game.placements()))
 ```
 
-This plays a full eight-player game with the included scripted bots. Replace a bot's action
-with your own legal action to control a seat.
+`Game`, `BattlegroundsEnv` and `BatchEnv` share the same engine. Use player-visible
+observations and legal actions for learning; debug views are not an agent observation API.
+[Environment guide](docs/TAVERNGYM.md) · [Architecture](docs/ARCHITECTURE.md).
 
-### Score the released answers
+## Rebuild and verify
 
-From the repository root:
+```bash
+python tools/gen_carddb.py --check
+python -m pip install ".[test]"
+cargo fmt --all -- --check
+cargo clippy --release --all-targets -- -D warnings
+cargo test --release
+python -m pytest -q
+cargo run --release --example fuzz -- 50 151500 --season-372 --details
+cargo run --release --example stress -- 50 151500 --season-372
+```
+
+The card generator uses a frozen baseline, the reviewed overlay, a pinned client delta and
+the seasonal eligibility ledger. Rotated definitions retain their indices. The legacy
+bundle importer requires an explicit separate output; `/content_pack/` is ignored.
+`content_report` regenerates [CONTENT.md](docs/CONTENT.md) from the current seasonal profile.
+See [CI details](ci/README.md) for wheel tests, Python versions and full-history scanning.
+
+## TavernBench and attribution
+
+The released labels, prompts, saved states and answers retain the paper's historical
+36.6.3 benchmark. Their 960 tasks and 368-task evaluation split are unchanged. Score the
+released answers without model credentials:
 
 ```bash
 cd tavernbench
-python -m tavernbench.report --set data/eval --runs results/eval \
+python -X utf8 -m tavernbench.report --set data/eval --runs results/eval \
     --systems tavernagent,gpt-6-astra,claude-opus-5.5,jev
 ```
 
-This scores released answers against the labels. It needs only Python's standard library: no
-simulator build, model access or API key is required.
+Executing old states with a new engine is a different experiment and requires explicit
+compatibility handling. Use the original upstream release for historical reproduction.
+[Benchmark guide](docs/TAVERNBENCH.md) · [Citation](CITATION.cff).
 
-## TavernGym
+Please cite *Build, Don't Play: Self-Improving LLM Research Agents Develop a Hearthstone
+Battlegrounds AI That Rivals Top Players*, Changlian Ma and Limin Wang (2026),
+[arXiv:2610.33845v1](https://arxiv.org/abs/2610.33845v1).
+Upstream authorship and notices are retained.
 
-TavernGym reproduces solo Battlegrounds for client **36.6.3.253932**, server rules **36.6.3**.
-It exposes the player-visible state, an exact legal action mask, and seeded save and restore.
+## License and scope
 
-| Interface | Use it for |
-| :--- | :--- |
-| `Game` | Drive any seat, inspect a game, or branch from a saved state. |
-| `BattlegroundsEnv` | Connect one learning seat against seven scripted bots. |
-| `BatchEnv` | Step many games together, with any set of controlled seats, including self-play. |
-
-The learning interface provides 245 discrete actions, 3,227 numeric features and 124 card
-indices per observation. Rules and lobby settings can be configured explicitly.
-
-[Environment guide](docs/TAVERNGYM.md) · [Architecture](docs/ARCHITECTURE.md) ·
-[Implemented cards](docs/CONTENT.md) · [Timewarp rules](docs/TIMEWARP.md)
-
-## TavernBench
-
-TavernBench tests combat predictions, warband arrangements, target choices and turn plans
-with a shared prompt format and common scoring code.
-
-| Category | Examples |
-| :--- | :--- |
-| Combat | Predict outcomes, damage and lethal risk. |
-| Positioning | Arrange a warband against shields, cleave and deathrattles. |
-| Ordering | Sequence plays, spells and triggers. |
-| Targets | Choose a spell, Hero Power or minion target. |
-| Selection | Choose a hero, trinket, discovery or play. |
-| Strategy | Choose a turn plan: upgrade, buy, refresh or save the Gold. |
-| Economy | Reason about Gold, purchases and upgrade costs. |
-| Rule execution | Apply game rules to concrete actions. |
-
-The **368-task evaluation set** is released alongside all **960 tasks**. Saved simulator
-states cover the 30 play scenarios; the ten rule-execution scenarios need no state. The
-released answers include TavernAgent, ten language models, Jev, and five tool-use runs.
-
-To evaluate your own model, install the optional runners from the repository root:
-
-```bash
-pip install ".[bench]"
-```
-
-[Benchmark guide](docs/TAVERNBENCH.md) · [Task data](tavernbench/data) ·
-[Released answers](tavernbench/results) · [Scoring code](tavernbench/tavernbench/score.py)
-
-## Documentation
-
-| Guide | Contents |
-| :--- | :--- |
-| [TavernGym](docs/TAVERNGYM.md) | Game APIs, batched environments, observations, actions, configuration and speed. |
-| [TavernBench](docs/TAVERNBENCH.md) | Dataset layout, labels, scoring, model runners, tool use and reproduction notes. |
-| [Architecture](docs/ARCHITECTURE.md) | Engine structure, interfaces and how the components fit together. |
-| [Content coverage](docs/CONTENT.md) | Implemented minions, heroes, spells, trinkets and other game objects. |
-| [Timewarp](docs/TIMEWARP.md) | The Timewarped Tavern (off by default in 36.6.3; two heroes still visit it). |
-
-For development, run `pip install -e ".[test]"` and `pytest`. The Rust crate also works on its
-own with `cargo test --release`.
-
-## Citation
-
-If you use TavernGym or TavernBench in your research, please cite:
-
-```bibtex
-@misc{ma2026build,
-  title  = {Build, Don't Play: Self-Improving {LLM} Research Agents Develop a Hearthstone
-            Battlegrounds {AI} That Rivals Top Players},
-  author = {Ma, Changlian and Wang, Limin},
-  year   = {2026},
-  url    = {https://github.com/MCG-NJU/AutoTavern}
-}
-```
-
-## License
-
-Code, documentation and the TavernBench tasks, labels, states and results are released under
-the [MIT License](LICENSE). Third-party game content retains its original rights; see
-[NOTICE](NOTICE).
-
-This is an independent, non-commercial research project, unaffiliated with Blizzard
-Entertainment. Hearthstone and Hearthstone Battlegrounds are Blizzard trademarks. No game
-client files or official game artwork are distributed, and TavernGym does not connect to
-Blizzard's services. The AutoTavern banner and emblem are original generated illustrations.
-
-<p align="center">
-  <a href="#top"><img src="docs/assets/autotavern-emblem.png" alt="AutoTavern emblem" width="76"></a>
-  <br>
-  <a href="#top">Back to the tavern</a>
-</p>
+Code, documentation and released benchmark material use the [MIT License](LICENSE).
+Third-party game content retains its original rights; see [NOTICE](NOTICE).
+This independent research project is unaffiliated with Blizzard Entertainment and does not
+connect to Blizzard services. Raw client packages, official artwork/audio, trained weights,
+training code and benchmark item generators are not distributed. The banner is an upstream
+generated illustration. Passing tests does not establish server-rule fidelity, policy
+strength or maintainer approval for release.

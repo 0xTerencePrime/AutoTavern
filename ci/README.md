@@ -1,0 +1,42 @@
+# Acceptance and checks
+
+**One command for reviewers:** `python ci/acceptance.py` (add `--quick` to skip compilation, `--strict` to
+fail on skipped stages, `--list` for stage names). It checks sources, generated data, formatting, strict
+Clippy, Rust and Python tests, `docs/CONTENT.md`, repeated-seed determinism, fuzz invariants, repository
+hygiene (private addresses, paths, credentials, forbidden files), a pinned hash of the historical TavernBench
+files (`ci/benchmark.sha256`), `TODO.md` format and, when installed, `gitleaks` over the full history.
+The result is printed and saved to `target/acceptance/report.json`. Passing does not prove agreement with
+the live game server; open gaps are listed in [TODO.md](../TODO.md).
+
+## Individual commands
+
+`python ci/check.py --source-only` parses the maintained Python sources and regenerates the
+Season 15 card table from committed inputs. It does not replace compiled-engine tests.
+`python ci/check.py` additionally runs the locked Rust workspace and Python/migration tests;
+first install a wheel built from the same checkout into a fresh environment.
+
+The GitHub workflow runs formatting, strict Clippy, release Rust tests and Python 3.10/3.12 tests, plus an
+`acceptance` job that runs `python ci/acceptance.py --strict` with `gitleaks`. A workflow run is not review
+approval, and this repository's tooling cannot read remote run results: look at the Actions tab.
+
+```bash
+python tools/gen_carddb.py --check
+cargo fmt --all -- --check
+cargo clippy --release --all-targets -- -D warnings
+cargo test --release
+python -m pip install ".[test]"
+python -m pytest -q
+cargo run --release --example fuzz -- 50 151500 --season-372 --details
+cargo run --release --example stress -- 50 151500 --season-372
+gitleaks git . --log-opts=HEAD --redact=100 --no-banner --ignore-gitleaks-allow
+```
+
+Run the Python checks in separate fresh Python 3.10 and 3.12 environments. Regenerate
+`docs/CONTENT.md` with `cargo run --release --example content_report` and compare it with
+the committed report. The secret scanner must inspect the full reachable branch history.
+
+The stress command includes a checksum of canonical final states. Repeat with the same
+seed range and compare results while excluding elapsed time. Fuzz and stress check engine
+invariants and determinism, not agreement with the live server or policy strength.
+
+See [UNRESOLVED](../docs/patch_37_2/UNRESOLVED.md).

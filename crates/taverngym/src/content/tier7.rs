@@ -4,9 +4,9 @@ use super::*;
 
 /// "Give minions in the Tavern +a/+h this game."
 fn tavern_this_game(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(a);
-        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.tavern_atk = p.tavern_atk.saturating_add(a);
+        p.tavern_hp = p.tavern_hp.saturating_add(h);
     }
     c.buff_tavern(side, a, h, Races::NONE);
 }
@@ -63,8 +63,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG27_016",
             Script {
-                battlecry: Some(|c, me, _| tavern_this_game(c, me.side, 8 * me.g(), 8 * me.g())),
-                deathrattle: Some(|c, me| tavern_this_game(c, me.side, 8 * me.g(), 8 * me.g())),
+                battlecry: Some(|c, me, _| tavern_this_game(c, me.side, 12 * me.g(), 12 * me.g())),
+                deathrattle: Some(|c, me| tavern_this_game(c, me.side, 12 * me.g(), 12 * me.g())),
                 ..E
             },
         ),
@@ -172,18 +172,32 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // The Last One Standing: Rally: give a friendly minion of each type +15/+15
-        // permanently (golden: twice).
+        // The Last One Standing: Rally: give a friendly minion of each type +10/+10
+        // permanently and improve (golden: twice). E48 restores its seasonal source.
         (
             "BG34_320",
             Script {
                 rally: Some(|c, me, _| {
-                    // One pick; the golden gives the same minions +30/+30.
-                    {
-                        for (t, _) in one_minion_per_type(c, me.side, |_| true) {
-                            c.buff_perm(me.side, t, 15 * me.g(), 15 * me.g());
+                    let targets = one_minion_per_type(c, me.side, |_| true);
+                    for _ in 0..me.g() {
+                        let n = c.minion(me.eid).map_or(0, |m| m.counter);
+                        let amount = n.saturating_add(1).saturating_mul(10);
+                        for &(t, _) in &targets {
+                            c.buff_perm(me.side, t, amount, amount);
+                        }
+                        if c.combat {
+                            if let Some(m) = c.minion_mut(me.eid) {
+                                m.counter = m.counter.saturating_add(1);
+                            }
+                        } else {
+                            c.counter_perm(me.side, me.eid, 1);
                         }
                     }
+                }),
+                flags: flag::IMPROVES,
+                shown: Some(|_, sh| {
+                    let amount = sh.counter().saturating_add(1).saturating_mul(10);
+                    vec![amount, amount]
                 }),
                 ..E
             },
@@ -210,48 +224,29 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if let Some(m) = c.minion_mut(me.eid) {
                         m.counter += 1;
                     }
-                    c.buff(*eid, a.saturating_mul(me.g()), h.saturating_mul(me.g()));
+                    c.buff(
+                        *eid,
+                        a.saturating_mul(me.g() + 1),
+                        h.saturating_mul(me.g() + 1),
+                    );
                 }),
                 listens: ev::SUMMONED,
                 ..E
             },
         ),
-        // Stone Age Slab: once per turn, after you buy a minion, give it +20/+20 and double
-        // (triple) its stats (counter = used this turn).
+        // Stone Age Slab: Activate (0), arm a player-owned next purchase this turn.
         (
             "BG34_950",
             Script {
-                flags: flag::TURN_USES,
-                on_event: Some(|c, me, e| {
-                    let Event::Bought { side, eid, .. } = e else {
-                        return;
-                    };
-                    if *side != me.side || c.minion(me.eid).is_none_or(|m| m.counter > 0) {
-                        return;
+                activate: Some((0, TargetSpec::None, |c, me, _| {
+                    if let Some(p) = c.player(me.side) {
+                        p.next_minion_buy.push(crate::state::NextMinionBuyBuff {
+                            atk: 20,
+                            hp: 20,
+                            multiplier: if me.golden { 3 } else { 2 },
+                        });
                     }
-                    let Some((a, h)) = c
-                        .player_ref(me.side)
-                        .and_then(|p| p.hand.iter().find(|x| x.hid == *eid))
-                        .and_then(|x| x.item.as_minion())
-                        .map(|m| (m.atk, m.hp))
-                    else {
-                        return;
-                    };
-                    if let Some(m) = c.minion_mut(me.eid) {
-                        m.counter = 1;
-                    }
-                    let mult = if me.golden { 3 } else { 2 };
-                    let extra = |v: i32| {
-                        20i32.saturating_add(v.saturating_add(20).saturating_mul(mult - 1))
-                    };
-                    c.buff(*eid, extra(a), extra(h));
-                }),
-                listens: ev::BOUGHT,
-                start_of_turn: Some(|c, me| {
-                    if let Some(m) = c.minion_mut(me.eid) {
-                        m.counter = 0;
-                    }
-                }),
+                })),
                 ..E
             },
         ),

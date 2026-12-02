@@ -1,0 +1,809 @@
+{
+  "patch": "37.2",
+  "season": 15,
+  "as_of": "2026-11-24",
+  "status": "preview",
+  "baseline_commit": "historical-source",
+  "baseline_card_table_sha256": "7a02d10794cf80c56fa77b1dd235d49b892c8d3e31c2cf56887f696e2cf922a6",
+  "sources": {
+    "notes": "https://hs.blizzard.cn/news/24316976/index.html",
+    "notes_sha256": "61484737aa999424aa1f2ea1df59d8fca14c58108cf32893c057188a64855815",
+    "gallery_pages": [
+      {
+        "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&pageSize=500&page=1",
+        "sha256": "bef74c9137f20a654048d61aeb810af33b65cb5320c9a313c9d1488b9282a715"
+      },
+      {
+        "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&pageSize=500&page=2",
+        "sha256": "6a446a5fe69a17ddba54e002b11e4712c6f572ab8f3286c13b4104be2853ad26"
+      },
+      {
+        "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&pageSize=500&page=3",
+        "sha256": "5cc6c8e96fc739c0957cac4224cae39535eae00e4b37c6afc14068f1d8f811d2"
+      }
+    ],
+    "gallery_records": 1104
+  },
+  "groups": {
+    "new_minions": [
+      {
+        "dbf": 136262,
+        "name_zh": "豪壮的火炮手",
+        "golden_dbf": 136263
+      },
+      {
+        "dbf": 135940,
+        "name_zh": "豪壮的新兵",
+        "golden_dbf": 135941
+      },
+      {
+        "dbf": 134557,
+        "name_zh": "血鳍智者",
+        "golden_dbf": 134558
+      },
+      {
+        "dbf": 135699,
+        "name_zh": "机器人发射机",
+        "golden_dbf": 135700
+      },
+      {
+        "dbf": 134587,
+        "name_zh": "残暴的刺棘野猪人",
+        "golden_dbf": 134588
+      },
+      {
+        "dbf": 135872,
+        "name_zh": "整蛊灶火",
+        "golden_dbf": 135873
+      },
+      {
+        "dbf": 135703,
+        "name_zh": "违规的银行职员",
+        "golden_dbf": 135704
+      },
+      {
+        "dbf": 134595,
+        "name_zh": "地穴爬行者",
+        "golden_dbf": 134596
+      },
+      {
+        "dbf": 136106,
+        "name_zh": "狡诈的变色龙",
+        "golden_dbf": 136107
+      },
+      {
+        "dbf": 136260,
+        "name_zh": "廉价船员",
+        "golden_dbf": 136261
+      },
+      {
+        "dbf": 134581,
+        "name_zh": "无畏的冒险者",
+        "golden_dbf": 134582
+      },
+      {
+        "dbf": 135916,
+        "name_zh": "防御机械体",
+        "golden_dbf": 135917
+      },
+      {
+        "dbf": 135876,
+        "name_zh": "沙漠决斗者",
+        "golden_dbf": 135877
+      },
+      {
+        "dbf": 135874,
+        "name_zh": "飘荡灯神",
+        "golden_dbf": 135875
+      },
+      {
+        "dbf": 136346,
+        "name_zh": "多面乐师",
+        "golden_dbf": 136347
+      },
+      {
+        "dbf": 134543,
+        "name_zh": "热火舞者",
+        "golden_dbf": 134544
+      },
+      {
+        "dbf": 136129,
+        "name_zh": "年迈的枭兽",
+        "golden_dbf": 136130
+      },
+      {
+        "dbf": 134611,
+        "name_zh": "迸裂眼柄",
+        "golden_dbf": 134612
+      },
+      {
+        "dbf": 135981,
+        "name_zh": "无面通灵师",
+        "golden_dbf": 135982
+      },
+      {
+        "dbf": 136125,
+        "name_zh": "飞猴",
+        "golden_dbf": 136126
+      },
+      {
+        "dbf": 134577,
+        "name_zh": "自由斗士",
+        "golden_dbf": 134578
+      },
+      {
+        "dbf": 134529,
+        "name_zh": "未来的斗士",
+        "golden_dbf": 134530
+      },
+      {
+        "dbf": 134555,
+        "name_zh": "鳄鱼人园丁",
+        "golden_dbf": 134556
+      },
+      {
+        "dbf": 135242,
+        "name_zh": "墓地潜伏者",
+        "golden_dbf": 135243
+      },
+      {
+        "dbf": 136127,
+        "name_zh": "巨硕恐狼",
+        "golden_dbf": 136128
+      },
+      {
+        "dbf": 136108,
+        "name_zh": "巨狼幼崽",
+        "golden_dbf": 136109
+      },
+      {
+        "dbf": 135473,
+        "name_zh": "灰雾渗透者",
+        "golden_dbf": 135474
+      },
+      {
+        "dbf": 134549,
+        "name_zh": "硬锤英雄",
+        "golden_dbf": 134550
+      },
+      {
+        "dbf": 134521,
+        "name_zh": "强韧地狱犬",
+        "golden_dbf": 134522
+      },
+      {
+        "dbf": 134573,
+        "name_zh": "恶意砍价者",
+        "golden_dbf": 134574
+      },
+      {
+        "dbf": 134527,
+        "name_zh": "小鬼大帝",
+        "golden_dbf": 134528
+      },
+      {
+        "dbf": 134539,
+        "name_zh": "裂地元素",
+        "golden_dbf": 134540
+      },
+      {
+        "dbf": 135023,
+        "name_zh": "明光生成机",
+        "golden_dbf": 135024
+      },
+      {
+        "dbf": 136112,
+        "name_zh": "罗缇，魔暴龙形态",
+        "golden_dbf": 136113
+      },
+      {
+        "dbf": 135977,
+        "name_zh": "无情的看守",
+        "golden_dbf": 135978
+      },
+      {
+        "dbf": 134523,
+        "name_zh": "散漫的睡魔",
+        "golden_dbf": 134524
+      },
+      {
+        "dbf": 134513,
+        "name_zh": "着魔的工匠",
+        "golden_dbf": 134514
+      },
+      {
+        "dbf": 135985,
+        "name_zh": "噩兆软泥怪",
+        "golden_dbf": 135986
+      },
+      {
+        "dbf": 136591,
+        "name_zh": "化骨亡灵",
+        "golden_dbf": 136592
+      },
+      {
+        "dbf": 134525,
+        "name_zh": "痛苦汇集者",
+        "golden_dbf": 134526
+      },
+      {
+        "dbf": 134593,
+        "name_zh": "巡逻石像鬼",
+        "golden_dbf": 134594
+      },
+      {
+        "dbf": 136159,
+        "name_zh": "聚集的奴隶主",
+        "golden_dbf": 136160
+      },
+      {
+        "dbf": 134547,
+        "name_zh": "原型构筑机",
+        "golden_dbf": 134548
+      },
+      {
+        "dbf": 136110,
+        "name_zh": "蛙鸣魔法师",
+        "golden_dbf": 136111
+      },
+      {
+        "dbf": 135705,
+        "name_zh": "无情的追猎者",
+        "golden_dbf": 135706
+      },
+      {
+        "dbf": 134589,
+        "name_zh": "萨隆邪铁巨怪",
+        "golden_dbf": 134590
+      },
+      {
+        "dbf": 134533,
+        "name_zh": "鳞甲龙君",
+        "golden_dbf": 134534
+      },
+      {
+        "dbf": 135238,
+        "name_zh": "惊悚管理员",
+        "golden_dbf": 135239
+      },
+      {
+        "dbf": 135914,
+        "name_zh": "被缚的影魔",
+        "golden_dbf": 135915
+      },
+      {
+        "dbf": 134615,
+        "name_zh": "蹒跚的暗影魔",
+        "golden_dbf": 134616
+      },
+      {
+        "dbf": 136344,
+        "name_zh": "粘稠软泥怪",
+        "golden_dbf": 136345
+      },
+      {
+        "dbf": 135479,
+        "name_zh": "滑滑",
+        "golden_dbf": 135480
+      },
+      {
+        "dbf": 135013,
+        "name_zh": "电涌圣洁庇护机",
+        "golden_dbf": 135014
+      },
+      {
+        "dbf": 134609,
+        "name_zh": "污秽拷问者",
+        "golden_dbf": 134610
+      },
+      {
+        "dbf": 136053,
+        "name_zh": "神殿守卫",
+        "golden_dbf": 136054
+      },
+      {
+        "dbf": 134585,
+        "name_zh": "顽强的棘刺女巫",
+        "golden_dbf": 134586
+      },
+      {
+        "dbf": 134537,
+        "name_zh": "雷霆骑士",
+        "golden_dbf": 134538
+      },
+      {
+        "dbf": 135611,
+        "name_zh": "越时坐骑",
+        "golden_dbf": 135612
+      },
+      {
+        "dbf": 134541,
+        "name_zh": "海啸冲浪者",
+        "golden_dbf": 134542
+      },
+      {
+        "dbf": 134535,
+        "name_zh": "暮光截击飞龙",
+        "golden_dbf": 134536
+      },
+      {
+        "dbf": 136214,
+        "name_zh": "强大的尤尔查",
+        "golden_dbf": 136215
+      },
+      {
+        "dbf": 134613,
+        "name_zh": "孢林感染者",
+        "golden_dbf": 134614
+      },
+      {
+        "dbf": 134619,
+        "name_zh": "复仇的布道者",
+        "golden_dbf": 134620
+      },
+      {
+        "dbf": 134579,
+        "name_zh": "虚触大地祭司",
+        "golden_dbf": 134580
+      },
+      {
+        "dbf": 135215,
+        "name_zh": "观潮元素",
+        "golden_dbf": 135216
+      },
+      {
+        "dbf": 136123,
+        "name_zh": "年轻的穆克拉",
+        "golden_dbf": 136124
+      }
+    ],
+    "new_tavern_spells": [
+      {
+        "dbf": 135226,
+        "name_zh": "号令元素"
+      },
+      {
+        "dbf": 136015,
+        "name_zh": "巨龙风暴"
+      },
+      {
+        "dbf": 136104,
+        "name_zh": "戈德林的祝福"
+      },
+      {
+        "dbf": 135225,
+        "name_zh": "气之祈咒"
+      },
+      {
+        "dbf": 135223,
+        "name_zh": "土之祈咒"
+      },
+      {
+        "dbf": 135224,
+        "name_zh": "火之祈咒"
+      },
+      {
+        "dbf": 135222,
+        "name_zh": "水之祈咒"
+      },
+      {
+        "dbf": 136070,
+        "name_zh": "剧烈生长"
+      },
+      {
+        "dbf": 135260,
+        "name_zh": "邪恶仪式"
+      }
+    ],
+    "new_minor_timewarp": [
+      {
+        "dbf": 136060,
+        "name_zh": "扣子之力"
+      },
+      {
+        "dbf": 136058,
+        "name_zh": "克劳沃斯之力"
+      },
+      {
+        "dbf": 136061,
+        "name_zh": "姆诺兹多之力"
+      },
+      {
+        "dbf": 136057,
+        "name_zh": "蛇眼之力"
+      },
+      {
+        "dbf": 136062,
+        "name_zh": "泽里克之力"
+      },
+      {
+        "dbf": 136151,
+        "name_zh": "时空扭曲深海融合怪",
+        "golden_dbf": 136152
+      },
+      {
+        "dbf": 136388,
+        "name_zh": "时空扭曲实验室助理",
+        "golden_dbf": 136389
+      },
+      {
+        "dbf": 135962,
+        "name_zh": "时空扭曲雪崩召唤者",
+        "golden_dbf": 135963
+      },
+      {
+        "dbf": 136278,
+        "name_zh": "时空扭曲爆破手",
+        "golden_dbf": 136279
+      },
+      {
+        "dbf": 135908,
+        "name_zh": "时空扭曲氏族训练官",
+        "golden_dbf": 135909
+      },
+      {
+        "dbf": 135912,
+        "name_zh": "时空扭曲柔术鱼人",
+        "golden_dbf": 135913
+      },
+      {
+        "dbf": 136232,
+        "name_zh": "时空扭曲巨狼幼崽",
+        "golden_dbf": 136233
+      },
+      {
+        "dbf": 135989,
+        "name_zh": "时空扭曲刀客",
+        "golden_dbf": 135990
+      },
+      {
+        "dbf": 136270,
+        "name_zh": "时空扭曲公爵",
+        "golden_dbf": 136271
+      },
+      {
+        "dbf": 136230,
+        "name_zh": "时空扭曲水果商贩",
+        "golden_dbf": 136231
+      },
+      {
+        "dbf": 136016,
+        "name_zh": "时空扭曲盗墓贼",
+        "golden_dbf": 136017
+      },
+      {
+        "dbf": 136149,
+        "name_zh": "时空扭曲福尔摩斯",
+        "golden_dbf": 136150
+      },
+      {
+        "dbf": 136064,
+        "name_zh": "时空扭曲米罗克",
+        "golden_dbf": 136065
+      },
+      {
+        "dbf": 135007,
+        "name_zh": "时空扭曲健身肌器人",
+        "golden_dbf": 135008
+      },
+      {
+        "dbf": 136342,
+        "name_zh": "时空扭曲真菌学家",
+        "golden_dbf": 136343
+      },
+      {
+        "dbf": 136264,
+        "name_zh": "时空扭曲通灵师",
+        "golden_dbf": 136265
+      },
+      {
+        "dbf": 135960,
+        "name_zh": "时空扭曲喷涌元素",
+        "golden_dbf": 135961
+      },
+      {
+        "dbf": 136443,
+        "name_zh": "时空扭曲挑食魔犬",
+        "golden_dbf": 136444
+      },
+      {
+        "dbf": 136063,
+        "name_zh": "时空扭曲招财小猪"
+      },
+      {
+        "dbf": 135964,
+        "name_zh": "时空扭曲野猪预言者",
+        "golden_dbf": 135965
+      },
+      {
+        "dbf": 136276,
+        "name_zh": "时空扭曲清理机器人",
+        "golden_dbf": 136277
+      },
+      {
+        "dbf": 135970,
+        "name_zh": "时空扭曲反射工程师",
+        "golden_dbf": 135971
+      },
+      {
+        "dbf": 136445,
+        "name_zh": "时空扭曲混响幼龙",
+        "golden_dbf": 136446
+      },
+      {
+        "dbf": 136272,
+        "name_zh": "时空扭曲腐质",
+        "golden_dbf": 136273
+      },
+      {
+        "dbf": 136228,
+        "name_zh": "时空扭曲双头飞龙",
+        "golden_dbf": 136229
+      },
+      {
+        "dbf": 135966,
+        "name_zh": "时空扭曲废料铁匠",
+        "golden_dbf": 135967
+      },
+      {
+        "dbf": 136266,
+        "name_zh": "时空扭曲士兵",
+        "golden_dbf": 136267
+      },
+      {
+        "dbf": 135968,
+        "name_zh": "时空扭曲高级侦查员",
+        "golden_dbf": 135969
+      },
+      {
+        "dbf": 135959,
+        "name_zh": "时空扭曲位面望远镜"
+      },
+      {
+        "dbf": 136447,
+        "name_zh": "时空扭曲暮光截击飞龙",
+        "golden_dbf": 136448
+      },
+      {
+        "dbf": 136274,
+        "name_zh": "时空扭曲增生体",
+        "golden_dbf": 136275
+      },
+      {
+        "dbf": 136268,
+        "name_zh": "时空扭曲摧心怪",
+        "golden_dbf": 136269
+      }
+    ],
+    "new_major_timewarp": [
+      {
+        "dbf": 136139,
+        "name_zh": "时空扭曲融合巨怪",
+        "golden_dbf": 136140
+      },
+      {
+        "dbf": 136141,
+        "name_zh": "时空扭曲随从滚球",
+        "golden_dbf": 136142
+      },
+      {
+        "dbf": 136292,
+        "name_zh": "时空扭曲青铜门卫",
+        "golden_dbf": 136293
+      },
+      {
+        "dbf": 136298,
+        "name_zh": "时空扭曲泡泡机器人",
+        "golden_dbf": 136299
+      },
+      {
+        "dbf": 136238,
+        "name_zh": "时空扭曲啮笼鼠",
+        "golden_dbf": 136239
+      },
+      {
+        "dbf": 136294,
+        "name_zh": "时空扭曲废铁残械",
+        "golden_dbf": 136295
+      },
+      {
+        "dbf": 136300,
+        "name_zh": "时空扭曲前台礼宾",
+        "golden_dbf": 136301
+      },
+      {
+        "dbf": 136284,
+        "name_zh": "时空扭曲转化者",
+        "golden_dbf": 136285
+      },
+      {
+        "dbf": 136302,
+        "name_zh": "时空扭曲投递员",
+        "golden_dbf": 136303
+      },
+      {
+        "dbf": 136133,
+        "name_zh": "时空扭曲坚忍野猪",
+        "golden_dbf": 136134
+      },
+      {
+        "dbf": 136407,
+        "name_zh": "时空扭曲高效机师",
+        "golden_dbf": 136408
+      },
+      {
+        "dbf": 136308,
+        "name_zh": "时空扭曲苟拉斯之眼",
+        "golden_dbf": 136309
+      },
+      {
+        "dbf": 135904,
+        "name_zh": "时空扭曲獠牙队长",
+        "golden_dbf": 135905
+      },
+      {
+        "dbf": 135974,
+        "name_zh": "时空扭曲梦魇供能"
+      },
+      {
+        "dbf": 136409,
+        "name_zh": "时空扭曲未来的斗士",
+        "golden_dbf": 136410
+      },
+      {
+        "dbf": 136135,
+        "name_zh": "时空扭曲宝石走私商",
+        "golden_dbf": 136136
+      },
+      {
+        "dbf": 135019,
+        "name_zh": "时空扭曲强光护卫",
+        "golden_dbf": 135020
+      },
+      {
+        "dbf": 136429,
+        "name_zh": "时空扭曲哈霍兰",
+        "golden_dbf": 136430
+      },
+      {
+        "dbf": 136280,
+        "name_zh": "时空扭曲克熙尔",
+        "golden_dbf": 136281
+      },
+      {
+        "dbf": 136304,
+        "name_zh": "时空扭曲失落之城掠夺者",
+        "golden_dbf": 136305
+      },
+      {
+        "dbf": 135750,
+        "name_zh": "时空扭曲机鱼圣者",
+        "golden_dbf": 135751
+      },
+      {
+        "dbf": 136018,
+        "name_zh": "时空扭曲镜像法师",
+        "golden_dbf": 136019
+      },
+      {
+        "dbf": 136433,
+        "name_zh": "时空扭曲摇滚堕落者",
+        "golden_dbf": 136434
+      },
+      {
+        "dbf": 136405,
+        "name_zh": "时空扭曲越时坐骑",
+        "golden_dbf": 136406
+      },
+      {
+        "dbf": 136067,
+        "name_zh": "时空扭曲姆诺兹多",
+        "golden_dbf": 136069
+      },
+      {
+        "dbf": 135898,
+        "name_zh": "时空扭曲虚空构造体",
+        "golden_dbf": 135899
+      },
+      {
+        "dbf": 136022,
+        "name_zh": "时空扭曲梦魇",
+        "golden_dbf": 136023
+      },
+      {
+        "dbf": 136137,
+        "name_zh": "时空扭曲混编战团",
+        "golden_dbf": 136138
+      },
+      {
+        "dbf": 135987,
+        "name_zh": "时空扭曲复制者",
+        "golden_dbf": 135988
+      },
+      {
+        "dbf": 135975,
+        "name_zh": "时空扭曲暴行祭礼"
+      },
+      {
+        "dbf": 136024,
+        "name_zh": "时空扭曲刃豹",
+        "golden_dbf": 136025
+      },
+      {
+        "dbf": 136296,
+        "name_zh": "时空扭曲圣洁庇护机",
+        "golden_dbf": 136297
+      },
+      {
+        "dbf": 135906,
+        "name_zh": "时空扭曲中士",
+        "golden_dbf": 135907
+      },
+      {
+        "dbf": 135902,
+        "name_zh": "时空扭曲投喂手",
+        "golden_dbf": 135903
+      },
+      {
+        "dbf": 136290,
+        "name_zh": "时空扭曲恩佐斯的子嗣",
+        "golden_dbf": 136291
+      },
+      {
+        "dbf": 135976,
+        "name_zh": "时空扭曲故事"
+      },
+      {
+        "dbf": 136310,
+        "name_zh": "时空扭曲甜食狂",
+        "golden_dbf": 136311
+      },
+      {
+        "dbf": 136435,
+        "name_zh": "时空扭曲恐惧卫士",
+        "golden_dbf": 136436
+      },
+      {
+        "dbf": 135896,
+        "name_zh": "时空扭曲雷霆骑士",
+        "golden_dbf": 135897
+      },
+      {
+        "dbf": 135972,
+        "name_zh": "时空扭曲提克特斯",
+        "golden_dbf": 135973
+      },
+      {
+        "dbf": 136143,
+        "name_zh": "时空扭曲融合独行团",
+        "golden_dbf": 136144
+      },
+      {
+        "dbf": 136286,
+        "name_zh": "时空扭曲虚空祭神师",
+        "golden_dbf": 136287
+      },
+      {
+        "dbf": 135910,
+        "name_zh": "时空扭曲瓦洛",
+        "golden_dbf": 135911
+      },
+      {
+        "dbf": 136340,
+        "name_zh": "时空扭曲智慧之球"
+      }
+    ],
+    "new_heroes": [
+      {
+        "dbf": 136236,
+        "name_zh": "伊特努丝",
+        "hero_power_dbf": 136237
+      },
+      {
+        "dbf": 136099,
+        "name_zh": "大头目梵妮莎",
+        "hero_power_dbf": 136100
+      }
+    ]
+  }
+}

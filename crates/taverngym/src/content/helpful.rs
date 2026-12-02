@@ -73,6 +73,14 @@ fn take_source(c: &mut Ctx, side: Side) -> bool {
         }
         return c.g.rng.below(2) == 0;
     }
+    let warped = super::season_37_2::card(136340);
+    let state = c.turn_data(side, warped);
+    if state > 0 {
+        if state == 1 {
+            c.add_turn_data(side, warped, 1);
+        }
+        return state == 1 || c.g.rng.below(2) == 0;
+    }
     false
 }
 
@@ -90,11 +98,9 @@ fn clear(c: &mut Ctx, side: Side, spells_too: bool) {
 }
 
 fn push_minion(c: &mut Ctx, side: Side, m: Minion) {
-    if let Some(p) = c.owner[side] {
+    if c.owner[side].is_some() {
         let sid = m.eid;
-        c.g.players[p]
-            .shop
-            .push(ShopSlot::new(sid, Item::Minion(m)));
+        c.offer_shop_slot(side, ShopSlot::new(sid, Item::Minion(m)));
     }
 }
 

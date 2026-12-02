@@ -76,7 +76,7 @@ impl Ctx<'_> {
         let nzoth = crate::cardid!("TB_BaconShop_HERO_93_Buddy");
         match self.minion(eid) {
             Some(m) if db().normal_of(m.card) == apprentice && m.counter > 0 => {
-                script(CardId((m.counter - 1) as u16)).map_or(TargetSpec::None, |x| x.spell_target)
+                script(CardId((m.counter - 1) as u32)).map_or(TargetSpec::None, |x| x.spell_target)
             }
             Some(m) if m.golden && db().normal_of(m.card) == nzoth => TargetSpec::None,
             _ => s.battlecry_target,
@@ -151,9 +151,9 @@ impl Ctx<'_> {
 
     /// The Tavern's "this game" buffs `m` has while it is in `side`'s Tavern: the client's
     /// BG_ShopBuff_Ench, which it recomputes after a "set to" (`Ctx::set_stats`).
-    pub(crate) fn tavern_aura_of(&self, eid: EntityId) -> (i32, i32) {
+    pub(crate) fn tavern_aura_of(&self, eid: EntityId) -> (i32, i32, i32) {
         if self.combat {
-            return (0, 0);
+            return (0, 0, 0);
         }
         for s in 0..2 {
             let Some(p) = self.owner[s] else { continue };
@@ -164,10 +164,11 @@ impl Ctx<'_> {
                 .find(|x| x.sid == eid)
                 .and_then(|x| x.item.as_minion())
             {
-                return tavern_aura(&pl.stats, m);
+                let (a, h) = permanent_tavern_aura(&pl.stats, m);
+                return (a, h, pl.stats.tavern_trinket_bonus);
             }
         }
-        (0, 0)
+        (0, 0, 0)
     }
 
     pub fn apply_tavern_buffs(&self, side: Side, m: &mut Minion) {
@@ -177,6 +178,7 @@ impl Ctx<'_> {
             crate::engine::apply_tavern_bonuses(&self.g.cfg, p, m);
             let (a, h) = tavern_aura(&p.stats, m);
             m.add_stats(a, h);
+            m.sync_tavern_held(p.stats.tavern_trinket_bonus);
             if self.g.cfg.record_log && (a != 0 || h != 0) {
                 m.record(None, crate::state::ModKind::Tavern, a, h);
             }
@@ -185,8 +187,8 @@ impl Ctx<'_> {
             // the next turn if still in the Tavern. Acquisition fixes the current bonus.
             let ashen = crate::cardid!("BG32_873");
             let k = p.turn_data.iter().find(|x| x.0 == ashen).map_or(0, |x| x.1);
-            if k > 0 {
-                m.add_temp_stats(k, k, true);
+            if k > 0 || p.tavern_turn_health > 0 {
+                m.add_temp_stats(k, p.tavern_turn_health, true);
             }
         }
     }
@@ -200,6 +202,21 @@ impl Ctx<'_> {
                 self.g.pool.return_minion(&m);
             }
         }
+    }
+
+    /// Insert a genuinely new offer. Existing frozen cards and swaps bypass this
+    /// path; replacement happens before Refresh/offer listeners can inspect it.
+    pub fn offer_shop_slot(&mut self, side: Side, slot: ShopSlot) {
+        let Some(p) = self.owner[side] else { return };
+        let pos = self.g.players[p].shop.len();
+        self.insert_shop_offer(side, pos, slot);
+    }
+
+    pub fn insert_shop_offer(&mut self, side: Side, pos: usize, slot: ShopSlot) {
+        let Some(p) = self.owner[side] else { return };
+        let slot = crate::content::prepare_shop_offer(self, side, slot);
+        let shop = &mut self.g.players[p].shop;
+        shop.insert(pos.min(shop.len()), slot);
     }
 
     /// Fill empty minion/spell slots (used after a refresh or when unfreezing).
@@ -228,19 +245,21 @@ impl Ctx<'_> {
         let add_min = want_min
             .saturating_sub(have_min)
             .min(cap.saturating_sub(have));
+        // Replacing a fresh minion with a spell must not consume the normal
+        // spell slot. Count existing spells before offering new minions.
+        let have_sp = self.g.players[p]
+            .shop
+            .iter()
+            .filter(|s| matches!(s.item, Item::Spell { .. }))
+            .count();
         for _ in 0..add_min {
             let Some(m) = self.draw_pool_minion(side, min_tier, tier, Races::NONE) else {
                 break;
             };
             let mut slot = ShopSlot::new(m.eid, Item::Minion(m));
             slot.filled = true;
-            self.g.players[p].shop.push(slot);
+            self.offer_shop_slot(side, slot);
         }
-        let have_sp = self.g.players[p]
-            .shop
-            .iter()
-            .filter(|s| matches!(s.item, Item::Spell { .. }))
-            .count();
         let have = self.g.players[p].shop.len();
         let add_sp = self
             .g
@@ -282,15 +301,16 @@ impl Ctx<'_> {
         max_tier: u8,
         race: Races,
     ) -> Option<EntityId> {
-        let p = self.owner[side]?;
+        self.owner[side]?;
+        // A depleted type must not evict a normal offer. Draw first and return the
+        // reserved copy if every slot is frozen or already supplied by an effect.
+        let m = self.draw_pool_minion(side, min_tier, max_tier, race)?;
         if !self.shop_make_room(side) {
+            self.g.pool.return_minion(&m);
             return None;
         }
-        let m = self.draw_pool_minion(side, min_tier, max_tier, race)?;
         let sid = m.eid;
-        self.g.players[p]
-            .shop
-            .push(ShopSlot::new(sid, Item::Minion(m)));
+        self.offer_shop_slot(side, ShopSlot::new(sid, Item::Minion(m)));
         Some(sid)
     }
 
@@ -315,7 +335,7 @@ impl Ctx<'_> {
                 Item::Minion(m) => m.eid,
                 _ => self.g.alloc_eid(),
             };
-            self.g.players[p].shop.push(ShopSlot::new(sid, item));
+            self.offer_shop_slot(side, ShopSlot::new(sid, item));
         }
         {
             // The usual Tavern spell slot(s) are filled as normal.
@@ -404,11 +424,38 @@ impl Ctx<'_> {
             self.g.players[p].stats.tavern_buffed = true;
         }
         let (record, src) = (self.g.cfg.record_log, self.src);
+        let held = self.g.players[p].stats.tavern_trinket_bonus;
         for s in self.g.players[p].shop.iter_mut() {
             if let Item::Minion(m) = &mut s.item
                 && (race.is_none() || m.races.intersects(race))
             {
-                m.add_stats(atk, hp);
+                m.add_stats_under_tavern_held(atk, hp, held);
+                if record {
+                    m.record(src, crate::state::ModKind::Add, atk, hp);
+                }
+            }
+        }
+    }
+
+    /// Permanently strengthen current and future Tavern minions within a Tier range.
+    /// Keep the accumulated values in the same aura path used after transformations
+    /// and stat resets; applying it only during Refresh loses frozen/created offers.
+    pub fn buff_tavern_tiers(&mut self, side: Side, lo: u8, hi: u8, atk: i32, hp: i32) {
+        let Some(p) = self.owner[side] else { return };
+        let (record, src) = (self.g.cfg.record_log, self.src);
+        let pl = &mut self.g.players[p];
+        for tier in lo as usize..=usize::from(hi).min(7) {
+            pl.stats.tavern_tier_atk[tier] = pl.stats.tavern_tier_atk[tier].saturating_add(atk);
+            pl.stats.tavern_tier_hp[tier] = pl.stats.tavern_tier_hp[tier].saturating_add(hp);
+        }
+        if atk > 0 || hp > 0 {
+            pl.stats.tavern_buffed = true;
+        }
+        for slot in &mut pl.shop {
+            if let Item::Minion(m) = &mut slot.item
+                && (lo..=hi).contains(&m.tier)
+            {
+                m.add_stats_under_tavern_held(atk, hp, pl.stats.tavern_trinket_bonus);
                 if record {
                     m.record(src, crate::state::ModKind::Add, atk, hp);
                 }
@@ -547,7 +594,9 @@ impl Ctx<'_> {
                 p.fodder_queue.resize(refreshes, 0);
             }
             for q in p.fodder_queue.iter_mut().take(refreshes) {
-                *q += n;
+                // More than the Tavern can hold is already lost at spawn_fodder;
+                // a long spell chain must not wrap or panic before that limit applies.
+                *q = q.saturating_add(n);
             }
         }
     }
@@ -562,9 +611,8 @@ impl Ctx<'_> {
         let n = self.g.players[p].fodder_queue.remove(0);
         let pl = &self.g.players[p];
         let bonus = pl
-            .trinkets
-            .iter()
-            .map(|t| match db().get(*t).id.as_str() {
+            .trinket_effects()
+            .map(|t| match db().get(t).id.as_str() {
                 "BG35_MagicItem_151" => 4,
                 "BG35_MagicItem_151t" => 15,
                 _ => 0,
@@ -582,9 +630,7 @@ impl Ctx<'_> {
             // "minions in the Tavern have +X/+X this game" applies to it.
             self.apply_tavern_buffs(side, &mut m);
             let sid = m.eid;
-            self.g.players[p]
-                .shop
-                .push(ShopSlot::new(sid, Item::Minion(m)));
+            self.offer_shop_slot(side, ShopSlot::new(sid, Item::Minion(m)));
         }
     }
 
@@ -615,9 +661,7 @@ impl Ctx<'_> {
             if let Some(m) = self.draw_pool_minion(side, 1, tier, Races::NONE) {
                 let sid = m.eid;
                 let pos = pos.min(self.g.players[p].shop.len());
-                self.g.players[p]
-                    .shop
-                    .insert(pos, ShopSlot::new(sid, Item::Minion(m)));
+                self.insert_shop_offer(side, pos, ShopSlot::new(sid, Item::Minion(m)));
             }
         }
     }
@@ -640,13 +684,18 @@ impl Ctx<'_> {
             .chain(m.attached.iter().copied())
             .collect();
         for c in cards {
-            if let Some(fx) = script(c).and_then(|s| s.on_sell) {
+            if let Some(s) =
+                script(c).filter(|s| s.on_sell.is_some() || s.on_sell_snapshot.is_some())
+            {
                 let golden = if c == m.card {
                     m.golden
                 } else {
                     db().get(c).is_golden()
                 };
                 let me = Me {
+                    deathrattle_counter: None,
+                    spell_mods: Default::default(),
+                    granted_stats: None,
                     side,
                     eid: m.eid,
                     card: c,
@@ -656,7 +705,12 @@ impl Ctx<'_> {
                     data: m.counter,
                 };
                 let prev_src = self.src.replace(me.card);
-                fx(self, me);
+                if let Some(fx) = s.on_sell {
+                    fx(self, me);
+                }
+                if let Some(fx) = s.on_sell_snapshot {
+                    fx(self, me, &m);
+                }
                 self.src = prev_src;
             }
         }
@@ -750,7 +804,7 @@ impl Ctx<'_> {
     }
 
     fn play_info(&self, side: Side, m: &Minion) -> crate::event::PlayInfo {
-        let key = CardId(db().normal_of(m.card).0 | 0x8000);
+        let key = db().normal_of(m.card).copy();
         crate::event::PlayInfo {
             source: m.eid,
             card: m.card,
@@ -759,12 +813,14 @@ impl Ctx<'_> {
             tier: m.tier,
             golden: m.golden,
             battlecry: crate::script::minion_has(m, crate::script::Hook::Battlecry),
+            deathrattle: crate::script::minion_has(m, crate::script::Hook::Deathrattle),
+            rally: crate::script::minion_has(m, crate::script::Hook::Rally),
             repeated: self.card_data(side, key) == self.g.turn as i32,
         }
     }
 
     fn remember_play(&mut self, side: Side, card: CardId) {
-        let key = CardId(db().normal_of(card).0 | 0x8000);
+        let key = db().normal_of(card).copy();
         self.set_card_data(side, key, self.g.turn as i32);
     }
 
@@ -858,6 +914,9 @@ impl Ctx<'_> {
             Continuation::Followup { card, first, data } => {
                 if let Some(fx) = script(card).and_then(|s| s.followup) {
                     let me = Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side,
                         eid: first,
                         card,
@@ -907,6 +966,9 @@ impl Ctx<'_> {
                 };
                 for _ in 0..times {
                     let me = Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side,
                         eid: 0,
                         card: hp,
@@ -983,6 +1045,9 @@ impl Ctx<'_> {
                 let times = if efficiency { 2 } else { 1 };
                 for _ in 0..times {
                     let me = Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side,
                         eid,
                         card,
@@ -1008,7 +1073,7 @@ impl Ctx<'_> {
             return;
         };
         let h = self.g.players[p].hand.remove(i);
-        let Item::Spell { card, data } = h.item else {
+        let Item::Spell { card, data, mods } = h.item else {
             self.g.players[p].hand.insert(i, h);
             return;
         };
@@ -1018,7 +1083,6 @@ impl Ctx<'_> {
             let partner = self.g.players[p].hand.remove(j);
             discard_effects(self, side, partner);
         }
-        group_played(self, side, h.group);
         if let Some(pl) = self.player(side) {
             pl.stats.cards_played += 1;
             pl.stats.cards_played_turn += 1;
@@ -1046,8 +1110,11 @@ impl Ctx<'_> {
         self.cast_card = Some(card);
         // Cast times are fixed when the card is played (before this play counts).
         for _ in 0..times {
-            self.cast_spell(side, card, data, target, opt);
+            self.cast_spell_with_mods(side, card, data, target, opt, mods);
         }
+        // "After you cast one/two, discard the others": the played card resolves
+        // first, including hand overflow. Extra casts still consume one physical card.
+        group_played(self, side, h.group);
         (
             self.cast_src,
             self.cast_from_hand,
@@ -1102,7 +1169,10 @@ impl Ctx<'_> {
             .copied()
             .filter(|c| {
                 let def = d.get(*c);
-                tiers.contains(&def.tier) && self.g.pool.get(*c) > 0 && gift_discoverable(def, turn)
+                tiers.contains(&def.tier)
+                    && self.g.pool.get(*c) > 0
+                    && gift_discoverable(def, turn)
+                    && late_gift_type_allowed(def, turn, common)
             })
             .collect();
         crate::content::slotted_gift_options(self, side, &cand, &slots, &gifts)
@@ -1381,13 +1451,26 @@ impl Ctx<'_> {
     /// Take `item` from a Discover of `source`: the player's pick (`Game::choose`) or the
     /// random pick of a triggered Battlecry (`offer_discover`).
     pub fn take_discover_pick(&mut self, side: Side, source: CardId, item: Item) {
+        self.take_discover_pick_from(side, source, None, item);
+    }
+
+    pub fn take_discover_pick_from(
+        &mut self,
+        side: Side,
+        source: CardId,
+        source_eid: Option<EntityId>,
+        item: Item,
+    ) {
+        if let (Some(eid), Some(f)) = (source_eid, script(source).and_then(|s| s.discover_chosen)) {
+            f(self, side, eid, &item);
+        }
         let from_gift = matches!(
             db().get(source).kind,
             CardKind::DarkGift | CardKind::TrinketLesser | CardKind::TrinketGreater
         ) || crate::content::gift_discover_source(source);
         // The source may take the pick itself (`Script::discover_pick`).
         let item = match script(source).and_then(|s| s.discover_pick) {
-            Some(f) => match f(self, side, source, item) {
+            Some(f) => match f(self, side, source, source_eid, item) {
                 Some(item) => item,
                 None => {
                     self.check_triples(side);
@@ -1498,9 +1581,7 @@ impl Game {
         let health = script(card).is_some_and(|x| x.has_flag(flag::HEALTH_COST));
         let has = |id: CardId| pl.has_trinket_id(id);
         let unused = |id: CardId, limit: i32| {
-            pl.trinkets
-                .iter()
-                .copied()
+            pl.trinket_effects()
                 .find(|t| t.base() == id && used(*t) < limit)
         };
         match &s.item {
@@ -1519,13 +1600,29 @@ impl Game {
                 {
                     return Some((0, false, Some(totem)));
                 }
-                let mut price = s.price.unwrap_or_else(|| self.minion_price(p));
+                let intrinsic = if db().get(db().normal_of(card)).dbf == 136260 {
+                    2
+                } else {
+                    self.minion_price(p)
+                };
+                let mut price = s.price.unwrap_or(intrinsic);
                 // Electrode Attractor: Magnetic Mechs cost (2).
                 if m.is(Races::MECH)
                     && m.has(Kw::MAGNETIC)
                     && has(crate::cardid!("BG35_MagicItem_743"))
                 {
                     price = 2;
+                }
+                price = price.saturating_sub(s.discount).max(0);
+                if db().get(card).mech.has(Mech::BATTLECRY) {
+                    let next = pl.stats.battlecry_discounts.first().copied().unwrap_or(0);
+                    let aura: i32 = pl
+                        .board
+                        .iter()
+                        .filter(|m| db().get(db().normal_of(m.card)).dbf == 136409)
+                        .map(|m| if m.golden { 2 } else { 1 })
+                        .sum();
+                    price = price.saturating_sub(next).saturating_sub(aura).max(0);
                 }
                 // Pilgrimp Sticker: one Demon each turn costs Health.
                 let pilgrimp = crate::cardid!("BG32_MagicItem_821");
@@ -1536,9 +1633,7 @@ impl Game {
                 }
                 // Demonic Tapestry (armed after 4 Refreshes): the highest-Tier Tavern minion
                 // costs Health.
-                let tapestry = crate::cardid!("BG35_MagicItem_152");
-                if has(tapestry)
-                    && crate::content::tapestry_armed(pl)
+                if let Some(tapestry) = crate::content::tapestry_armed(pl)
                     && pl
                         .shop
                         .iter()
@@ -1550,7 +1645,12 @@ impl Game {
                 Some((price, health || crate::content::sargeras_ready(pl), None))
             }
             Item::Spell { .. } => {
-                let price = self.spell_price(p, card);
+                let price = s
+                    .price
+                    .map(|price| price.saturating_sub(self.stat_spell_discount(p, card)))
+                    .unwrap_or_else(|| self.spell_price(p, card))
+                    .saturating_sub(s.discount)
+                    .max(0);
                 // Bazaar Sticker: one Tavern spell each turn costs Health.
                 let bazaar = crate::cardid!("BG32_MagicItem_822");
                 if crate::content::is_tavern_spell(card)
@@ -1684,7 +1784,23 @@ impl Game {
                 .iter()
                 .find(|x| x.0 == reserve)
                 .map_or(0, |x| x.1);
-        (db().get(card).cost - pl.stats.spell_discount_next - mirage).max(0)
+        (db().get(card).cost
+            - pl.stats.spell_discount_next
+            - mirage
+            - self.stat_spell_discount(p, card))
+        .max(0)
+    }
+
+    fn stat_spell_discount(&self, p: PlayerId, card: CardId) -> i32 {
+        if !crate::content::is_stat_tavern_spell(card, 0) {
+            return 0;
+        }
+        self.players[p]
+            .board
+            .iter()
+            .filter(|m| m.alive() && db().get(db().normal_of(m.card)).dbf == 136300)
+            .map(|m| if m.golden { 2 } else { 1 })
+            .sum()
     }
     pub fn hero_power_price(&self, p: PlayerId, slot: usize) -> Option<i32> {
         let h = self.players[p].powers.get(slot)?;
@@ -1767,6 +1883,12 @@ impl Game {
                 pl.stats.cards_bought += 1;
                 if is_minion {
                     pl.stats.minions_bought += 1;
+                    pl.stats.minions_bought_turn = pl.stats.minions_bought_turn.saturating_add(1);
+                    if db().get(card).mech.has(Mech::BATTLECRY)
+                        && !pl.stats.battlecry_discounts.is_empty()
+                    {
+                        pl.stats.battlecry_discounts.remove(0);
+                    }
                 } else if crate::content::is_tavern_spell(card) {
                     pl.stats.spell_discount_next = 0;
                 }
@@ -1778,6 +1900,26 @@ impl Game {
                 ctx.you_cast(0, card, 0, 0, 0);
             }
             crate::content::starcraft::note_upgrade_bought(ctx, 0, card, price);
+            if is_minion {
+                let buffs = std::mem::take(&mut ctx.player(0).unwrap().next_minion_buy);
+                for buff in buffs {
+                    // Separate grants: first +stats, then multiply the resulting stats.
+                    // All armed effects are consumed by this purchase, even if a hand
+                    // listener has removed the purchased body in the meantime.
+                    if let Some(hid) = hid {
+                        ctx.buff(hid, buff.atk, buff.hp);
+                        if let Some((a, h)) = ctx
+                            .player_ref(0)
+                            .and_then(|p| p.hand.iter().find(|x| x.hid == hid))
+                            .and_then(|x| x.item.as_minion())
+                            .map(|m| (m.atk, m.max_hp))
+                        {
+                            let extra = i32::from(buff.multiplier.saturating_sub(1));
+                            ctx.buff(hid, a.saturating_mul(extra), h.saturating_mul(extra));
+                        }
+                    }
+                }
+            }
             ctx.emit(Event::Bought {
                 side: 0,
                 card,
@@ -1917,7 +2059,7 @@ impl Game {
                 });
                 Ok(())
             }
-            Item::Spell { card, data } => {
+            Item::Spell { card, data, .. } => {
                 let (card, data) = (*card, *data);
                 let s = script(card);
                 if s.is_some_and(|s| s.has_flag(flag::UNPLAYABLE)) {
@@ -2250,7 +2392,8 @@ impl Game {
 
     pub fn can_dark_gift(&self, p: PlayerId) -> bool {
         let pl = &self.players[p];
-        self.turn >= self.cfg.dark_gift_unlock_turn
+        self.cfg.pool_profile != crate::config::PoolProfile::Season372Preview
+            && self.turn >= self.cfg.dark_gift_unlock_turn
             && pl.dark_gift_uses < self.cfg.dark_gift_uses
             && !pl.dark_gift_used_turn
             && pl.gold >= self.cfg.dark_gift_cost
@@ -2280,10 +2423,11 @@ impl Game {
                     .and_then(|i| i.as_minion())
                     .map(|m| m.attached[0])
                     .unwrap();
-                ctx.player(0)
-                    .unwrap()
-                    .pending
-                    .push(Pending::Discover { source, options });
+                ctx.player(0).unwrap().pending.push(Pending::Discover {
+                    source,
+                    source_eid: None,
+                    options,
+                });
             }
         });
         Ok(())
@@ -2327,7 +2471,7 @@ impl Game {
             let Some(Pending::Trinket {
                 options,
                 free: false,
-                replace: None,
+                replace,
             }) = pl.pending.last()
             else {
                 return;
@@ -2335,15 +2479,24 @@ impl Game {
             if options.iter().any(|t| self.trinket_price(p, *t) <= pl.gold) {
                 return;
             }
+            let regular = replace.is_none();
             let pl = &mut self.players[p];
             pl.pending.pop();
-            pl.trinket_pivots = pl.trinket_pivot_stack.pop().unwrap_or_default();
+            if regular {
+                pl.trinket_pivots = pl.trinket_pivot_stack.pop().unwrap_or_default();
+            }
             self.log(|| format!("p{p}: no affordable trinket, offer skipped"));
         }
     }
 
     fn take_trinket(&mut self, p: PlayerId, t: CardId, free: bool, replace: Option<CardId>) {
-        let cost = if free { 0 } else { self.trinket_price(p, t) };
+        let cost = if free {
+            0
+        } else if replace.is_some() {
+            db().get(t).cost
+        } else {
+            self.regular_trinket_price(p, t)
+        };
         // The discounts belong to the regular offer: a free or replacement choice opened on
         // top of it leaves them alone. A paid offer waiting underneath gets its own back.
         if !free && replace.is_none() {
@@ -2355,18 +2508,24 @@ impl Game {
             let name = &db().get(t).name;
             ctx.g.log(|| format!("p{p} buys trinket {name}"));
             match replace {
+                Some(old) if crate::content::is_eclipse(old) => {
+                    crate::content::resolve_eclipse(ctx, 0, old, t)
+                }
                 Some(old) => crate::content::replace_trinket(ctx, 0, old, t),
                 None => crate::content::grant_trinket(ctx, 0, t),
             }
-            // Souvenir Stand: when you buy a Greater Trinket, it becomes a copy of it -- a second
-            // trinket with its own counters, whose "when you get it" effect happens again.
+            // Souvenir Stand: when you buy a Greater Trinket, it becomes a copy of it -- a
+            // second trinket with its own counters, whose "when you get it" effect happens
+            // again (ruling 2026-10-03).
             if db().get(t).kind == CardKind::TrinketGreater {
-                let stand = db().id("BG30_MagicItem_888");
-                if ctx
+                let stands: Vec<_> = ctx
                     .player_ref(0)
-                    .is_some_and(|pl| pl.trinkets.contains(&stand))
-                {
-                    crate::content::replace_trinket(ctx, 0, stand, t.copy());
+                    .into_iter()
+                    .flat_map(|pl| pl.trinket_effects())
+                    .filter(|card| card.base() == crate::cardid!("BG30_MagicItem_888"))
+                    .collect();
+                for stand in stands {
+                    crate::content::replace_trinket(ctx, 0, stand, t);
                 }
             }
             ctx.resolve_deaths();
@@ -2469,6 +2628,9 @@ impl Game {
                     if let Some(fx) = script(card).and_then(|s| s.start_of_turn) {
                         self.with_recruit(p, |ctx| {
                             let me = Me {
+                                deathrattle_counter: None,
+                                spell_mods: Default::default(),
+                                granted_stats: None,
                                 side: 0,
                                 eid: 0,
                                 card,
@@ -2485,9 +2647,15 @@ impl Game {
                     }
                 }
             }
-            Pending::Discover { source, options } => {
+            Pending::Discover {
+                source,
+                source_eid,
+                options,
+            } => {
                 let item = options.into_iter().nth(i).unwrap();
-                self.with_recruit(p, |ctx| ctx.take_discover_pick(0, source, item));
+                self.with_recruit(p, |ctx| {
+                    ctx.take_discover_pick_from(0, source, source_eid, item)
+                });
             }
             Pending::ChooseOne { card, cont } => {
                 let opt = i as u8;
@@ -2526,6 +2694,18 @@ impl Game {
 /// Paradox's gifts stack like on a triple.
 pub fn gift_discoverable(def: &crate::cards::CardDef, turn: u32) -> bool {
     !def.id.starts_with("BG36_360") && gift_compatible(def, turn)
+}
+
+/// 37.0.3: from turn 10, these four Gift Discover minions must match the
+/// offer's chosen most-common type. Compatibility windows use a separate turn
+/// for Tras'tath; this restriction always uses the actual game turn.
+pub fn late_gift_type_allowed(def: &crate::cards::CardDef, turn: u32, common: Races) -> bool {
+    turn <= 9
+        || !matches!(
+            db().get(db().normal_of(def.cid)).id.as_str(),
+            "BG36_356" | "BG35_342" | "BG35_123" | "BG36_102"
+        )
+        || (!common.is_none() && crate::content::goes_with_type(def, common))
 }
 
 /// Dark Gift minion compatibility (the general rules; examples, not a complete list).
@@ -2596,7 +2776,7 @@ const GIFT_SELL_OR_HAND: [&str; 31] = [
 
 /// Merge a Magnetic minion into `host`: stats, keywords and scripts transfer.
 pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
-    ctx.guard(crate::guard::Site::Magnetize, u32::from(m.card.0));
+    ctx.guard(crate::guard::Site::Magnetize, m.card.0);
     // What the magnet only has "this turn" / "until next turn" stays temporary on the host (a
     // triple inherits it the same way).
     let mut kw = Kw(m.kw.0 & !m.temp_kw.0);
@@ -2613,7 +2793,9 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
     // Annoy-o-Module with +46/+23 from a Greater Hammer added 20/39, its Health part included).
     let hammer = ctx
         .player_ref(side)
-        .map_or(0, |p| crate::engine::hammer_attack(&p.stats, &p.trinkets))
+        .map_or(0, |p| {
+            crate::engine::hammer_attack(&p.stats, &p.trinkets, &p.powers)
+        })
         .min(m.pbonus_atk.max(0));
     let (a, h) = if grows {
         (m.atk - m.pbonus_atk - ta, m.max_hp - m.pbonus_hp - th)
@@ -2638,6 +2820,7 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
     // (An attached Volumizer or Dr. Boom's Monster is a fixed enchantment the same way: its
     // stats now, which hold the bonus so far, before this Magnetization counts.)
     for _ in 0..times {
+        let before_kw = ctx.minion(host).map_or(Kw::NONE, |m| m.kw);
         if let Some(hm) = ctx.minion_mut(host) {
             hm.add_stats(a, h);
             if record {
@@ -2662,7 +2845,21 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
             hm.attach(m.card, 0);
             hm.extend_attachments_from(&m);
             hm.gained_dr.extend(m.gained_dr.iter().copied());
+            hm.deathrattle_grants
+                .extend(m.deathrattle_grants.iter().cloned());
         }
+        ctx.emit_keyword_gain(
+            host,
+            Kw(kw.0 & !before_kw.0),
+            Some(m.card),
+            crate::event::KeywordLifetime::Permanent,
+        );
+        ctx.emit_keyword_gain(
+            host,
+            Kw(temp_kw.0 & !before_kw.0 & !kw.0),
+            Some(m.card),
+            crate::event::KeywordLifetime::UntilNextTurn,
+        );
         // The magnet's stats are stats gained by the host.
         let (a, h) = (a.saturating_add(ta), h.saturating_add(th));
         if a > 0 || h > 0 {
@@ -2678,6 +2875,9 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
             && let Some(fx) = script(m.card).and_then(|s| s.on_attach)
         {
             let me = Me {
+                deathrattle_counter: None,
+                spell_mods: Default::default(),
+                granted_stats: None,
                 side,
                 eid: host,
                 card: m.card,
@@ -2730,8 +2930,12 @@ pub fn discard_effects(ctx: &mut Ctx, side: Side, h: HandCard) {
     let name = &db().get(card).name;
     let who = ctx.who(side);
     ctx.g.log(|| format!("{who} discards {name}"));
-    crate::content::on_discard(ctx, side, card);
-    ctx.emit(Event::Discarded { side, card });
+    crate::content::on_discard(ctx, side, &h.item);
+    ctx.emit(Event::Discarded {
+        side,
+        card,
+        item: Box::new(h.item.clone()),
+    });
     if let Item::Minion(m) = &h.item {
         crate::content::writhing_tentacles(ctx, side, m);
     }
@@ -2813,7 +3017,21 @@ pub fn give_linked_pair(ctx: &mut Ctx, side: Side, a: CardId, b: CardId) {
 
 /// The Tavern's "this game" stats for `m` (all Tavern minions, Elementals, a minion type).
 pub(crate) fn tavern_aura(st: &crate::state::PlayerStats, m: &Minion) -> (i32, i32) {
+    let (a, h) = permanent_tavern_aura(st, m);
+    (
+        a.saturating_add(m.tavern_held_atk),
+        h.saturating_add(m.tavern_held_hp),
+    )
+}
+
+// Keep the permanent contribution separate: subtracting a held contribution
+// from a saturated total would incorrectly discard permanent stats at i32::MAX.
+fn permanent_tavern_aura(st: &crate::state::PlayerStats, m: &Minion) -> (i32, i32) {
     let (mut a, mut h) = (st.tavern_atk, st.tavern_hp);
+    if let Some(&ta) = st.tavern_tier_atk.get(m.tier as usize) {
+        a = a.saturating_add(ta);
+        h = h.saturating_add(st.tavern_tier_hp[m.tier as usize]);
+    }
     if m.races.intersects(Races::ELEMENTAL) {
         a = a.saturating_add(st.tavern_elemental_atk);
         h = h.saturating_add(st.tavern_elemental_hp);

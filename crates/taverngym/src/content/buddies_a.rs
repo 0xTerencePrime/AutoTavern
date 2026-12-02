@@ -11,8 +11,15 @@ fn copy_left_most_hand_card(c: &mut Ctx, side: Side) {
         .and_then(|p| p.hand.first())
         .map(|h| h.item.clone());
     match first {
-        Some(Item::Spell { card, data }) if card == cid(crate::recruit::TRIPLE_REWARD) => {
-            c.add_to_hand(side, Item::Spell { card, data });
+        Some(Item::Spell { card, data, .. }) if card == cid(crate::recruit::TRIPLE_REWARD) => {
+            c.add_to_hand(
+                side,
+                Item::Spell {
+                    card,
+                    data,
+                    mods: Default::default(),
+                },
+            );
         }
         Some(item) => {
             c.give_card(side, db().normal_of(item.card()));
@@ -24,14 +31,14 @@ fn copy_left_most_hand_card(c: &mut Ctx, side: Side) {
 /// Put fresh (plain, not from the pool) minions of `cards` into a cleared Tavern; counts as a
 /// Refresh.
 fn refresh_with_cards(c: &mut Ctx, side: Side, cards: Vec<CardId>) {
-    let Some(p) = c.owner[side] else { return };
+    if c.owner[side].is_none() {
+        return;
+    }
     c.clear_shop(side);
     for card in cards {
         let m = c.new_minion(side, card);
         let sid = m.eid;
-        c.g.players[p]
-            .shop
-            .push(crate::state::ShopSlot::new(sid, Item::Minion(m)));
+        c.offer_shop_slot(side, crate::state::ShopSlot::new(sid, Item::Minion(m)));
     }
     c.fill_shop(side);
     c.finish_refresh(side, false);
@@ -71,8 +78,7 @@ pub(super) fn copy_leftmost_deathrattles(c: &mut Ctx, me: Me) {
     let whirl = cid("BG21_HERO_030_Buddy");
     let timewarped = cid("BG34_Giant_599");
     // Each minion's own, attached and gained Deathrattles.
-    let has_dr = |x: &CardId| script(*x).is_some_and(|s| s.deathrattle.is_some());
-    let drs: Vec<CardId> = c.boards[me.side]
+    let sources: Vec<_> = c.boards[me.side]
         .iter()
         .filter(|m| {
             m.alive()
@@ -85,17 +91,14 @@ pub(super) fn copy_leftmost_deathrattles(c: &mut Ctx, me: Me) {
                 || !m.gained_dr.is_empty()
         })
         .take(2)
-        .flat_map(|m| {
-            std::iter::once(m.card)
-                .chain(m.attached.iter().copied())
-                .filter(has_dr)
-                .chain(m.gained_dr.iter().copied())
-                .collect::<Vec<_>>()
-        })
+        .collect();
+    let grants: Vec<_> = sources
+        .iter()
+        .flat_map(|m| c.copyable_deathrattles(me.side, m))
         .collect();
     if let Some(m) = c.minion_mut(me.eid) {
         for _ in 0..me.g() {
-            m.gained_dr.extend(drs.iter().copied());
+            m.deathrattle_grants.extend(grants.iter().cloned());
         }
     }
 }
@@ -256,9 +259,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     for t in 1..=top {
                         if let Some(m) = c.draw_pool_minion(me.side, t, t, Races::NONE) {
                             let sid = m.eid;
-                            c.g.players[p]
-                                .shop
-                                .push(crate::state::ShopSlot::new(sid, Item::Minion(m)));
+                            c.offer_shop_slot(
+                                me.side,
+                                crate::state::ShopSlot::new(sid, Item::Minion(m)),
+                            );
                         }
                     }
                     c.fill_shop(me.side);
@@ -277,8 +281,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::Bought { side, .. } if *side == me.side) {
                         let k = 2 * me.g();
-                        c.add_turn_data(me.side, crate::cardid!("BG32_873"), k);
-                        c.buff_tavern_temp(me.side, k, k);
+                        c.add_tavern_turn_bonus(me.side, k, k);
                     }
                 }),
                 listens: ev::BOUGHT,
@@ -370,11 +373,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG22_HERO_001_Buddy",
             Script {
                 deathrattle: Some(|c, me| {
-                    let bits = c
-                        .dead_record(me.side, me.eid)
-                        .map(|d| d.counter)
-                        .or_else(|| c.minion(me.eid).map(|m| m.counter))
-                        .unwrap_or(0);
+                    let bits = c.deathrattle_counter(me);
                     let elems = [
                         "BG22_HERO_001p_t1_s",
                         "BG22_HERO_001p_t2_s",

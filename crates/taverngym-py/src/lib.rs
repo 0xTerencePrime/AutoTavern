@@ -21,6 +21,19 @@ fn parse_config(config_json: Option<&str>) -> PyResult<RulesConfig> {
     }
 }
 
+fn parse_history(
+    input: Option<&str>,
+    seats: usize,
+) -> PyResult<taverngym::history::PreviousWarbands> {
+    let h = match input {
+        None => vec![None; seats],
+        Some(s) => serde_json::from_str(s)
+            .map_err(|e| PyValueError::new_err(format!("bad previous_warbands: {e}")))?,
+    };
+    taverngym::history::validate(&h, seats).map_err(PyValueError::new_err)?;
+    Ok(h)
+}
+
 /// A seat index of a running game, as a Python `ValueError` instead of a Rust panic.
 fn check_seat(g: &Game, p: usize) -> PyResult<()> {
     if p < g.players.len() {
@@ -49,6 +62,20 @@ fn i32_bytes<'py>(py: Python<'py>, v: &[i32]) -> Bound<'py, PyBytes> {
 }
 
 type ObsBytes<'py> = (Bound<'py, PyBytes>, Bound<'py, PyBytes>);
+type DetailBytes<'py> = Vec<(&'static str, usize, Bound<'py, PyBytes>)>;
+
+fn detail_bytes<'py>(
+    py: Python<'py>,
+    tables: Vec<taverngym::obs::details::NumericTable>,
+) -> DetailBytes<'py> {
+    tables
+        .into_iter()
+        .map(|t| {
+            let bytes: Vec<u8> = t.values.iter().flat_map(|n| n.to_le_bytes()).collect();
+            (t.name, t.columns.len(), PyBytes::new(py, &bytes))
+        })
+        .collect()
+}
 
 fn obs_bytes<'py>(py: Python<'py>, o: &taverngym::obs::Observation) -> ObsBytes<'py> {
     (f32_bytes(py, &o.floats), i32_bytes(py, &o.cards))
@@ -64,10 +91,16 @@ struct PyGame {
 #[pymethods]
 impl PyGame {
     #[new]
-    #[pyo3(signature = (seed, config_json=None))]
-    fn new(seed: u64, config_json: Option<&str>) -> PyResult<Self> {
+    #[pyo3(signature = (seed, config_json=None, previous_warbands_json=None))]
+    fn new(
+        seed: u64,
+        config_json: Option<&str>,
+        previous_warbands_json: Option<&str>,
+    ) -> PyResult<Self> {
+        let cfg = parse_config(config_json)?;
+        let h = parse_history(previous_warbands_json, cfg.num_players)?;
         Ok(PyGame {
-            g: Game::new(seed, parse_config(config_json)?),
+            g: Game::new_with_history(seed, cfg, h).map_err(PyValueError::new_err)?,
         })
     }
 
@@ -101,6 +134,12 @@ impl PyGame {
     fn observe<'py>(&self, py: Python<'py>, p: usize) -> PyResult<ObsBytes<'py>> {
         check_seat(&self.g, p)?;
         Ok(obs_bytes(py, &taverngym::obs::observe(&self.g, p)))
+    }
+    /// Untruncated public-mechanism tables: (name, columns, int64 LE bytes).
+    fn observe_details<'py>(&self, py: Python<'py>, p: usize) -> PyResult<DetailBytes<'py>> {
+        check_seat(&self.g, p)?;
+        let tables = py.detach(|| taverngym::obs::details::observe(&self.g, p));
+        Ok(detail_bytes(py, tables))
     }
     /// The scripted bot's choice for seat `p` (the game's random stream is not moved).
     fn bot_action(&mut self, p: usize) -> PyResult<usize> {
@@ -182,8 +221,13 @@ struct PySoloEnv {
 #[pymethods]
 impl PySoloEnv {
     #[new]
-    #[pyo3(signature = (seed, config_json=None, agent=0))]
-    fn new(seed: u64, config_json: Option<&str>, agent: usize) -> PyResult<Self> {
+    #[pyo3(signature = (seed, config_json=None, agent=0, previous_warbands_json=None))]
+    fn new(
+        seed: u64,
+        config_json: Option<&str>,
+        agent: usize,
+        previous_warbands_json: Option<&str>,
+    ) -> PyResult<Self> {
         let cfg = parse_config(config_json)?;
         if agent >= cfg.num_players {
             return Err(PyValueError::new_err(format!(
@@ -192,7 +236,10 @@ impl PySoloEnv {
             )));
         }
         Ok(PySoloEnv {
-            env: SoloEnv::new(seed, cfg, agent),
+            env: {
+                let h = parse_history(previous_warbands_json, cfg.num_players)?;
+                SoloEnv::new_with_history(seed, cfg, agent, h).map_err(PyValueError::new_err)?
+            },
         })
     }
     fn reset(&mut self, py: Python<'_>, seed: u64) {
@@ -205,6 +252,9 @@ impl PySoloEnv {
     }
     fn observe<'py>(&self, py: Python<'py>) -> ObsBytes<'py> {
         obs_bytes(py, &self.env.observe())
+    }
+    fn observe_details<'py>(&self, py: Python<'py>) -> DetailBytes<'py> {
+        detail_bytes(py, py.detach(|| self.env.observe_details()))
     }
     fn legal_mask<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
         mask_bytes(py, &self.env.legal_mask())
@@ -241,7 +291,7 @@ struct PyBatchEnv {
 #[pymethods]
 impl PyBatchEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=0, controlled=vec![0], config_json=None, threads=1))]
+    #[pyo3(signature = (n_games, seed=0, controlled=vec![0], config_json=None, threads=1, previous_warbands_json=None))]
     fn new(
         py: Python<'_>,
         n_games: usize,
@@ -249,10 +299,16 @@ impl PyBatchEnv {
         controlled: Vec<usize>,
         config_json: Option<&str>,
         threads: usize,
+        previous_warbands_json: Option<&str>,
     ) -> PyResult<Self> {
         let cfg = parse_config(config_json)?;
+        let history = match previous_warbands_json {
+            Some(s) => serde_json::from_str(s)
+                .map_err(|e| PyValueError::new_err(format!("bad previous_warbands: {e}")))?,
+            None => vec![vec![None; cfg.num_players]; n_games],
+        };
         let env = py
-            .detach(|| BatchEnv::new(n_games, seed, cfg, controlled, threads))
+            .detach(|| BatchEnv::new_with_history(n_games, seed, cfg, controlled, threads, history))
             .map_err(PyValueError::new_err)?;
         Ok(PyBatchEnv { env })
     }
@@ -291,6 +347,12 @@ impl PyBatchEnv {
             PyBytes::new(py, &r),
         ))
     }
+    fn observe_details<'py>(&self, py: Python<'py>) -> Vec<DetailBytes<'py>> {
+        py.detach(|| self.env.observe_details())
+            .into_iter()
+            .map(|tables| detail_bytes(py, tables))
+            .collect()
+    }
     /// One action per slot as little-endian int64 bytes; returns (rewards f32, dones u8,
     /// placements u8, rejected u8) as bytes, one entry per slot.
     fn step<'py>(&mut self, py: Python<'py>, actions: &[u8]) -> PyResult<BatchObs<'py>> {
@@ -319,6 +381,37 @@ impl PyBatchEnv {
             PyBytes::new(py, &rejected),
         ))
     }
+    /// The scripted bot's choice for every slot (int64 bytes, 0 where the slot is not ready):
+    /// teacher labels for imitation learning. It reads copies of the games and moves nothing.
+    fn teacher_actions<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let k = self.env.controlled().to_vec();
+        let n = self.env.n_slots();
+        let games: Vec<Game> = (0..n).map(|i| self.env.game(i / k.len()).clone()).collect();
+        let out: Vec<i64> = py.detach(move || {
+            let mut games = games;
+            let mut v = vec![0i64; n];
+            let chunk = n.div_ceil(8).max(1);
+            std::thread::scope(|s| {
+                for (ci, (vs, gs)) in v.chunks_mut(chunk).zip(games.chunks_mut(chunk)).enumerate() {
+                    let k = &k;
+                    s.spawn(move || {
+                        for (j, (slot, g)) in vs.iter_mut().zip(gs.iter_mut()).enumerate() {
+                            let seat = k[(ci * chunk + j) % k.len()];
+                            if g.needs_action(seat) {
+                                *slot = bot::choose_action(g, seat).encode() as i64;
+                            }
+                        }
+                    });
+                }
+            });
+            v
+        });
+        let mut b = Vec::with_capacity(n * 8);
+        for x in out {
+            b.extend_from_slice(&x.to_le_bytes());
+        }
+        Ok(PyBytes::new(py, &b))
+    }
     /// Game `i` and its episode state as JSON (`load` restores it exactly).
     fn save(&self, py: Python<'_>, i: usize) -> PyResult<String> {
         py.detach(|| self.env.save(i))
@@ -344,6 +437,29 @@ impl PyBatchEnv {
         Ok(PyGame {
             g: self.env.game(i).clone(),
         })
+    }
+    /// Run a debug command on game `i` in place (as `Game.debug`): JSON in, JSON out.
+    fn debug(&mut self, py: Python<'_>, i: usize, cmd_json: &str) -> PyResult<String> {
+        let cmd: taverngym::debug::DebugCmd = serde_json::from_str(cmd_json)
+            .map_err(|e| PyValueError::new_err(format!("bad command: {e}")))?;
+        let g = self
+            .env
+            .game_mut(i)
+            .ok_or_else(|| PyValueError::new_err(format!("game {i} out of range")))?;
+        py.detach(|| taverngym::debug::run_debug(g, cmd).map(|v| v.to_string()))
+            .map_err(PyValueError::new_err)
+    }
+    /// Game `i`'s turn, and for seat `p`: (turn, next opponent or -1, next_is_ghost). The
+    /// opponent is known from the recruit phase on.
+    fn info(&self, i: usize, p: usize) -> PyResult<(u32, i32, bool)> {
+        if i >= self.env.n_games() {
+            return Err(PyValueError::new_err(format!("game {i} out of range")));
+        }
+        let g = self.env.game(i);
+        check_seat(g, p)?;
+        let pl = &g.players[p];
+        let opp = pl.next_opponent.map_or(-1, |o| o as i32);
+        Ok((g.turn, opp, pl.next_is_ghost))
     }
 }
 
@@ -389,7 +505,7 @@ fn card_info(index: usize) -> PyResult<(String, String, String, u8)> {
     if index == 0 || index > db().len() {
         return Err(PyValueError::new_err("bad card index"));
     }
-    let c = db().get(taverngym::cards::CardId((index - 1) as u16));
+    let c = db().get(taverngym::cards::CardId((index - 1) as u32));
     Ok((c.id.clone(), c.name.clone(), c.name_zh.clone(), c.tier))
 }
 
@@ -431,6 +547,10 @@ fn layout() -> Vec<(&'static str, usize)> {
     use taverngym::obs as o;
     vec![
         ("MINION_F", o::MINION_F),
+        ("MISSION_OFFSET", o::MISSION_OFFSET),
+        ("GRANTED_STATS_OFFSET", o::GRANTED_STATS_OFFSET),
+        ("LEARNED_SPELL_MODS_OFFSET", o::LEARNED_SPELL_MODS_OFFSET),
+        ("SPELL_MODS_OFFSET", o::SPELL_MODS_OFFSET),
         ("ITEM_F", o::ITEM_F),
         ("GLOBAL_F", o::GLOBAL_F),
         ("N_QUESTS", o::N_QUESTS),
@@ -465,61 +585,40 @@ fn layout() -> Vec<(&'static str, usize)> {
     ]
 }
 
-/// Static numeric features of every card, row = embedding index (row 0 = empty slot):
-/// (number of columns, little-endian f32 bytes). Columns: 10 card-kind flags, tier, attack,
-/// health, cost, armor, 11 type bits, 11 hero-association type bits, 12 keyword bits,
-/// 11 mechanic bits, Golden, in the minion / hero / spell / trinket pool, quest goal.
+/// Named static-card schema. Columns may change between schema versions.
 #[pyfunction]
-fn card_static<'py>(py: Python<'py>) -> (usize, Bound<'py, PyBytes>) {
-    use taverngym::cards::CardKind as K;
-    const F: usize = 10 + 5 + 11 + 11 + 12 + 11 + 1 + 4 + 1;
-    let d = db();
-    let mut out: Vec<f32> = vec![0.0; (d.len() + 1) * F];
-    for c in d.iter() {
-        let row = &mut out[(c.cid.idx() + 1) * F..(c.cid.idx() + 2) * F];
-        let kind = match c.kind {
-            K::Minion => 0,
-            K::TavernSpell => 1,
-            K::Spell => 2,
-            K::Hero => 3,
-            K::HeroPower => 4,
-            K::TrinketLesser => 5,
-            K::TrinketGreater => 6,
-            K::DarkGift => 7,
-            K::Quest => 8,
-            K::QuestReward => 9,
-        };
-        row[kind] = 1.0;
-        let mut i = 10;
-        for v in [c.tier as i32, c.atk, c.hp, c.cost, c.armor] {
-            row[i] = v as f32;
-            i += 1;
-        }
-        for bits in [
-            (c.races.0 as u32, 11),
-            (c.assoc.0 as u32, 11),
-            (c.kw.0, 12),
-            (c.mech.0, 11),
-        ] {
-            for k in 0..bits.1 {
-                row[i] = (bits.0 >> k & 1) as f32;
-                i += 1;
-            }
-        }
-        for flag in [
-            c.is_golden(),
-            c.pools.minion,
-            c.pools.hero,
-            c.pools.spell,
-            c.pools.trinket,
-        ] {
-            row[i] = flag as u8 as f32;
-            i += 1;
-        }
-        row[i] = c.quest_goal as f32;
-        debug_assert_eq!(i + 1, F);
-    }
-    (F, f32_bytes(py, &out))
+fn card_static_layout() -> Vec<String> {
+    taverngym::obs::static_cards::layout()
+}
+
+#[pyfunction]
+fn observation_schema_json() -> String {
+    serde_json::json!({
+        "static_cards": {"version": taverngym::obs::static_cards::SCHEMA_VERSION,
+            "columns": taverngym::obs::static_cards::layout(),
+            "profiles": ["Baseline", "Season372Preview"], "default_profile": "Baseline"},
+        "details": taverngym::obs::details::schema(),
+        "dense_layout": layout(),
+    })
+    .to_string()
+}
+
+/// (column count, little-endian f32 bytes), row = definition index + 1.
+#[pyfunction]
+#[pyo3(signature = (profile="Baseline"))]
+fn card_static<'py>(py: Python<'py>, profile: &str) -> PyResult<(usize, Bound<'py, PyBytes>)> {
+    let profile: taverngym::config::PoolProfile =
+        serde_json::from_value(serde_json::Value::String(profile.to_owned()))
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok((
+        taverngym::obs::static_cards::COLUMNS,
+        f32_bytes(py, &taverngym::obs::static_cards::encode(profile)),
+    ))
+}
+
+#[pyfunction]
+fn season_372_config_json() -> String {
+    serde_json::to_string_pretty(&RulesConfig::season_372_preview()).unwrap()
 }
 
 #[pyfunction]
@@ -544,8 +643,11 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(card_info, m)?)?;
     m.add_function(wrap_pyfunction!(run_bot_games, m)?)?;
     m.add_function(wrap_pyfunction!(default_config_json, m)?)?;
+    m.add_function(wrap_pyfunction!(season_372_config_json, m)?)?;
     m.add_function(wrap_pyfunction!(layout, m)?)?;
     m.add_function(wrap_pyfunction!(card_static, m)?)?;
+    m.add_function(wrap_pyfunction!(card_static_layout, m)?)?;
+    m.add_function(wrap_pyfunction!(observation_schema_json, m)?)?;
     m.add_function(wrap_pyfunction!(catalog_json, m)?)?;
     Ok(())
 }

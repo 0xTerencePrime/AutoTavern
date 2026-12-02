@@ -8,9 +8,10 @@ authors:
   - family-names: Wang
     given-names: Limin
     affiliation: "Nanjing University; Shanghai AI Laboratory"
-version: 1.0.0
+version: 1.2.0-dev.3743
+date-released: 2026-12-02
 license: MIT
-repository-code: "https://github.com/MCG-NJU/AutoTavern"
+repository-code: "https://github.com/0xTerencePrime/AutoTavern"
 preferred-citation:
   type: article
   title: "Build, Don't Play: Self-Improving LLM Research Agents Develop a Hearthstone Battlegrounds AI That Rivals Top Players"
@@ -20,4 +21,8 @@ preferred-citation:
     - family-names: Wang
       given-names: Limin
   year: 2026
-  url: "https://github.com/MCG-NJU/AutoTavern"
+  journal: "arXiv preprint arXiv:2610.33845v1"
+  url: "https://arxiv.org/abs/2610.33845v1"
+  identifiers:
+    - type: other
+      value: "arXiv:2610.33845v1"

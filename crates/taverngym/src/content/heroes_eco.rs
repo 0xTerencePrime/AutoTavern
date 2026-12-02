@@ -4,12 +4,7 @@ use super::heroes::shown_left;
 use super::*;
 
 fn give_banana(c: &mut Ctx, side: Side) {
-    let card = if c.g.rng.chance(33, 100) {
-        "BG_TB_006"
-    } else {
-        "BG_EX1_014t"
-    };
-    c.give_card(side, cid(card));
+    c.give_card(side, cid("BG28_897"));
 }
 
 fn passive(s: Script) -> Script {
@@ -116,9 +111,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             passive(Script {
                 on_attach: Some(|c, me| {
                     note_owned_bonus(c, me.side, me.card);
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(1);
-                        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(1);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.tavern_atk = p.tavern_atk.saturating_add(1);
+                        p.tavern_hp = p.tavern_hp.saturating_add(1);
                     }
                     c.buff_tavern(me.side, 1, 1, Races::NONE);
                 }),
@@ -129,9 +124,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && tick(c, me, 1, 3) > 0
                     {
                         note_owned_bonus(c, me.side, me.card);
-                        if let Some(p) = c.player(me.side) {
-                            p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(1);
-                            p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(1);
+                        if let Some(p) = c.player_stats_mut(me.side) {
+                            p.tavern_atk = p.tavern_atk.saturating_add(1);
+                            p.tavern_hp = p.tavern_hp.saturating_add(1);
                         }
                         c.buff_tavern(me.side, 1, 1, Races::NONE);
                         // The level is only kept for the card text (`shown`).
@@ -288,8 +283,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG31_HERO_006p",
             active(TargetSpec::None, |c, me, _| {
-                if let Some(p) = c.player(me.side) {
-                    p.stats.spell_discount_next += 1;
+                if let Some(p) = c.player_stats_mut(me.side) {
+                    p.spell_discount_next += 1;
                 }
             }),
         ),
@@ -367,13 +362,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             }),
         ),
-        // King Mukla: at the start of your turn, get 2 Bananas and give everyone else one.
+        // 37.2 King Mukla: 2 Tavern Dish Bananas; one to every other living player.
         (
             "TB_BaconShop_HP_038",
             passive(Script {
                 start_of_turn: Some(|c, me| {
-                    // Official 26.6.2: each recipient's banana independently has a 33%
-                    // chance to be a Big Banana; both spells may target any minion.
                     for _ in 0..2 {
                         give_banana(c, me.side);
                     }
@@ -476,9 +469,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             passive(Script {
                 on_attach: Some(|c, me| {
                     note_owned_bonus(c, me.side, me.card);
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(1);
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(1);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(1);
+                        p.spell_hp = p.spell_hp.saturating_add(1);
                     }
                 }),
                 start_of_turn: Some(|c, me| {
@@ -504,16 +497,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         // turn so far (improves each turn).
         (
             "TB_BaconShop_HP_104",
-            Script {
-                hero_power: Some(|_, _, _| {}),
+            passive(Script {
                 end_of_turn: Some(|c, me| {
-                    let used = c
-                        .player_ref(me.side)
-                        .and_then(|p| p.power_of(me.card))
-                        .is_some_and(|h| h.uses_turn > 0);
-                    if !used {
-                        return;
-                    }
+                    // 258741: hidden cost, end-of-turn trigger, no activation.
                     for _ in 0..c.g.turn {
                         if let Some(t) = c.random_friendly(me.side, |_| true) {
                             c.buff(t, 1, 1);
@@ -524,7 +510,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // turn!)": one buff per turn so far, the first is not a repeat.
                 shown: Some(|c, _| vec![1, 1, c.g.turn.max(1) as i32 - 1]),
                 ..E
-            },
+            }),
         ),
         // Greybough: minions you summon during combat get +1/+2 and Taunt.
         (

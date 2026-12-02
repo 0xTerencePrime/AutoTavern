@@ -18,6 +18,9 @@ const CARIEL_UPGRADES: [&str; 3] = [
 /// Discovers whose picks carry a Dark Gift (their gift's on-gain effect runs).
 pub fn gift_discover_source(source: CardId) -> bool {
     matches!(
+        db().get(db().normal_of(source)).dbf,
+        135910 | 135959 | 135968 | 135974
+    ) || matches!(
         db().get(source).id.as_str(),
         "BG36_HERO_101p" | "BG36_HERO_105p"
     )
@@ -30,6 +33,12 @@ pub fn discover_with_gift(c: &mut Ctx, side: Side, source: CardId, min: u8, max:
     let trastath = d.get(source).id == "BG36_HERO_101p";
     // Tras'tath's list ignores the turn windows and the state-dependent offer rules.
     let turn = if trastath { 99 } else { c.g.turn };
+    let actual_turn = c.g.turn;
+    let common = if actual_turn > 9 {
+        c.most_common_race(side).unwrap_or(Races::NONE)
+    } else {
+        Races::NONE
+    };
     let gifts: Vec<CardId> = if trastath {
         super::gifts::TRASTATH_GIFTS
             .iter()
@@ -49,6 +58,7 @@ pub fn discover_with_gift(c: &mut Ctx, side: Side, source: CardId, min: u8, max:
                     && def.tier <= max
                     && c.g.pool.get(*x) > 0
                     && crate::recruit::gift_discoverable(def, turn)
+                    && crate::recruit::late_gift_type_allowed(def, actual_turn, common)
             })
             .collect();
     c.gift_start = trastath;
@@ -216,6 +226,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // improvement."
                 shown: Some(|c, sh| {
                     let me = Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side: sh.side,
                         eid: 0,
                         card: sh.card,

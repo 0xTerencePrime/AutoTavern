@@ -148,16 +148,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG33_885",
             Script {
-                rally: Some(|c, me, _| gem_bonus(c, me.side, me.g(), 2 * me.g())),
+                rally: Some(|c, me, _| gem_bonus(c, me.side, me.g(), me.g())),
                 ..E
             },
         ),
-        // Sanguine Champion: Battlecry and Deathrattle: Blood Gems give an extra +2/+1 (+4/+2).
+        // Sanguine Champion (37.0.3): Blood Gems give an extra +1/+1 (+2/+2).
         (
             "BG23_017",
             Script {
-                battlecry: Some(|c, me, _| gem_bonus(c, me.side, 2 * me.g(), me.g())),
-                deathrattle: Some(|c, me| gem_bonus(c, me.side, 2 * me.g(), me.g())),
+                battlecry: Some(|c, me, _| gem_bonus(c, me.side, me.g(), me.g())),
+                deathrattle: Some(|c, me| gem_bonus(c, me.side, me.g(), me.g())),
                 ..E
             },
         ),
@@ -235,11 +235,12 @@ fn gem_variant() -> Script {
                 "BG20_GEM_Reborn" => Kw::REBORN,
                 _ => Kw::TAUNT,
             };
-            if c.minion(t).is_some_and(|m| m.is(Races::QUILBOAR)) {
+            if c.find_any(t).is_some_and(|m| m.is(Races::QUILBOAR)) {
                 c.give_kw(t, k);
             }
         }),
-        spell_target: TargetSpec::Friendly,
+        spell_target: TargetSpec::FriendlyOrTavern,
+        shown: Some(super::spells::shown_blood_gem),
         ..E
     }
 }

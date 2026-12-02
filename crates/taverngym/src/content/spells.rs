@@ -6,20 +6,65 @@ const ANY: TargetSpec = TargetSpec::FriendlyOrTavern;
 
 /// The size of Blood Gem Barrage's gem: +2/+2, the owner's Blood Gem bonus ("your Blood
 /// Gems give an extra") and the Tavern-spell bonus.
-fn barrage_gem(c: &Ctx, side: Side) -> (i32, i32) {
+fn barrage_gem(c: &Ctx, side: Side, mods: crate::state::SpellMods) -> (i32, i32) {
     let st = c
         .player_ref(side)
         .map(|p| (p.stats.gem_atk, p.stats.gem_hp));
     let (ga, gh) = st.unwrap_or((0, 0));
-    let (ea, eh) = c.spell_extra(side);
+    let (ea, eh) = c.spell_extra_with_mods(side, mods);
     (
         ga.saturating_add(ea).saturating_add(2),
         gh.saturating_add(eh).saturating_add(2),
     )
 }
 
+/// Shared display for ordinary and keyword Blood Gem cards, including held portraits.
+pub(super) fn shown_blood_gem(c: &Ctx, sh: &crate::script::Shown) -> Vec<i32> {
+    let (a, h) = c.gem_stats(sh.side);
+    let (ea, eh) = if is_tavern_spell_instance(sh.card, sh.data) {
+        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+    } else {
+        (0, 0)
+    };
+    let copies = if c.cast_from_hand {
+        0
+    } else {
+        c.player_ref(sh.side)
+            .map_or(0, |p| p.trinket_count(crate::cardid!("BG30_MagicItem_943")))
+    };
+    let x = (copies as i32).saturating_mul(6);
+    vec![
+        a.saturating_add(x).saturating_add(ea),
+        h.saturating_add(x).saturating_add(eh),
+    ]
+}
+
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        (
+            "BG32_815",
+            tsp(ANY, |c, me, t| {
+                let count = if c.find_any(t).is_some_and(|m| m.is(Races::NAGA)) {
+                    4
+                } else {
+                    2
+                };
+                for _ in 0..count {
+                    spell_buff(c, me, t, 1, 1);
+                }
+            }),
+        ),
+        (
+            "BG35_922",
+            sp(|c, me, _| {
+                for t in c.friendly(me.side) {
+                    spell_buff(c, me, t, 2, 2);
+                }
+                for t in c.friendly_where(me.side, |m| m.is(Races::NAGA)) {
+                    spell_buff(c, me, t, 2, 2);
+                }
+            }),
+        ),
         ("BG27_Anomaly_574t2", sp(|c, me, _| c.gain_gold(me.side, 3))),
         ("BG_TB_006", tsp(ANY, |c, me, t| spell_buff(c, me, t, 2, 2))),
         // ------------------------------------------------------------------ economy
@@ -27,7 +72,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_444",
             Script {
-                spell: Some(|c, me, _| c.add_player_effect(me.side, me.card, 1)),
+                spell: Some(|c, me, _| {
+                    c.add_player_effect_with_mods(me.side, me.card, 1, me.spell_mods)
+                }),
                 // "After the Tavern is Refreshed this game, give a random minion in it +9/+9."
                 shown: Some(|c, sh| shown_spell_stats(c, sh, 9, 9)),
                 ..refresh_effect(|c, me, e| refresh_random_tavern_minion(c, me, e, 9, 9))
@@ -39,15 +86,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_689",
             Script {
-                spell: Some(|c, me, _| c.add_player_effect(me.side, me.card, 1)),
+                spell: Some(|c, me, _| {
+                    c.add_player_effect_with_mods(me.side, me.card, 1, me.spell_mods)
+                }),
                 // "... give its minions +2/+2 worth of Blood Gems."
                 shown: Some(|c, sh| {
-                    let (a, h) = barrage_gem(c, sh.side);
+                    let (a, h) = barrage_gem(c, sh.side, sh.spell_mods);
                     vec![a, h]
                 }),
                 ..refresh_effect(|c, me, e| {
                     if matches!(e, Event::Refreshed { side, .. } if *side == me.side) {
-                        let (a, h) = barrage_gem(c, me.side);
+                        let (a, h) = barrage_gem(c, me.side, me.spell_mods);
                         for t in c.tavern_minions(me.side) {
                             c.play_gem_sized(me.side, t, a, h, false);
                         }
@@ -95,7 +144,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG28_503", // Fortify
             Script {
                 // "Give a minion +3 Health and Taunt."
-                shown: Some(|c, sh| vec![c.spell_extra(sh.side).1.saturating_add(3)]),
+                shown: Some(|c, sh| {
+                    vec![
+                        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+                            .1
+                            .saturating_add(3),
+                    ]
+                }),
                 ..tsp(ANY, |c, me, t| {
                     spell_buff(c, me, t, 0, 3);
                     c.give_kw(t, Kw::TAUNT);
@@ -120,7 +175,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // Tavern-spell bonus, a "set to" as well.
                 shown: Some(|c, sh| shown_spell_stats(c, sh, 20, 20)),
                 ..tsp(ANY, |c, me, t| {
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     c.set_stats(t, ea.saturating_add(20), eh.saturating_add(20))
                 })
             },
@@ -158,7 +213,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 spell_target: TargetSpec::Friendly,
                 // The delayed part gets the Tavern-spell extra too.
                 scheduled: Some(|c, me, s| {
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     c.buff(me.eid, s.a.saturating_add(ea), s.b.saturating_add(eh))
                 }),
                 // "Give a minion +2/+3. If you win your next combat, give it another +4/+6 at
@@ -172,14 +227,21 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 // "Give a minion +1/+1.": the current size of your Blood Gems (`gem_stats`).
                 // The card is played from the hand, so Surveyor Portrait's extra counts.
-                shown: Some(|c, sh| {
-                    let (a, h) = c.gem_stats(sh.side);
-                    let hand = !c.cast_from_hand && has_trinket(c, sh.side, "BG30_MagicItem_943");
-                    let x = if hand { 6 } else { 0 };
-                    vec![a + x, h + x]
-                }),
+                shown: Some(shown_blood_gem),
                 ..tsp(TargetSpec::Friendly, |c, me, t| {
-                    c.play_gem(me.side, t);
+                    let (a, h) = c.gem_stats(me.side);
+                    let (ea, eh) = if is_tavern_spell_instance(me.card, me.data) {
+                        c.spell_extra_with_mods(me.side, me.spell_mods)
+                    } else {
+                        (0, 0)
+                    };
+                    c.play_gem_sized(
+                        me.side,
+                        t,
+                        a.saturating_add(ea),
+                        h.saturating_add(eh),
+                        false,
+                    );
                     // Jewelry Box gems (data 1..3): a Quilboar also gets Taunt / Divine Shield
                     // / Reborn.
                     let kw = match me.data {
@@ -223,7 +285,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG33_812", // Hostile Bounty
             Script {
                 // "Give four friendly minions +4 Attack."
-                shown: Some(|c, sh| vec![c.spell_extra(sh.side).0.saturating_add(4)]),
+                shown: Some(|c, sh| {
+                    vec![
+                        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+                            .0
+                            .saturating_add(4),
+                    ]
+                }),
                 ..sp(|c, me, _| random_friendly_n(c, me, 4, 4, 0))
             },
         ),
@@ -231,7 +299,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG33_811", // Healthy Bounty
             Script {
                 // "Give four friendly minions +4 Health."
-                shown: Some(|c, sh| vec![c.spell_extra(sh.side).1.saturating_add(4)]),
+                shown: Some(|c, sh| {
+                    vec![
+                        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+                            .1
+                            .saturating_add(4),
+                    ]
+                }),
                 ..sp(|c, me, _| random_friendly_n(c, me, 4, 0, 4))
             },
         ),
@@ -258,14 +332,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_990", // Wave of Gold
             Script {
-                // "Give your minions +3/+2. Give Golden ones another +3/+2."
-                shown: Some(|c, sh| shown_spell_pairs(c, sh, &[(3, 2), (3, 2)])),
+                // "Give your minions +3/+3. Give Golden ones another +3/+3."
+                shown: Some(|c, sh| shown_spell_pairs(c, sh, &[(3, 3), (3, 3)])),
                 ..sp(|c, me, _| {
                     for e in c.friendly(me.side) {
                         let golden = c.minion(e).is_some_and(|m| m.golden);
-                        spell_buff(c, me, e, 3, 2);
+                        spell_buff(c, me, e, 3, 3);
                         if golden {
-                            spell_buff(c, me, e, 3, 2);
+                            spell_buff(c, me, e, 3, 3);
                         }
                     }
                 })
@@ -283,6 +357,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             c,
                             me.side,
                             Scheduled {
+                                spell_mods: me.spell_mods,
                                 turns_left: 1,
                                 script: me.card,
                                 target: 0,
@@ -308,7 +383,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // Tavern-spell bonus like every numbered Tavern spell.
                 shown: Some(|c, sh| shown_spell_stats(c, sh, 7, 7)),
                 ..sp(|c, me, _| {
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     buff_deity(c, me.side, ea.saturating_add(7), eh.saturating_add(7))
                 })
             },
@@ -321,11 +396,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "Give minions in the Tavern +2/+2 this game."
                 shown: Some(|c, sh| shown_spell_stats(c, sh, 2, 2)),
                 ..sp(|c, me, _| {
-                    let (ea, eh) = c.spell_extra(me.side);
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.tavern_atk =
-                            p.stats.tavern_atk.saturating_add(ea.saturating_add(2));
-                        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(eh.saturating_add(2));
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.tavern_atk = p.tavern_atk.saturating_add(ea.saturating_add(2));
+                        p.tavern_hp = p.tavern_hp.saturating_add(eh.saturating_add(2));
                     }
                     c.buff_tavern(
                         me.side,
@@ -342,7 +416,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "Give minions in the Tavern +1/+2."
                 shown: Some(|c, sh| shown_spell_stats(c, sh, 1, 2)),
                 ..sp(|c, me, _| {
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     c.buff_tavern(
                         me.side,
                         ea.saturating_add(1),
@@ -405,7 +479,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
 /// `Script::shown` of a Tavern spell whose text has several "+atk/+hp" pairs that all go
 /// through `Ctx::spell_buff` / `Ctx::spell_extra`: each pair with the Tavern-spell extra.
 pub fn shown_spell_pairs(c: &Ctx, sh: &crate::script::Shown, pairs: &[(i32, i32)]) -> Vec<i32> {
-    let (a, h) = c.spell_extra(sh.side);
+    let (a, h) = c.spell_extra_with_mods(sh.side, sh.spell_mods);
     pairs
         .iter()
         .flat_map(|p| [p.0.saturating_add(a), p.1.saturating_add(h)])
@@ -448,6 +522,7 @@ fn overconfidence(c: &mut Ctx, me: Me, _t: EntityId) {
         c,
         me.side,
         Scheduled {
+            spell_mods: me.spell_mods,
             turns_left: 1,
             script: me.card,
             target: 0,
@@ -478,6 +553,7 @@ fn winners_bread(c: &mut Ctx, me: Me, t: EntityId) {
         c,
         me.side,
         Scheduled {
+            spell_mods: me.spell_mods,
             turns_left: 1,
             script: me.card,
             target: t,

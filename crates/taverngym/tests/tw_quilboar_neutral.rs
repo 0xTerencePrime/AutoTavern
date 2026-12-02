@@ -60,21 +60,21 @@ fn nomi_buffs_the_tavern_this_game() {
     assert!(!before.is_empty());
     give(&mut g, 0, &elemental.id);
     play_last(&mut g, 0);
-    // Normal +4/+3, golden +8/+6.
+    // Normal +5/+5, golden +10/+10.
     let after: Vec<(i32, i32)> = g.players[0]
         .shop
         .iter()
         .filter_map(|s| s.item.as_minion().map(|m| (m.atk, m.hp)))
         .collect();
     for (b, a) in before.iter().zip(&after) {
-        assert_eq!((a.0 - b.0, a.1 - b.1), (12, 9));
+        assert_eq!((a.0 - b.0, a.1 - b.1), (15, 15));
     }
-    assert_eq!(g.players[0].stats.tavern_atk, 12);
-    assert_eq!(g.players[0].stats.tavern_hp, 9);
+    assert_eq!(g.players[0].stats.tavern_atk, 15);
+    assert_eq!(g.players[0].stats.tavern_hp, 15);
     // A non-Elemental does nothing.
     give(&mut g, 0, JAZZER);
     play_last(&mut g, 0);
-    assert_eq!(g.players[0].stats.tavern_atk, 12);
+    assert_eq!(g.players[0].stats.tavern_atk, 15);
 }
 
 #[test]
@@ -87,6 +87,8 @@ fn elise_gilds_the_tavern_after_five_refreshes() {
             .count()
     };
     let mut g = game(2);
+    g.universe = vec![cid("BG36_345")];
+    g.pool.put(cid("BG36_345"), 100);
     set_board(&mut g, 0, &[ELISE]);
     g.players[0].gold = 20;
     for _ in 0..4 {
@@ -100,6 +102,8 @@ fn elise_gilds_the_tavern_after_five_refreshes() {
 
     // Golden: the two highest-Tier minions.
     let mut g = game(2);
+    g.universe = vec![cid("BG36_345")];
+    g.pool.put(cid("BG36_345"), 100);
     set_board(&mut g, 0, &["BG34_Giant_038_G"]);
     g.players[0].gold = 20;
     for _ in 0..5 {
@@ -124,20 +128,19 @@ fn winner_gets_a_triple_reward_when_it_survived() {
     end_turn_all(&mut g);
     assert_eq!(rewards(&g), 1);
     // It dies in a combat: no reward at the next turn start.
-    let w = eid(&g, 0, 0);
-    {
-        let mut c = combat_ctx(&mut g);
-        c.destroy(w);
-        c.resolve_deaths();
-    }
-    assert_eq!(g.players[0].board[0].counter, 1);
-    end_turn_all(&mut g);
+    set_board(&mut g, 1, &["BGS_004"]);
+    g.players[1].board[0].set_stats(999, 999);
+    assert_eq!(fight(&mut g).winner, 1);
+    assert!(g.players[0].survival_rewards.is_empty());
+    g.with_recruit(0, |c| {
+        c.run_board_hook(0, |s| s.start_of_turn, 1, "next turn")
+    });
     assert_eq!(rewards(&g), 1);
-    assert_eq!(g.players[0].board[0].counter, 0);
     // The golden gets two.
     let w = eid(&g, 0, 0);
     g.players[0].board[0] = minion(&mut g, 0, "BG34_Giant_039_G");
     g.players[0].board[0].eid = w;
+    g.players[1].board.clear();
     end_turn_all(&mut g);
     assert_eq!(rewards(&g), 3);
 }
@@ -187,17 +190,19 @@ fn bonker_rally_plays_permanent_gems_on_the_others() {
 }
 
 #[test]
-fn nalaa_buffs_one_minion_of_each_type_on_a_spell() {
+fn nalaa_buffs_one_minion_of_each_type_at_end_of_turn() {
     let mut g = game(6);
     set_board(&mut g, 0, &[NALAA, PIPER, BONKER]);
     give(&mut g, 0, GEM);
     cast_on(&mut g, 0, 0);
+    // Ordinary Gems are not Tavern spells and no longer trigger an immediate buff.
+    assert_eq!(stats(&g, 0), vec![(14, 14), (2, 8), (7, 14)]);
+    g.apply(0, Action::EndTurn).unwrap();
     let s = stats(&g, 0);
-    // Nalaa has no type: only the Blood Gem's +1/+1.
-    assert_eq!(s[0], (13, 13));
-    // Exactly one of the two Quilboar gets +4/+3.
-    let piper = s[1] == (6, 11);
-    let bonker = s[2] == (11, 17);
+    // ALL Nalaa supplies a different type; one of the two Quilboar gets the other buff.
+    assert_eq!(s[0], (17, 17));
+    let piper = s[1] == (5, 11);
+    let bonker = s[2] == (10, 17);
     assert!(piper != bonker, "{s:?}");
     assert!(piper || s[1] == (2, 8));
     assert!(bonker || s[2] == (7, 14));
@@ -246,7 +251,7 @@ fn lil_quilboar_gems_your_quilboar() {
     let m = c.minion(piper).unwrap();
     assert_eq!((m.atk, m.hp, m.gems), (5, 11, 3));
     let m = c.minion(nalaa).unwrap();
-    assert_eq!((m.atk, m.hp), (12, 12));
+    assert_eq!((m.atk, m.hp, m.gems), (16, 16, 3)); // Nalaa is now ALL.
     // Reborn comes back after the Deathrattle: no gems on it.
     assert_eq!(c.boards[0].len(), 3);
     assert_eq!((c.boards[0][0].atk, c.boards[0][0].hp), (5, 1));
@@ -306,14 +311,15 @@ fn henchman_copies_the_second_kill() {
 fn botani_and_tipper_at_end_of_turn() {
     let mut g = game(10);
     set_board(&mut g, 0, &[BOTANI, TIPPER]);
-    // Turn 1: 3 unspent Gold.
+    // Tipper now needs its one-Gold activation.
+    g.apply(0, Action::Activate(1)).unwrap();
     end_turn_all(&mut g);
     assert_eq!(g.players[0].max_gold_bonus, 1);
     let hand = hand_cards(&g, 0);
     assert_eq!(hand.len(), 1);
     let d = db().get(hand[0]);
     assert!(d.kind == CardKind::Minion && d.tier == 1, "{}", d.name);
-    // No unspent Gold: no extra maximum Gold; the golden Botani gives two minions.
+    // No further activation: no extra maximum Gold; golden Botani gives two minions.
     g.players[0].gold = 0;
     g.players[0].hand.clear();
     g.players[0].board[0] = minion(&mut g, 0, "BG34_Giant_594_G");
@@ -436,13 +442,15 @@ fn lucky_egg_hatches_in_two_turns() {
 fn bloodbinder_gives_gems_and_bandit_discards_one() {
     let mut g = game(15);
     set_board(&mut g, 0, &[BLOODBINDER, BANDIT]);
-    end_turn_all(&mut g);
-    // Bloodbinder (left) gives 5 Blood Gems first; Bandit discards one of them and plays 4
+    g.apply(0, Action::Activate(0)).unwrap();
+    g.apply(0, Action::Activate(1)).unwrap();
+    g.apply(0, Action::Choose(0)).unwrap();
+    // Bloodbinder gives 5 marked Gems; Bandit discards one and plays 4
     // Blood Gems on each minion.
     let hand = &g.players[0].hand;
     assert_eq!(hand.len(), 4);
     for h in hand {
-        assert!(matches!(h.item, Item::Spell { card, data: 4 } if card == cid(GEM)));
+        assert!(matches!(h.item, Item::Spell { card, data: 4 , ..} if card == cid(GEM)));
     }
     assert_eq!(g.players[0].stats.cards_discarded, 1);
     assert_eq!(stats(&g, 0), vec![(16, 12), (11, 17)]);
@@ -450,9 +458,10 @@ fn bloodbinder_gives_gems_and_bandit_discards_one() {
     cast_on(&mut g, 0, 0);
     assert_eq!(stats(&g, 0)[0], (17, 13));
 
-    // No spell in hand: the Bandit does nothing.
+    // No discardable card: Bandit cannot activate.
     let mut g = game(15);
     set_board(&mut g, 0, &[BANDIT]);
+    assert!(!g.can_activate(0, 0));
     end_turn_all(&mut g);
     assert_eq!(stats(&g, 0), vec![(7, 13)]);
 }

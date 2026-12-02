@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "profile": "Season372Preview",
+  "complete_official_season": false,
+  "basis": "37.0.2 baseline plus carried 37.0.3 hotfixes; official 37.2 announcement deltas; Timewarp uses explicit New/Returning lists",
+  "counts": {
+    "hero": {
+      "available_preview": 118
+    },
+    "minion": {
+      "available_preview": 239,
+      "quarantined": 3
+    },
+    "spell": {
+      "available_preview": 74
+    },
+    "tier7": {
+      "available_preview": 12
+    },
+    "timewarp": {
+      "available_preview": 201,
+      "quarantined": 4
+    },
+    "trinket": {
+      "available_preview": 214
+    }
+  },
+  "unconfirmed_timewarp_membership": [
+    {
+      "card_id": "BG34_Giant_207",
+      "dbf": 127181,
+      "name": "Timewarped Murcules",
+      "reason": "Old root absent from every 37.2 announcement list; gallery contains both old and new content, so membership not inferred."
+    },
+    {
+      "card_id": "BG34_Giant_687",
+      "dbf": 129578,
+      "name": "Timewarped Nest Swarmer",
+      "reason": "Old root absent from every 37.2 announcement list and paginated gallery; membership not inferred."
+    }
+  ],
+  "global_gaps": [
+    "N'Zoth normal/golden client identities and three-death core verified; death batches/Reborn/copied hooks/assignment weights still require live observations; no natural assignment.",
+    "Ordinary Dark Gift action disabled by user instruction; card-granted gifts remain active.",
+    "Client 258741 imported; five evidence gaps plus two official Dec 1 bans remain excluded; three Naga spell raw flags have unconfirmed seasonal eligibility. Not full live-server fidelity."
+  ],
+  "rules": {
+    "timewarp_enabled": true,
+    "timewarp_turns": [
+      6,
+      9
+    ],
+    "lesser_trinket_turn": 0,
+    "greater_trinket_turn": 0,
+    "dark_gift_uses": 0
+  },
+  "hero_metadata_conflicts": [
+    {
+      "card_id": "TB_BaconShop_HERO_29",
+      "dbf": 58535,
+      "baseline_armor": 20,
+      "gallery_armor": 12,
+      "action": "resolved by 37.2.0.258741 client: armor 12, hidden-cost passive power; E47",
+      "sources": [
+        "gallery_en1",
+        "gallery_zh1",
+        "changed_bg_en_US_1",
+        "changed_bg_zh_CN_1"
+      ],
+      "client_build": "37.2.0.258741"
+    }
+  ],
+  "association_audit": {
+    "available_roots_with_paired_gallery": 841,
+    "gallery_rows_updated": 148,
+    "total_audit_rows": 233,
+    "policy": "Use matching EN/CN subsetTribes for association, never substitute it for actual minion races; typed minion duplicates often leave eligibility unchanged. Hero association follows existing optional hero_type_filter; mandatory lobby_req is separate."
+  },
+  "closeout": {
+    "evidence": "E42",
+    "released_dbfs": [
+      105523
+    ],
+    "reason": "Published BG-mode metadata and ordinary/golden growth implemented; previous missing-mode quarantine corrected."
+  },
+  "closeout_E44": {
+    "released_dbfs": [
+      134533,
+      136067,
+      136236
+    ],
+    "candidate_hero": 136236,
+    "note": "User specifically requested playable Eternus; uncertain timing is exposed in RESOLUTIONS.md, not claimed as official."
+  },
+  "closeout_E45": {
+    "released_dbfs": [
+      123644
+    ],
+    "remaining_quarantined": 13,
+    "details": "REFRESH_20261129.md"
+  },
+  "closeout_E47": {
+    "released_dbfs": [
+      58535,
+      131694,
+      133104,
+      134613,
+      135874,
+      135876,
+      135962,
+      136268
+    ],
+    "remaining_quarantined": 5,
+    "details": "CLIENT_258741.md",
+    "english_policy": "USER-S15-0003"
+  },
+  "closeout_E48": {
+    "banned_dbfs": [
+      127401,
+      136304
+    ],
+    "unbanned_dbfs": [
+      127109
+    ],
+    "already_available_unban": 64062,
+    "remaining_evidence_quarantines": 5,
+    "official_bans": 2,
+    "total_roots": 865,
+    "available_roots": 858,
+    "note": "Gentle Djinni already enabled via 37.2 returning announcement; see live_20261202.sources.json."
+  }
+}

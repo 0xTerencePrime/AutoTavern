@@ -4,6 +4,78 @@
 use super::*;
 use crate::script::Shown;
 
+// The 37.2 opening barrier lives in Ctx::when_space. These historical definitions
+// remain independent of regular-lobby offer eligibility (E37).
+fn twin_sky_lanterns(c: &mut Ctx, me: Me, e: &Event) {
+    let Event::Summoned { side, eid } = e else {
+        return;
+    };
+    if !c.combat || *side != me.side || c.combat_data(me.side, me.card) != 0 {
+        return;
+    }
+    let Some(m) = c.minion(*eid).cloned() else {
+        return;
+    };
+    // Mark before dispatching a nested summon: our own copy cannot re-arm us.
+    c.add_combat_data(me.side, me.card, 1);
+    let n = if me.card.base() == cid("BG30_MagicItem_822t2") {
+        2
+    } else {
+        1
+    };
+    for _ in 0..n {
+        let copy = c.full_copy_for_summon(&m);
+        c.when_space(me.side, crate::engine::SpaceReq::Minion(copy));
+    }
+}
+
+fn crocheted_sungill(c: &mut Ctx, me: Me) {
+    let hand: Vec<_> = c
+        .player_ref(me.side)
+        .map(|p| {
+            p.hand
+                .iter()
+                .filter(|h| h.locked == 0 && !c.cs[me.side].from_hand.contains(&h.hid))
+                .filter_map(|h| {
+                    h.item
+                        .as_minion()
+                        .map(|m| (h.hid as usize, i64::from(m.hp)))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    if let Some(hid) = c.pick_max(hand) {
+        let hid = hid as EntityId;
+        c.buff(hid, 4, 4);
+        c.when_space(me.side, crate::engine::SpaceReq::FromHand(hid));
+    }
+}
+
+fn boom_controller(c: &mut Ctx, me: Me, e: &Event) {
+    let Event::Died {
+        side, eid, races, ..
+    } = e
+    else {
+        return;
+    };
+    if !c.combat
+        || *side != me.side
+        || !races.intersects(Races::MECH)
+        || c.combat_data(me.side, me.card) != 0
+    {
+        return;
+    }
+    let Some(m) = c.cs[me.side].dead_copies.get(eid).cloned() else {
+        return;
+    };
+    c.add_combat_data(me.side, me.card, 1);
+    let mut copy = c.full_copy_for_summon(&m);
+    copy.hp = copy.max_hp;
+    copy.destroyed = false;
+    copy.killed_by = 0;
+    c.when_space(me.side, crate::engine::SpaceReq::Minion(copy));
+}
+
 /// `Script::shown` of a player-level card: what is left of its "after N... (N left!)" count, which
 /// `Ctx::tick_counter` (or the script itself) keeps in the card data.
 pub(super) fn shown_left(c: &Ctx, sh: &Shown, every: i32) -> i32 {
@@ -18,6 +90,47 @@ pub(super) fn shown_turn_left(c: &Ctx, sh: &Shown, uses: i32) -> i32 {
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        (
+            "BG30_MagicItem_822",
+            Script {
+                on_event: Some(twin_sky_lanterns),
+                listens: ev::SUMMONED,
+                ..E
+            },
+        ),
+        (
+            "BG30_MagicItem_822t2",
+            Script {
+                on_event: Some(twin_sky_lanterns),
+                listens: ev::SUMMONED,
+                ..E
+            },
+        ),
+        (
+            "BG32_MagicItem_960",
+            Script {
+                start_of_combat: Some(crocheted_sungill),
+                ..E
+            },
+        ),
+        (
+            "BG30_MagicItem_303",
+            Script {
+                start_of_combat: Some(|c, me| {
+                    let m = c.new_minion(me.side, cid("BG_TTN_401"));
+                    c.when_space(me.side, crate::engine::SpaceReq::Minion(m));
+                }),
+                ..E
+            },
+        ),
+        (
+            "BG30_MagicItem_440",
+            Script {
+                on_event: Some(boom_controller),
+                listens: ev::DIED,
+                ..E
+            },
+        ),
         // ------------------------------------------------------------------ lesser
         // Holy Mallet: SoC give your left- and right-most minions Divine Shield. Innkeeper's Stein:
         // the Tavern offers an extra minion of a higher Tier whenever it is Refreshed. At the top
@@ -44,7 +157,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::Refreshed { side, .. } if *side == me.side) {
                         for t in c.tavern_minions(me.side) {
-                            c.buff_temp(t, 3, 3);
+                            c.buff_temp(t, 2, 2);
                         }
                     }
                 }),
@@ -125,6 +238,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         c,
                         me.side,
                         Scheduled {
+                            spell_mods: Default::default(),
                             turns_left: 2,
                             script: me.card,
                             target: 0,
@@ -142,7 +256,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG30_MagicItem_998",
             Script {
-                on_attach: Some(|c, me| c.gain_gold(me.side, 2)),
+                on_attach: Some(|c, me| c.gain_gold(me.side, 3)),
                 ..E
             },
         ),
@@ -181,11 +295,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG30_MagicItem_841",
             Script {
                 on_attach: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(3);
-                        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(3);
-                    }
-                    c.buff_tavern(me.side, 3, 3, Races::NONE);
+                    super::trinkets_p6::sync_held_trinket_auras(c, me.side);
                 }),
                 ..E
             },
@@ -198,7 +308,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if let Event::Upgraded { side, tier: 6 } = e
                         && *side == me.side
                     {
-                        c.gain_gold(me.side, 12);
+                        c.gain_gold(me.side, 14);
                     }
                 }),
                 listens: ev::UPGRADED,

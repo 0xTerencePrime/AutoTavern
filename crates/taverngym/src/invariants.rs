@@ -7,6 +7,12 @@ use crate::state::Item;
 /// Structural checks that must hold between any two actions. Returns the violations.
 pub fn check(g: &Game) -> Vec<String> {
     let mut bad = vec![];
+    if let Err(error) = crate::history::validate(&g.previous_warbands, g.players.len()) {
+        bad.push(error);
+    }
+    if let Err(error) = g.check_minion_snapshots() {
+        bad.push(error);
+    }
     let mut eids = std::collections::HashSet::new();
     for p in &g.players {
         let who = p.id;

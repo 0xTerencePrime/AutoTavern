@@ -42,8 +42,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG32_880",
             Script {
                 deathrattle: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(me.g());
                     }
                 }),
                 ..E
@@ -95,7 +95,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                     c.destroy(t);
                     c.resolve_deaths();
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     c.bump_player_stat(me.side, |s| {
                         s.undead_atk = s.undead_atk.saturating_add(ea.saturating_add(8));
                         s.undead_hp = s.undead_hp.saturating_add(eh);
@@ -104,7 +104,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 spell_target: TargetSpec::FriendlyRace(Races::UNDEAD),
                 // "Destroy a friendly Undead. Your Undead have +8 Attack this game (wherever
                 // they are)."
-                shown: Some(|c, sh| vec![c.spell_extra(sh.side).0.saturating_add(8)]),
+                shown: Some(|c, sh| {
+                    vec![
+                        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+                            .0
+                            .saturating_add(8),
+                    ]
+                }),
                 ..E
             },
         ),

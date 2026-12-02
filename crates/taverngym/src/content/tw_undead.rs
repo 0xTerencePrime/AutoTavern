@@ -170,9 +170,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_Giant_034",
             Script {
                 deathrattle: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(2 * me.g());
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(2 * me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(2 * me.g());
+                        p.spell_hp = p.spell_hp.saturating_add(2 * me.g());
                     }
                 }),
                 ..E

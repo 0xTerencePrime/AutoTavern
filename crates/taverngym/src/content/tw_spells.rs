@@ -78,7 +78,7 @@ fn summon_copy(c: &mut Ctx, me: Me, t: EntityId) {
     let Some(orig) = c.minion(t).cloned() else {
         return;
     };
-    let m = c.full_copy(&orig);
+    let m = c.full_copy_for_summon(&orig);
     let pos = c.pos_right_of(t);
     c.summon(me.side, pos, m);
 }
@@ -102,6 +102,7 @@ fn big_winner(c: &mut Ctx, me: Me) {
         c,
         me.side,
         Scheduled {
+            spell_mods: Default::default(),
             turns_left: BIG_WINNER_TURNS,
             script: me.card,
             target: 0,
@@ -177,10 +178,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_Treasure_625",
             sp(|c, me, _| {
+                let profile = c.g.cfg.pool_profile;
                 discover_made(
                     c,
                     me,
-                    |d| d.pools.tier7 && d.golden.is_some(),
+                    |d| profile.pools(d).tier7 && d.golden.is_some(),
                     |c, x| c.new_minion(me.side, db().golden_of(x)),
                 );
             }),
@@ -230,9 +232,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         break;
                     }
                 }
-                if let Some(p) = c.player(me.side) {
-                    p.stats.spell_atk = p.stats.spell_atk.saturating_add(3);
-                    p.stats.spell_hp = p.stats.spell_hp.saturating_add(3);
+                if let Some(p) = c.player_stats_mut(me.side) {
+                    p.spell_atk = p.spell_atk.saturating_add(3);
+                    p.spell_hp = p.spell_hp.saturating_add(3);
                 }
             }),
         ),
@@ -243,11 +245,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_Treasure_917",
             Script {
                 spell: Some(|c, me, _| {
-                    let (ea, eh) = c.spell_extra(me.side);
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.tavern_atk =
-                            p.stats.tavern_atk.saturating_add(ea.saturating_add(2));
-                        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(eh.saturating_add(2));
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.tavern_atk = p.tavern_atk.saturating_add(ea.saturating_add(2));
+                        p.tavern_hp = p.tavern_hp.saturating_add(eh.saturating_add(2));
                     }
                     c.buff_tavern(
                         me.side,
@@ -262,7 +263,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "Give minions in the Tavern +2/+2 this game. The Tavern always has 7 cards
                 // this game."
                 shown: Some(|c, sh| {
-                    let (ea, eh) = c.spell_extra(sh.side);
+                    let (ea, eh) = c.spell_extra_with_mods(sh.side, sh.spell_mods);
                     vec![
                         ea.saturating_add(2),
                         eh.saturating_add(2),
@@ -299,7 +300,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 spell_target: ANY,
                 // The pick replaces the chosen minion; it never enters the hand.
-                discover_pick: Some(|c, side, source, item| {
+                discover_pick: Some(|c, side, source, _bound, item| {
                     if let Some(t) = take_transform_target(c, side, source) {
                         trinkets_p8::transform_any(c, side, t, db().normal_of(item.card()));
                         let (a, h) = c.spell_extra(side);
