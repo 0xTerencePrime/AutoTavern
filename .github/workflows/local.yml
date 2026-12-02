@@ -24,10 +24,35 @@ jobs:
         with:
           fetch-depth: 0
           clean: false   # keep target/ and .venv-ci between runs so builds are incremental
+      - name: Locate toolchain
+        run: |
+          echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Preflight (fail early and say what is missing)
+        run: |
+          missing=""
+          PY=""
+          for c in python3.13 python3.12 python3.11 python3.10; do
+            if command -v "$c" >/dev/null; then PY="$c"; break; fi
+          done
+          [ -z "$PY" ] && missing="$missing python>=3.10"
+          for tool in cargo rustup gitleaks gh; do
+            command -v "$tool" >/dev/null || missing="$missing $tool"
+          done
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          echo "python=$PY cargo=$(command -v cargo) gitleaks=$(command -v gitleaks) gh=$(command -v gh)"
+          if [ -n "$missing" ]; then
+            echo "::error::missing on the runner:$missing (system python3 is too old; install e.g. brew install python@3.12 gitleaks gh, and rustup from https://rustup.rs)"
+            exit 1
+          fi
       - name: Install and run acceptance
         run: |
-          python3 -m venv .venv-ci
+          if ! { [ -x .venv-ci/bin/python ] && .venv-ci/bin/python -c 'import sys; sys.exit(sys.version_info < (3, 10))'; }; then
+            "$PY" -m venv --clear .venv-ci
+          fi
           . .venv-ci/bin/activate
+          python -m pip install -q --upgrade pip
           pip install -q -e ".[test]"
           python ci/acceptance.py --strict
       - name: Publish acceptance report (commit comment + job summary)
@@ -36,4 +61,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPORT_SHA: ${{ github.sha }}
-        run: python3 ci/post_report.py
+        run: ${PY:-python3} ci/post_report.py

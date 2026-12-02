@@ -38,14 +38,21 @@ def render(report, sha="", run_url=""):
     return "\n".join(lines) + "\n"
 
 
+def missing_report():
+    """Report used when acceptance never produced one (the job failed before or while starting)."""
+    return {"commit": "", "passed": False, "stages": [{
+        "stage": "setup", "status": "FAIL", "seconds": 0,
+        "detail": "acceptance produced no report; open the workflow run log for the failing step"}]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    if not REPORT.is_file():
-        print("no report at", REPORT, file=sys.stderr)
-        return 1
-    report = json.loads(REPORT.read_text(encoding="utf8"))
+    if REPORT.is_file():
+        report = json.loads(REPORT.read_text(encoding="utf8"))
+    else:
+        report = missing_report()
     sha = os.environ.get("REPORT_SHA") or report.get("commit", "")
     run = ""
     if os.environ.get("GITHUB_RUN_ID"):
