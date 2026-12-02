@@ -74,7 +74,7 @@ def main():
     if not token:
         print("no GH_TOKEN; summary only")
         return 0
-    # Plain HTTPS instead of the `gh` CLI, so a runner needs nothing installed for reporting.
+    # Plain HTTPS: nothing but Python is needed to report.
     req = urllib.request.Request(
         f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}/commits/{sha}/comments",
         data=json.dumps({"body": body}).encode(),
