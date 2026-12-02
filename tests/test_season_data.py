@@ -133,3 +133,33 @@ def test_deferred_client_differences_never_touch_the_available_season_pool():
     numeric = [d["id"] for d in audit["deferred_fields"] if {"atk", "hp", "tier", "cost"} & set(d["differences"])]
     assert numeric, "audit no longer lists numeric differences; update this guard"
     assert not [i for i in numeric if i in available], "deferred numeric difference is in the season pool"
+
+
+def test_every_new_or_returned_card_is_a_pool_root_or_a_documented_quarantine():
+    """Nothing the season change list adds or brings back may be missing from the pool."""
+    cards, by_dbf = {}, {}
+    for line in (ROOT / "crates/taverngym/data/cards.json").read_text(encoding="utf8").splitlines():
+        line = line.strip().rstrip(",")
+        if line.startswith('{"id"'):
+            c = json.loads(line)
+            cards[c["id"]] = c
+            by_dbf[c["dbf"]] = c
+    rows = [json.loads(l) for l in (ROOT / "docs/patch_37_2/changes.preview.jsonl").read_text(encoding="utf8").splitlines()]
+    roots = [json.loads(l) for l in (ROOT / "docs/patch_37_2/pool.roots.jsonl").read_text(encoding="utf8").splitlines()]
+    known = {r["card_id"] for r in roots}  # available_preview or quarantined (with a reason)
+
+    def normal(c):
+        return c["normal"] if c.get("normal") in cards else c["id"]
+
+    missing, checked = [], 0
+    for r in rows:
+        if r["change"] not in ("new", "returned", "returned_changed"):
+            continue
+        ids = {b["card_id"] for b in (r.get("baseline") or []) if b.get("card_id")}
+        ids |= {normal(by_dbf[d]) for d in (r.get("gallery_dbfs") or []) if d in by_dbf}
+        ids = {normal(cards[i]) if i in cards else i for i in ids}
+        checked += 1
+        if not ids & known:
+            missing.append((r["change"], r["name_en"]))
+    assert checked > 300, f"only {checked} rows checked: the input changed"
+    assert not missing, f"added or returned cards missing from the pool: {missing}"
