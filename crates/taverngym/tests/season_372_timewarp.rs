@@ -313,8 +313,8 @@ fn gem_smuggler_battlecry_and_activate_target_all_other_minions() {
         g.with_recruit(0, |c| c.trigger_battlecry(0, eid, 0, 0));
         activate(&mut g, 0, None);
         assert_eq!(g.players[0].board[0].atk, before[0].0);
-        for i in 1..3 {
-            assert_eq!(g.players[0].board[i].atk, before[i].0 + 4 * k);
+        for (i, x) in before.iter().enumerate().take(3).skip(1) {
+            assert_eq!(g.players[0].board[i].atk, x.0 + 4 * k);
         }
     }
 }
@@ -344,8 +344,8 @@ fn ball_mosher_and_reverber_use_legal_other_targets_and_current_stats() {
         let before = stats(&g, 0);
         activate(&mut g, 0, Some(target));
         g.with_recruit(0, |c| c.run_board_hook(0, |s| s.end_of_turn, 1, "test"));
-        for i in 0..2 {
-            assert_eq!(g.players[0].board[i].atk, before[i].0 + 3 * k);
+        for (i, x) in before.iter().enumerate().take(2) {
+            assert_eq!(g.players[0].board[i].atk, x.0 + 3 * k);
         }
     }
 }
@@ -483,8 +483,8 @@ fn sanctifier_repeats_by_shield_count_and_engineer_obeys_eot_multiplier() {
         set_board(&mut g, 0, &[form(136296, gold), "BG_BOT_911", "BG_BOT_911"]);
         let b = stats(&g, 0);
         g.with_recruit(0, |c| c.run_board_hook(0, |s| s.end_of_turn, 1, "test"));
-        for i in 1..3 {
-            assert_eq!(g.players[0].board[i].atk, b[i].0 + 12 * k);
+        for (i, x) in b.iter().enumerate().take(3).skip(1) {
+            assert_eq!(g.players[0].board[i].atk, x.0 + 12 * k);
         }
         set_board(&mut g, 0, &[form(136407, gold), id(134535), "BG26_ICC_901"]);
         g.players[0].gold = 10;
@@ -650,8 +650,8 @@ fn flat_tusk_counts_paid_gold_in_batches_and_buffs_only_quilboar() {
         g.with_recruit(0, |c| {
             c.spend_gold(0, 11);
         });
-        for i in 0..2 {
-            assert_eq!(g.players[0].board[i].atk, before[i].0 + 3 * k);
+        for (i, x) in before.iter().enumerate().take(2) {
+            assert_eq!(g.players[0].board[i].atk, x.0 + 3 * k);
         }
         assert_eq!(
             (g.players[0].board[2].atk, g.players[0].board[2].hp),
@@ -852,10 +852,10 @@ fn kthir_counts_only_actual_discards_and_keeps_locked_cards_and_lockboxes() {
         assert_eq!(g.players[0].stats.cards_discarded, 2);
         assert_eq!(g.players[0].hand.len(), 2);
         assert_eq!(g.players[0].hand[0].hid, locked);
-        for i in 0..2 {
+        for (i, x) in base.iter().enumerate().take(2) {
             assert_eq!(
                 (g.players[0].board[i].atk, g.players[0].board[i].hp),
-                (base[i].0 + 10 * k, base[i].1 + 10 * k)
+                (x.0 + 10 * k, x.1 + 10 * k)
             );
         }
     }

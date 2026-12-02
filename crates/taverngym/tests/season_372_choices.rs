@@ -104,7 +104,7 @@ fn mycologist_learns_each_discovered_spell_in_order_without_giving_a_golden_appr
             g.apply(0, Action::Choose(0)).unwrap();
         }
         assert_eq!(g.players[0].hand.len(), 2 * count);
-        for pair in g.players[0].hand.chunks_exact(2) {
+        for pair in g.players[0].hand.as_chunks::<2>().0 {
             assert_eq!(pair[0].item.card(), cid("BG28_897"));
             let a = pair[1].item.as_minion().unwrap();
             assert_eq!(a.card, cid("BG33_890t"));

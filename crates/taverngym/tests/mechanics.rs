@@ -13976,8 +13976,7 @@ fn poison_murlocs_come_from_hand_with_their_keywords_and_go_back() {
         .find(|m| m.card == cid("BG34_142"))
         .expect("the strongest hand Murloc came in");
     assert!(enthusiast.has(Kw::VENOMOUS) && enthusiast.has(Kw::DIVINE_SHIELD));
-    let distinct: std::collections::BTreeSet<u32> =
-        summoned.iter().map(|m| m.card.0 as u32).collect();
+    let distinct: std::collections::BTreeSet<u32> = summoned.iter().map(|m| m.card.0).collect();
     assert!(
         distinct.len() >= 2,
         "Forager and the Rallies bring more than one: {distinct:?}"

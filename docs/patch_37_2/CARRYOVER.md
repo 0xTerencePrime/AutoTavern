@@ -24,4 +24,4 @@
 2026-11-25 00:19 补证（尚未实施）：[官方英文 API](https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&ids=80755,80773,110664,110665,132804,132805) 与中文 API 均确认金色 Felboar 110665 也是每 4 次法术触发，收益双倍；金色 Sanguine Champion 80773 的额外宝石数值为 +2/+2；Snarky Shark 两种形态均 5 星。原响应 `carry_hotfix_en_US.raw` / `carry_hotfix_zh_CN.raw` 已进入 sources.json，解除 PR #7 留下的这两处金色资料缺口。本轮只补来源，随后实施不能沿用本轮 COPY-02 的测试结果。
 
 
-2026-11-25 后续实施（取代上方“尚未实施”的历史状态）：上述热修、24 项报价、禁用／解禁与来源限制已写入开发候选，10 个专项场景见 `tests/season_372_carryover.rs`。完整验证以 PROGRESS 最新制品为准。加重护手现在 5 费，超过 Kiri 的 4 费上限；历史三实例兼容性保留为底层替换／存档测试，当前菜单明确不提供它。两款 Kiri 仍在禁用池外。本记录不表示生产切换。
+2026-11-25 后续实施（取代上方“尚未实施”的历史状态）：上述热修、24 项报价、禁用／解禁与来源限制已写入开发候选，10 个专项场景见 `tests/season_372_carryover.rs`。完整验证以 PROGRESS 最新制品为准。加重护手现在 5 费，超过 Kiri 的 4 费上限；历史三实例兼容性保留为底层替换／存档测试，当前菜单明确不提供它。两款 Kiri 仍在禁用池外。本记录不改变默认规则档。

@@ -32,8 +32,10 @@
   "delta_sha256": "03642a4f2c80dd7c1bcb981a6434b6ae8f9c1ad0e41f5c62587ba6dc07418325",
   "audit_sha256": "f91df7d41e0bc973a49694090a93a635e9995869dc2c1af8c5d0d7cc7e09e7e1",
   "xml_projection": {
-    "file": "client_258741.xml.jsonl",
+    "file": null,
     "rows": 10,
-    "sha256": "bc12989ed5c843cdb78a2d20686f253f23419cf117c0af4e117636344c35db7d"
+    "sha256": "bc12989ed5c843cdb78a2d20686f253f23419cf117c0af4e117636344c35db7d",
+    "distributed": false,
+    "note": "Raw client XML projection is not distributed with this repository; rows/sha256 kept for provenance only."
   }
 }

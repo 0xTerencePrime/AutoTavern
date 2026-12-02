@@ -20,7 +20,7 @@ python3.12 -m venv .venv-season-372
 
 输出含 `natural_end`、全部名次、回合、动作数、配置和 native 源码指纹。触发回合／战斗／招募保护或驱动停止时不能当成正常完成；命令以非零状态结束。JSON 模式需配合 `--auto`，普通人工退出不会冒充完成。
 
-Python 调用仍用原有 `Game`／`BattlegroundsEnv`／`BatchEnv`，传入 `season_372_config()` 即可；见 [POOLS](POOLS.md)。试玩客户端在 `python/taverngym/play.py`，没有新造游戏状态或规则解释器，也不改外部 Unity 或生产服务。
+Python 调用仍用原有 `Game`／`BattlegroundsEnv`／`BatchEnv`，传入 `season_372_config()` 即可；见 [POOLS](POOLS.md)。试玩客户端在 `python/taverngym/play.py`，没有新造游戏状态或规则解释器，也不改外部游戏客户端或服务。
 
 验收入口：`tests/test_season_playability.py` 检查实际英雄选择、两段时空报价、正常终局、合法动作、数值观测，以及回合 6 保存后逐动作一致续玩。全套结果、版本和哈希见 [PROGRESS](PROGRESS.md)。
 

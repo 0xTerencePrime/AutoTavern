@@ -212,7 +212,7 @@ OLD-02 检查点的旧覆盖账本为 369 公告行：53 行列有通过的预�
 
 用户 2026-11-25 明确允许缺资料／冲突单列，以机制和整局可玩为交付。E42 修正雏龙导入／行为遗漏；E43 执行公告十项修复，修正顺劈烈毒并补齐海妖之歌。TargetSpec 新增 TavernExcept(CardId)，供掩码和实际目标共用；复制、法术来源、手牌和卡池均复用现有层。详见 PATCHFIXES，不把原本正确的八类行为冒称新修复。
 
-`python -m taverngym.play --season-372` 是基于既有 Game.view/legal_mask/step 的终端客户端，可人工控制一个座位，或托管到底。没有另一套游戏状态、生产入口变更或训练任务。`tests/test_season_playability.py` 使用真实完整对局验证玩家视图、两段时空、保存后逐动作续玩和 Gym 终局。显式自然结束标志排除保护截断。
+`python -m taverngym.play --season-372` 是基于既有 Game.view/legal_mask/step 的终端客户端，可人工控制一个座位，或托管到底。没有另一套游戏状态、默认入口变更或训练任务。`tests/test_season_playability.py` 使用真实完整对局验证玩家视图、两段时空、保存后逐动作续玩和 Gym 终局。显式自然结束标志排除保护截断。
 
 可用根 847，隔离根 17，完整缺口见 UNRESOLVED。原未知仍在全季目标清单；“已确认子集完成”不意味着正式赛季 100% 或任意历史输入受支持。
 

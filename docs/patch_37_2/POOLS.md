@@ -53,6 +53,6 @@ Rust 对应 `RulesConfig::season_372_preview()`。默认仍为 Baseline、时空
 - 行为：`config.rs::PoolProfile`、`flow.rs::hero_fits_from/start_turn`、`content/timewarp.rs::is_power/eligible`、`content/hero_powers.rs::power_of`。穆克拉复用真实酒馆法术香蕉果盘，2 张给自己、1 张给其它存活玩家。
 - 场景：`crates/taverngym/tests/season_372_pools.rs`；Python `tests/test_season_pool.py`；第二技能内部单测在 `timewarp.rs`、`tw_quilboar_neutral.rs`；穆克拉在 `complex_interactions.rs`。
 - 失败：S15-0081～0087。特别检查 turn=0 曾错误触发大型饰品，以及旧时序测试随机买到旅行券的夹具问题。原失败未删除。
-- 回退：不采用该预设即可保留基线池选择；要复现历史规则，必须回到对应历史引擎制品，不能只切 profile。main 和生产入口未切换。
+- 回退：不采用该预设即可保留基线池选择；要复现历史规则，必须回到对应历史引擎制品，不能只切 profile。默认规则档与入口未切换。
 
 本批整池 fuzz 使用同一组 50 seeds × 4 配置，并不等于 200 个独立 seeds；两个 ContentMode 可能产生相同轨迹。每隔 64 动作检查详细表宽度和局部引用。实际完成局数、动作量及失败结果以 PROGRESS 和原日志为准，随机对局不替代逐卡规则或客户端首分歧对照。

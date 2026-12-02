@@ -1,4 +1,4 @@
-//! User reports are preserved verbatim in docs/patch_37_2/USER_REPORTS.jsonl.
+//! Regression tests for user-reported cases (the original report ledger is not published).
 mod common;
 use common::*;
 
