@@ -1,5 +1,5 @@
 //! Historical stat spells that were gaps (they are outside the Season 15 pool): the five with an
-//! unambiguous text now work. Not covered: Murky's Fish (how many repeats), Gruul Rules, Guzzle
+//! unambiguous text (and Murky's Fish, per the maintainer) now work. Not covered: Gruul Rules, Guzzle
 //! the Goop and Back to Back (they need new lasting-effect machinery).
 mod common;
 use common::*;
@@ -95,4 +95,21 @@ fn haunted_carapace_gives_every_minion_three_one_until_next_turn() {
     }
     end_turn_all(&mut g);
     assert_eq!(stats(&g, 0), before, "gone with the next turn");
+}
+
+#[test]
+fn murkys_fish_gives_a_murloc_plus_one_once_per_murloc_you_control() {
+    let mut g = game(380007);
+    // Three Murlocs on the board, plus another minion.
+    set_board(&mut g, 0, &["BG31_149", "BG31_149", "BG31_149", "BG36_345"]);
+    let murlocs = g.players[0]
+        .board
+        .iter()
+        .filter(|m| m.races.intersects(taverngym::types::Races::MURLOC))
+        .count() as i32;
+    assert!(murlocs >= 1, "the fixture has Murlocs");
+    let before = stats(&g, 0)[0];
+    give(&mut g, 0, "BG33_898");
+    cast_on(&mut g, 0, 0);
+    assert_eq!(stats(&g, 0)[0], (before.0 + murlocs, before.1 + murlocs));
 }

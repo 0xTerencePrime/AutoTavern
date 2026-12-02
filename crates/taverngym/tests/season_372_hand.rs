@@ -535,11 +535,10 @@ fn next_combat_spell_instances_keep_separate_bonuses() {
 #[test]
 fn stat_spell_script_gaps_are_limited_to_the_documented_inactive_legacy_cards() {
     // Definitions retained for old saves, not counted as season coverage. E26 lists
-    // these historical gaps (the six with an unambiguous text are implemented and guarded by
+    // these historical gaps (the seven with a settled text are implemented and guarded by
     // `historical_stat_spells.rs`); newly reachable ones require implementation before enabling.
     let historical = [
         "BG28_602",
-        "BG33_898",
         "BG34_Treasure_901",
         "BG35_149",
         "BG35_952",
