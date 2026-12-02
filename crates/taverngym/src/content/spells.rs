@@ -152,6 +152,37 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }
             }),
         ),
+        // Guzzle the Goop: at the end of your turn, give your Dragons +4 Attack; lasts 3 turns
+        // (this turn's end counts as the first).
+        (
+            "BG28_602",
+            sp(|c, me, _| {
+                if let Some(s) = c.player_stats_mut(me.side) {
+                    s.guzzle_turns.push(3);
+                }
+            }),
+        ),
+        // Gruul Rules: a friendly minion gains +2/+2 at the end of your turn.
+        (
+            "BG34_Treasure_901",
+            tsp(TargetSpec::Friendly, |c, me, t| {
+                if let Some(s) = c.player_stats_mut(me.side) {
+                    s.gruul.push(t);
+                }
+            }),
+        ),
+        // Back to Back: +4/+4; every future Back to Back gives another +4/+4.
+        (
+            "BG35_952",
+            tsp(ANY, |c, me, t| {
+                let n = c.player_stats(me.side).map_or(0, |s| s.back_to_back);
+                let k = 4 + 4 * n;
+                spell_buff(c, me, t, k, k);
+                if let Some(s) = c.player_stats_mut(me.side) {
+                    s.back_to_back += 1;
+                }
+            }),
+        ),
         // Haunted Carapace: your minions have +3/+1 until next turn.
         (
             "BG33_112",
