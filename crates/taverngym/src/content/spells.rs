@@ -141,6 +141,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }
             }),
         ),
+        // Murky's Fish: give a Murloc +1/+1, once for each Murloc you control (N times: confirmed by
+        // the maintainer).
+        (
+            "BG33_898",
+            tsp(TargetSpec::AnyRace(Races::MURLOC), |c, me, t| {
+                let n = c.friendly_where(me.side, |m| m.is(Races::MURLOC)).len();
+                for _ in 0..n {
+                    spell_buff(c, me, t, 1, 1);
+                }
+            }),
+        ),
         // Haunted Carapace: your minions have +3/+1 until next turn.
         (
             "BG33_112",
