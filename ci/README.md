@@ -13,6 +13,9 @@ full test build takes minutes instead of tens of minutes. It must play exactly t
 production `release` profile, which the `profile-parity` stage of `python ci/acceptance.py` checks
 (identical fixed-seed state checksums). Use `--release` for training and benchmarking.
 
+Measured on a Mac mini M4 as the self-hosted runner: the full acceptance takes 7 minutes with a cold build cache
+(plus a one-time 3 minute Rust install) and **54 seconds** with a warm one; the GitHub cloud runner takes about 8 minutes.
+
 ## Individual commands
 
 `python ci/check.py --source-only` parses the maintained Python sources and regenerates the
