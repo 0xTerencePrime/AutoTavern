@@ -66,11 +66,11 @@ print(list(game.placements()))
 python tools/gen_carddb.py --check
 python -m pip install ".[test]"
 cargo fmt --all -- --check
-cargo clippy --release --all-targets -- -D warnings
-cargo test --release
+cargo clippy --profile ci --all-targets -- -D warnings
+cargo test --profile ci
 python -m pytest -q
-cargo run --release --example fuzz -- 50 151500 --season-372 --details
-cargo run --release --example stress -- 50 151500 --season-372
+cargo run --profile ci --example fuzz -- 50 151500 --season-372 --details
+cargo run --profile ci --example stress -- 50 151500 --season-372
 ```
 
 生成器使用固定基线、审核后的 overlay、客户端差量和赛季资格清单，保留轮出定义及既有索引。

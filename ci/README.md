@@ -8,6 +8,11 @@ files (`ci/benchmark.sha256`), `TODO.md` format and, when installed, `gitleaks` 
 The result is printed and saved to `target/acceptance/report.json`. Passing does not prove agreement with
 the live game server; open gaps are listed in [TODO.md](../TODO.md).
 
+The `ci` Cargo profile (see `Cargo.toml`) is `release` without LTO and with parallel code generation: a
+full test build takes minutes instead of tens of minutes. It must play exactly the same games as the
+production `release` profile, which the `profile-parity` stage of `python ci/acceptance.py` checks
+(identical fixed-seed state checksums). Use `--release` for training and benchmarking.
+
 ## Individual commands
 
 `python ci/check.py --source-only` parses the maintained Python sources and regenerates the
@@ -23,17 +28,17 @@ approval, and this repository's tooling cannot read remote run results: look at 
 ```bash
 python tools/gen_carddb.py --check
 cargo fmt --all -- --check
-cargo clippy --release --all-targets -- -D warnings
-cargo test --release
+cargo clippy --profile ci --all-targets -- -D warnings
+cargo test --profile ci
 python -m pip install ".[test]"
 python -m pytest -q
-cargo run --release --example fuzz -- 50 151500 --season-372 --details
-cargo run --release --example stress -- 50 151500 --season-372
+cargo run --profile ci --example fuzz -- 50 151500 --season-372 --details
+cargo run --profile ci --example stress -- 50 151500 --season-372
 gitleaks git . --log-opts=HEAD --redact=100 --no-banner --ignore-gitleaks-allow
 ```
 
 Run the Python checks in separate fresh Python 3.10 and 3.12 environments. Regenerate
-`docs/CONTENT.md` with `cargo run --release --example content_report` and compare it with
+`docs/CONTENT.md` with `cargo run --profile ci --example content_report` and compare it with
 the committed report. The secret scanner must inspect the full reachable branch history.
 
 The stress command includes a checksum of canonical final states. Repeat with the same
