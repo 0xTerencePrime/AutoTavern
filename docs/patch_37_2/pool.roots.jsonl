@@ -122,7 +122,7 @@
 {"pool":"minion","card_id":"BGS_018","dbf":59955,"name":"Goldrinn, the Great Wolf","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_020","dbf":60028,"name":"Primalfin Lookout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_041","dbf":60630,"name":"Kalecgos, Arcane Aspect","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BGS_071","dbf":61930,"name":"Deflect-o-Bot","basis":["Returning-Minions:009"],"status":"quarantined","issues":["old_coverage:Returning-Minions:009:partial"]}
+{"pool":"minion","card_id":"BGS_071","dbf":61930,"name":"Deflect-o-Bot","basis":["Returning-Minions:009","maintainer_answer_and_official_notes:2026-12-02"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_078","dbf":62230,"name":"Monstrous Macaw","basis":["Returning-Minions-with-Changes:004"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_115","dbf":64038,"name":"Sellemental","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_119","dbf":64054,"name":"Crackling Cyclone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -177,7 +177,7 @@
 {"pool":"minion","card_id":"BG26_ICC_901","dbf":101314,"name":"Drakkari Enchanter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG27_000","dbf":103666,"name":"Iron Groundskeeper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG27_005","dbf":103676,"name":"Timecap'n Hooktail","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BG27_023","dbf":103712,"name":"Murcules","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_023","dbf":103712,"name":"Murcules","basis":["carried_from_baseline"],"status":"quarantined","issues":["absent_from_live_pool_2026_12_02:cross_check"]}
 {"pool":"minion","card_id":"BG28_550","dbf":104466,"name":"Rodeo Performer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG28_300","dbf":104551,"name":"Harmless Bonehead","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG28_303","dbf":104610,"name":"Disguised Graverobber","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -244,9 +244,9 @@
 {"pool":"minion","card_id":"BG34_865","dbf":126175,"name":"En-Djinn Blazer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG34_690","dbf":126451,"name":"Plaguerunner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG34_142","dbf":126641,"name":"Costume Enthusiast","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BG34_682","dbf":126667,"name":"Razorfen Flapper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_682","dbf":126667,"name":"Razorfen Flapper","basis":["carried_from_baseline"],"status":"quarantined","issues":["absent_from_live_pool_2026_12_02:cross_check"]}
 {"pool":"minion","card_id":"BG34_692","dbf":126733,"name":"Forsaken Weaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BG34_171","dbf":126816,"name":"Conveyor Construct","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_171","dbf":126816,"name":"Conveyor Construct","basis":["carried_from_baseline"],"status":"quarantined","issues":["absent_from_live_pool_2026_12_02:cross_check"]}
 {"pool":"minion","card_id":"BG34_175","dbf":126830,"name":"Junk Jouster","basis":["Returning-Minions-with-Changes:013"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG34_633","dbf":126860,"name":"Draconic Warden","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG34_500","dbf":126924,"name":"Flaming Enforcer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -341,7 +341,7 @@
 {"pool":"minion","card_id":"PREVIEW_DBF_135940","dbf":135940,"name":"Ambitious Recruit","basis":["New-Minions:002"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135977","dbf":135977,"name":"Merciless Warden","basis":["New-Minions:035"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135981","dbf":135981,"name":"Faceless Necromancer","basis":["New-Minions:019"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_135985","dbf":135985,"name":"Ominous Ooze","basis":["New-Minions:038"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135985","dbf":135985,"name":"Ominous Ooze","basis":["New-Minions:038","maintainer_answer_and_official_notes:2026-12-02"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136053","dbf":136053,"name":"Temple Keeper","basis":["New-Minions:055"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136106","dbf":136106,"name":"Cunning Chameleon","basis":["New-Minions:009"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136108","dbf":136108,"name":"Great Wolf Cub","basis":["New-Minions:026"],"status":"available_preview","issues":[]}
@@ -355,7 +355,7 @@
 {"pool":"minion","card_id":"PREVIEW_DBF_136214","dbf":136214,"name":"U'cha the Mighty","basis":["New-Minions:061"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136260","dbf":136260,"name":"Cut-rate Crewman","basis":["New-Minions:010"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136262","dbf":136262,"name":"Ambitious Cannoneer","basis":["New-Minions:001"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_136344","dbf":136344,"name":"Sickly Ooze","basis":["New-Minions:051"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136344","dbf":136344,"name":"Sickly Ooze","basis":["New-Minions:051","maintainer_answer_and_official_notes:2026-12-02"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136346","dbf":136346,"name":"Eclectic Musician","basis":["New-Minions:015"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_136591","dbf":136591,"name":"Ossifier","basis":["New-Minions:039"],"status":"available_preview","issues":[]}
 {"pool":"spell","card_id":"EBG_Spell_014","dbf":100596,"name":"Pointy Arrow","basis":["Returning-Tavern-Spells:002"],"status":"available_preview","issues":[]}
@@ -528,7 +528,7 @@
 {"pool":"timewarp","card_id":"BG34_Giant_589","dbf":127733,"name":"Timewarped Sailor","basis":["Returning-Minor-Timewarp:037"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"BG34_Giant_590","dbf":127735,"name":"Timewarped Festergut","basis":["Returning-Minor-Timewarp:021"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"BG34_Giant_120","dbf":127739,"name":"Timewarped Interpreter","basis":["Returning-Major-Timewarp:020"],"status":"available_preview","issues":[]}
-{"pool":"timewarp","card_id":"BG34_Giant_591","dbf":127761,"name":"Timewarped Acolyte","basis":["Returning-Minor-Timewarp:008"],"status":"quarantined","issues":["old_coverage:Returning-Minor-Timewarp:008:partial"]}
+{"pool":"timewarp","card_id":"BG34_Giant_591","dbf":127761,"name":"Timewarped Acolyte","basis":["Returning-Minor-Timewarp:008","maintainer_answer_and_official_notes:2026-12-02"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"BG34_Giant_593","dbf":127765,"name":"Timewarped Henchman","basis":["Returning-Minor-Timewarp:023"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"BG34_Giant_594","dbf":127767,"name":"Timewarped Botani","basis":["Returning-Minor-Timewarp:015"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"BG34_Giant_595","dbf":127769,"name":"Timewarped Tamuzo","basis":["Returning-Major-Timewarp:048"],"status":"available_preview","issues":[]}
@@ -619,7 +619,7 @@
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136266","dbf":136266,"name":"Timewarped Soldier","basis":["New-Minor-Timewarp:032"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136268","dbf":136268,"name":"Timewarped Willbreaker","basis":["New-Minor-Timewarp:037","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136270","dbf":136270,"name":"Timewarped Duke","basis":["New-Minor-Timewarp:014"],"status":"available_preview","issues":[]}
-{"pool":"timewarp","card_id":"PREVIEW_DBF_136272","dbf":136272,"name":"Timewarped Rot","basis":["New-Minor-Timewarp:029"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136272","dbf":136272,"name":"Timewarped Rot","basis":["New-Minor-Timewarp:029","maintainer_answer_and_official_notes:2026-12-02"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136274","dbf":136274,"name":"Timewarped Tumor","basis":["New-Minor-Timewarp:036"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136276","dbf":136276,"name":"Timewarped Recyclebot","basis":["New-Minor-Timewarp:026"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136278","dbf":136278,"name":"Timewarped Breakout","basis":["New-Minor-Timewarp:009"],"status":"available_preview","issues":[]}

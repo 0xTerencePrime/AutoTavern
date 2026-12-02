@@ -74,7 +74,7 @@ fn reviewed_roots_match_exactly_and_quarantine_is_independent_of_content_mode() 
             );
         }
     }
-    assert_eq!(active.len(), 858); // 865 roots: 5 evidence gaps and 2 official bans.
+    assert_eq!(active.len(), 860); // 865 roots: 3 cross-check holds and 2 official bans.
 }
 
 #[test]

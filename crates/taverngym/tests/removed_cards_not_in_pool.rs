@@ -35,3 +35,21 @@ fn removed_cards_are_in_no_season_15_pool() {
     );
     assert!(offenders.is_empty(), "{offenders:#?}");
 }
+
+/// Cards an independent check found absent from the live pool (the client flag
+/// `IS_BACON_POOL_MINION` is missing; the official removed-minion list has 113 entries and ours
+/// only 108). Held out of every pool until the evidence is complete.
+const HELD_OUT: [&str; 3] = ["BG27_023", "BG34_682", "BG34_171"];
+
+#[test]
+fn cards_held_out_by_the_cross_check_are_in_no_season_15_pool() {
+    let cfg = RulesConfig::season_372_preview();
+    for id in HELD_OUT {
+        let card = db().find(id).expect("known card");
+        let p = cfg.pools(db().get(card));
+        assert!(
+            !(p.minion || p.tier7 || p.spell || p.timewarp || p.hero),
+            "{id} is in a pool: {p:?}"
+        );
+    }
+}
