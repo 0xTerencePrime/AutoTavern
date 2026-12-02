@@ -35,6 +35,8 @@ jobs:
 
   acceptance:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only to post the report as a commit comment
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,3 +53,10 @@ jobs:
           sudo mv gitleaks /usr/local/bin/
       - run: pip install -e ".[test]"
       - run: python ci/acceptance.py --strict
+      - name: Publish acceptance report (commit comment + job summary)
+        if: always() && github.event.pull_request.head.repo.fork != true
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python ci/post_report.py

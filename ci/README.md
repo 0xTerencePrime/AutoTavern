@@ -16,7 +16,8 @@ Season 15 card table from committed inputs. It does not replace compiled-engine 
 first install a wheel built from the same checkout into a fresh environment.
 
 The GitHub workflow runs formatting, strict Clippy, release Rust tests and Python 3.10/3.12 tests, plus an
-`acceptance` job that runs `python ci/acceptance.py --strict` with `gitleaks`. A workflow run is not review
+`acceptance` job that runs `python ci/acceptance.py --strict` with `gitleaks` and then posts the report as a commit
+comment and job summary (`ci/post_report.py`). A workflow run is not review
 approval, and this repository's tooling cannot read remote run results: look at the Actions tab.
 
 ```bash
