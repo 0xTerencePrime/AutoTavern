@@ -537,12 +537,7 @@ fn stat_spell_script_gaps_are_limited_to_the_documented_inactive_legacy_cards() 
     // Definitions retained for old saves, not counted as season coverage. E26 lists
     // these historical gaps (the seven with a settled text are implemented and guarded by
     // `historical_stat_spells.rs`); newly reachable ones require implementation before enabling.
-    let historical = [
-        "BG28_602",
-        "BG34_Treasure_901",
-        "BG35_149",
-        "BG35_952",
-    ];
+    let historical = ["BG28_602", "BG34_Treasure_901", "BG35_149", "BG35_952"];
     let missing: Vec<_> = db()
         .iter()
         .filter(|d| d.stat_spell)
