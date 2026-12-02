@@ -15,6 +15,7 @@
 /wheels/
 *.whl
 .venv/
+.venv-ci/
 venv/
 .pytest_cache/
 .ruff_cache/

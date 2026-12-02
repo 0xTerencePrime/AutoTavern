@@ -41,3 +41,12 @@ seed range and compare results while excluding elapsed time. Fuzz and stress che
 invariants and determinism, not agreement with the live server or policy strength.
 
 See [UNRESOLVED](../docs/patch_37_2/UNRESOLVED.md).
+
+## Self-hosted runner (optional)
+
+`.github/workflows/local.yml` runs the full strict acceptance on a self-hosted runner labelled
+`autotavern-m4`, only when a collaborator pushes a branch named `local/**`. The runner needs rustup,
+python3, gitleaks and the `gh` CLI. **Do not register a runner on a public repository unless
+Settings > Actions > General > "Fork pull request workflows from outside collaborators" requires approval
+for all outside collaborators**, and run it as a dedicated user or container with no private data or
+credentials: any workflow in the repository, including one changed by a pull request, can target it.
