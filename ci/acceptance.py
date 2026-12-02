@@ -14,6 +14,7 @@ from pathlib import Path
 import argparse
 import ast
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -83,10 +84,24 @@ def st_rust_tests():
 
 
 def st_pytest():
+    # The tests compare the compiled extension with this checkout (stale-binary guard), so make
+    # sure the installed extension was built from these sources; rebuild it if it was not.
+    rebuilt = ""
+    current = sh(sys.executable, "-c",
+                 "import sys, taverngym; sys.exit(0 if taverngym.build_is_current() else 1)", check=False)
+    if current.returncode:
+        if importlib.util.find_spec("pip"):
+            sh(sys.executable, "-m", "pip", "install", "-q", "-e", ".[test]")
+        elif shutil.which("uv"):  # environments created by `uv venv` have no pip module
+            sh("uv", "pip", "install", "--python", sys.executable, "-q", "-e", ".[test]")
+        else:
+            raise AssertionError("the installed extension is stale and neither pip nor uv is available: "
+                                 "run `pip install -e \".[test]\"` in this environment")
+        rebuilt = " (extension rebuilt from this checkout)"
     r = sh(sys.executable, "-m", "pytest", "tests", "migration_tests", "-q", capture=True, check=False)
     if r.returncode:
         raise AssertionError("pytest failed:\n" + "\n".join(r.stdout.splitlines()[-25:]))
-    return r.stdout.strip().splitlines()[-1]
+    return r.stdout.strip().splitlines()[-1] + rebuilt
 
 
 def st_content_report():

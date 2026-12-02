@@ -16,6 +16,8 @@ struct Tally {
     preview_cards: std::collections::BTreeSet<u32>,
     rework_actions: u64,
     rework_cards: std::collections::BTreeSet<u32>,
+    /// `--coverage`: every normal-form card that showed up anywhere in play.
+    seen: std::collections::BTreeSet<u32>,
 }
 
 // E32–E36 candidate set; official rotation is a separate gate. The directly
@@ -148,7 +150,30 @@ fn preview_pool(g: &mut Game) {
     }
 }
 
-fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool) {
+/// Remember every card visible in any seat's zones (normal form), for `--coverage`.
+fn observe_cards(g: &Game, seen: &mut std::collections::BTreeSet<u32>) {
+    let d = taverngym::cards::db();
+    let mut add = |c: taverngym::cards::CardId| {
+        seen.insert(d.normal_of(c).0);
+    };
+    for p in &g.players {
+        if let Some(h) = p.hero {
+            add(h);
+        }
+        p.board.iter().for_each(|m| add(m.card));
+        p.hand.iter().for_each(|h| add(h.item.card()));
+        p.shop.iter().for_each(|s| add(s.item.card()));
+        p.trinkets.iter().for_each(|c| add(*c));
+        p.secrets.iter().for_each(|c| add(*c));
+        p.rewards.iter().for_each(|c| add(*c));
+        for q in &p.quests {
+            add(q.card);
+            add(q.reward);
+        }
+    }
+}
+
+fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool, coverage: bool) {
     let mut g = Game::new(seed, cfg.clone());
     let seasonal = cfg.pool_profile == taverngym::config::PoolProfile::Season372Preview;
     if preview {
@@ -292,6 +317,9 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool
                 t.rework_cards.insert(d.dbf);
             }
         }
+        if coverage {
+            observe_cards(&g, &mut t.seen);
+        }
         let bad = invariants::check(&g);
         if !bad.is_empty() {
             note(
@@ -350,6 +378,32 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool
     t.games += 1;
 }
 
+/// Season pool roots (docs/patch_37_2/pool.roots.jsonl) that never appeared in any game.
+fn report_coverage(seen: &std::collections::BTreeSet<u32>) {
+    let d = taverngym::cards::db();
+    let mut by_pool: std::collections::BTreeMap<String, (usize, Vec<String>)> = Default::default();
+    for line in include_str!("../../../docs/patch_37_2/pool.roots.jsonl").lines() {
+        let row: serde_json::Value = serde_json::from_str(line).expect("pool root row");
+        if row["status"] != "available_preview" {
+            continue;
+        }
+        let id = row["card_id"].as_str().expect("root card id");
+        let entry = by_pool
+            .entry(row["pool"].as_str().unwrap().to_owned())
+            .or_default();
+        entry.0 += 1;
+        if !seen.contains(&d.normal_of(taverngym::cards::cid(id)).0) {
+            entry.1.push(id.to_owned());
+        }
+    }
+    for (pool, (total, unseen)) in &by_pool {
+        println!(
+            "coverage {pool}: {}/{total} seen; never seen: {unseen:?}",
+            total - unseen.len()
+        );
+    }
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let n: u64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(200);
@@ -359,9 +413,13 @@ fn main() {
     let preview = flags.iter().any(|x| x == "--preview-372");
     let seasonal = flags.iter().any(|x| x == "--season-372");
     let details = flags.iter().any(|x| x == "--details");
-    let trace = flags
-        .iter()
-        .any(|x| !matches!(x.as_str(), "--preview-372" | "--season-372" | "--details"));
+    let coverage = flags.iter().any(|x| x == "--coverage");
+    let trace = flags.iter().any(|x| {
+        !matches!(
+            x.as_str(),
+            "--preview-372" | "--season-372" | "--details" | "--coverage"
+        )
+    });
     assert!(
         !(preview && seasonal),
         "choose either the synthetic or reviewed seasonal pool"
@@ -406,12 +464,13 @@ fn main() {
                 preview_cards: Default::default(),
                 rework_actions: 0,
                 rework_cards: Default::default(),
+                seen: Default::default(),
             };
             let start = std::time::Instant::now();
             let mut panics = 0;
             for seed in first..first + n {
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    run(seed, &cfg, &mut t, preview, details)
+                    run(seed, &cfg, &mut t, preview, details, coverage)
                 }));
                 if r.is_err() {
                     panics += 1;
@@ -449,6 +508,9 @@ fn main() {
             }
             for p in &t.problems {
                 println!("  {p}");
+            }
+            if coverage {
+                report_coverage(&t.seen);
             }
             failed |= panics > 0 || !t.problems.is_empty();
         }
