@@ -1,6 +1,7 @@
 //! Historical stat spells that were gaps (they are outside the Season 15 pool): the five with an
-//! unambiguous text (and Murky's Fish, per the maintainer) now work. Not covered: Gruul Rules, Guzzle
-//! the Goop and Back to Back (they need new lasting-effect machinery).
+//! unambiguous text (and Murky's Fish, per the maintainer) now work, and so do the three that need lasting effects
+//! (Guzzle the Goop, Gruul Rules, Back to Back). Their timing details follow the card text and are
+//! not confirmed against the client.
 mod common;
 use common::*;
 
@@ -112,4 +113,58 @@ fn murkys_fish_gives_a_murloc_plus_one_once_per_murloc_you_control() {
     give(&mut g, 0, "BG33_898");
     cast_on(&mut g, 0, 0);
     assert_eq!(stats(&g, 0)[0], (before.0 + murlocs, before.1 + murlocs));
+}
+
+#[test]
+fn guzzle_the_goop_gives_dragons_four_attack_at_the_end_of_three_turns() {
+    let mut g = game(380008);
+    set_board(&mut g, 0, &["BG26_963", "BG36_345"]); // a Dragon and another minion
+    let (dragon, other) = (stats(&g, 0)[0], stats(&g, 0)[1]);
+    give(&mut g, 0, "BG28_602");
+    play_last(&mut g, 0);
+    for turn in 1..=3 {
+        end_turn_all(&mut g);
+        assert_eq!(
+            stats(&g, 0)[0].0,
+            dragon.0 + 4 * turn,
+            "after end of turn {turn}"
+        );
+    }
+    end_turn_all(&mut g);
+    assert_eq!(stats(&g, 0)[0].0, dragon.0 + 12, "it lasts 3 turns");
+    assert_eq!(stats(&g, 0)[1], other, "only Dragons");
+}
+
+#[test]
+fn gruul_rules_makes_a_minion_gain_two_two_every_end_of_turn_and_stacks() {
+    let mut g = game(380009);
+    set_board(&mut g, 0, &["BG36_345", "BG34_950"]);
+    let before = stats(&g, 0);
+    give(&mut g, 0, "BG34_Treasure_901");
+    cast_on(&mut g, 0, 0);
+    end_turn_all(&mut g);
+    assert_eq!(stats(&g, 0)[0], (before[0].0 + 2, before[0].1 + 2));
+    assert_eq!(stats(&g, 0)[1], before[1], "only the chosen minion");
+    give(&mut g, 0, "BG34_Treasure_901");
+    cast_on(&mut g, 0, 0);
+    end_turn_all(&mut g);
+    assert_eq!(
+        stats(&g, 0)[0],
+        (before[0].0 + 2 + 4, before[0].1 + 2 + 4),
+        "two casts, +4/+4"
+    );
+}
+
+#[test]
+fn back_to_back_gives_four_four_more_with_every_cast() {
+    let mut g = game(380010);
+    set_board(&mut g, 0, &["BG36_345"]);
+    let mut expected = stats(&g, 0)[0];
+    for cast in 0..3 {
+        give(&mut g, 0, "BG35_952");
+        cast_on(&mut g, 0, 0);
+        let k = 4 + 4 * cast;
+        expected = (expected.0 + k, expected.1 + k);
+        assert_eq!(stats(&g, 0)[0], expected, "cast {}", cast + 1);
+    }
 }

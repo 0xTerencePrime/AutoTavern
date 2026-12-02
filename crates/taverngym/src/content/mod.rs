@@ -301,6 +301,39 @@ pub fn spell_buff(c: &mut Ctx, me: Me, t: EntityId, a: i32, h: i32) {
     c.spell_buff(me, t, a, h);
 }
 
+/// Lasting effects of historical Tavern spells that fire at the end of their owner's turn, after
+/// the board's own end-of-turn effects (Guzzle the Goop, Gruul Rules).
+pub fn end_of_turn_spell_effects(c: &mut Ctx, side: Side) {
+    let (guzzle, gruul) = match c.player_stats_mut(side) {
+        Some(s) => {
+            let guzzle = s.guzzle_turns.len();
+            s.guzzle_turns = s
+                .guzzle_turns
+                .iter()
+                .filter_map(|t| t.checked_sub(1))
+                .filter(|t| *t > 0)
+                .collect();
+            (guzzle, s.gruul.clone())
+        }
+        None => return,
+    };
+    for _ in 0..guzzle {
+        for d in c.friendly_where(side, |m| m.is(Races::DRAGON)) {
+            c.buff(d, 4, 0);
+        }
+    }
+    // Only minions still on the board keep the effect; every cast is one entry.
+    let on_board: Vec<EntityId> = c.friendly(side);
+    for eid in &gruul {
+        if on_board.contains(eid) {
+            c.buff(*eid, 2, 2);
+        }
+    }
+    if let Some(s) = c.player_stats_mut(side) {
+        s.gruul.retain(|e| on_board.contains(e));
+    }
+}
+
 // ---------------------------------------------------------------------------- system hooks
 
 /// Called after a deity is summoned (C'Thun splits its stats among other minions).

@@ -727,6 +727,16 @@ pub struct PlayerStats {
     pub elem_give_atk: i32,
     #[serde(default)]
     pub elem_give_hp: i32,
+    /// Guzzle the Goop: turns left of every active cast ("At the end of your turn, give your
+    /// Dragons +4 Attack. Lasts 3 turns.").
+    #[serde(default)]
+    pub guzzle_turns: Vec<u32>,
+    /// Gruul Rules: the minions that "gain +2/+2 at the end of your turn", one entry per cast.
+    #[serde(default)]
+    pub gruul: Vec<EntityId>,
+    /// Back to Back: casts so far; each future cast gives +4/+4 more per earlier cast.
+    #[serde(default)]
+    pub back_to_back: i32,
     /// Extra stats Tavern spells give.
     pub spell_atk: i32,
     pub spell_hp: i32,

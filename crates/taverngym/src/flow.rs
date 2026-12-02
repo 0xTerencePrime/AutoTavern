@@ -829,6 +829,7 @@ impl Game {
             let mult = ctx.end_of_turn_mult(0);
             ctx.run_player_hook_times(0, |s| s.end_of_turn, mult, "end of turn");
             ctx.run_board_hook(0, |s| s.end_of_turn, mult, "end of turn");
+            crate::content::end_of_turn_spell_effects(ctx, 0);
             ctx.resolve_deaths();
             if sindragosa {
                 ctx.player(0).unwrap().set_frozen(true);
