@@ -100,3 +100,27 @@ def test_bad_arguments():
             BatchEnv(**kwargs)
     with pytest.raises(ValueError, match="hero_choice"):
         BatchEnv(1, config={"hero_choice": 4})
+
+
+def run_full(env, steps, seed=0):
+    """Every observation array, reward, done flag and the final saved state of every game."""
+    rng = np.random.default_rng(seed)
+    history = []
+    for _ in range(steps):
+        obs = env.observe()
+        history.append((obs["features"].copy(), obs["cards"].copy(), obs["action_mask"].copy(), obs["ready"].copy()))
+        rewards, dones, info = env.step(random_actions(obs, rng))
+        history.append((rewards.copy(), dones.copy(), info["placement"].copy()))
+    return history, [env.save(i) for i in range(env.n_games)]
+
+
+def test_season_15_results_do_not_depend_on_threads():
+    """Same for the Season 15 profile, several controlled seats, and the full observation."""
+    runs = []
+    for threads in (1, 3, 8):
+        env = BatchEnv(5, seed=11, controlled=(0, 3), config=taverngym.season_372_config(), threads=threads)
+        runs.append(run_full(env, 250))
+    base_history, base_saves = runs[0]
+    for history, saves in runs[1:]:
+        assert same(base_history, history)
+        assert saves == base_saves
