@@ -205,6 +205,11 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool
                     ),
                     t,
                 );
+                if cfg.record_log {
+                    for l in g.log.iter().rev().take(80).rev() {
+                        println!("   {l}");
+                    }
+                }
             }
             break;
         }
@@ -294,6 +299,12 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally, preview: bool, details: bool
                 format!("after p{p} {:?}: {}", Action::decode(a), bad.join("; ")),
                 t,
             );
+            if cfg.record_log {
+                println!("pending before: {pending}");
+                for l in g.log.iter().rev().take(40).rev() {
+                    println!("   {l}");
+                }
+            }
             break;
         }
         // (At the turn cap the ranked survivors keep their cards: no balance after the end.)

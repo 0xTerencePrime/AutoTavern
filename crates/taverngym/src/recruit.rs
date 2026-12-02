@@ -1993,6 +1993,11 @@ impl Game {
                 if self.players[p].board.len() >= self.cfg.board_size {
                     return Err("board is full");
                 }
+                // Same positions as the legal mask: 0..=board length. Anything else would be an
+                // alias of another action (the engine used to clamp it silently).
+                if pos > self.players[p].board.len() {
+                    return Err("position is out of range");
+                }
                 let _ = m;
                 let h = self.take_hand_card(p, hand_idx)?;
                 let tier = self.players[p].tier;
@@ -2062,6 +2067,10 @@ impl Game {
             Item::Spell { card, data, .. } => {
                 let (card, data) = (*card, *data);
                 let s = script(card);
+                // A spell has no board position: the legal mask offers position 0 only.
+                if pos != 0 {
+                    return Err("a spell has no position");
+                }
                 if s.is_some_and(|s| s.has_flag(flag::UNPLAYABLE)) {
                     return Err("card can't be played");
                 }
