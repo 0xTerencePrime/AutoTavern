@@ -1,9 +1,9 @@
 name: Local acceptance
 
 # Runs ONLY when a collaborator pushes a branch named local/** (there is no pull_request trigger),
-# on the maintainer's self-hosted runner. Used for fast full acceptance on the Mac mini.
+# on the maintainer's self-hosted macOS ARM64 runner. Used for fast full acceptance on the Mac mini.
 # Runner prerequisites: rustup, python3 (3.10+), gh (logged in is not required: GH_TOKEN is provided),
-# gitleaks. Runner labels: self-hosted, autotavern-m4.
+# gitleaks. Runner labels: self-hosted, macOS, ARM64 (the defaults).
 on:
   push:
     branches: ["local/**"]
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   acceptance-local:
     if: github.repository == '0xTerencePrime/AutoTavern'
-    runs-on: [self-hosted, autotavern-m4]
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 60
     permissions:
       contents: write   # only to post the report as a commit comment

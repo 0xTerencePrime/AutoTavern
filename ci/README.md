@@ -44,8 +44,8 @@ See [UNRESOLVED](../docs/patch_37_2/UNRESOLVED.md).
 
 ## Self-hosted runner (optional)
 
-`.github/workflows/local.yml` runs the full strict acceptance on a self-hosted runner labelled
-`autotavern-m4`, only when a collaborator pushes a branch named `local/**`. The runner needs rustup,
+`.github/workflows/local.yml` runs the full strict acceptance on a self-hosted macOS ARM64 runner (default
+labels `self-hosted, macOS, ARM64`), only when a collaborator pushes a branch named `local/**`. The runner needs rustup,
 python3, gitleaks and the `gh` CLI. **Do not register a runner on a public repository unless
 Settings > Actions > General > "Fork pull request workflows from outside collaborators" requires approval
 for all outside collaborators**, and run it as a dedicated user or container with no private data or
