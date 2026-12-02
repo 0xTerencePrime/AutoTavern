@@ -8,7 +8,7 @@
     "count": 4285,
     "ids_sha256": "b924df23e1b55f5a0a5f326df735d6161076c534da77cc134f5b86b46debd02d"
   },
-  "policy": "English is authoritative for this implementation per USER-S15-0003. Full client identity audit; scoped scalar/text update; append-only identities; reviewed pool ledger remains authoritative.",
+  "policy": "English is authoritative for this implementation per POLICY-S15-0003. Full client identity audit; scoped scalar/text update; append-only identities; reviewed pool ledger remains authoritative.",
   "enUS": {
     "url": "https://api.hearthstonejson.com/v1/258741/enUS/cards.json",
     "bytes": 10162881,

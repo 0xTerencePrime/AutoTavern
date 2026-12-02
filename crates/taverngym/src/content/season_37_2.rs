@@ -50,7 +50,7 @@ fn invocation(c: &mut Ctx, me: Me, target: EntityId) {
     }
 }
 
-// E47 / USER-S15-0003: English wins the unresolved Chinese Elemental restriction.
+// E47 / POLICY-S15-0003: English wins the unresolved Chinese Elemental restriction.
 fn elemental_keyword_gain(c: &mut Ctx, me: Me, event: &Event) {
     let Event::BonusKeywordsGained { side, added, .. } = event else {
         return;
