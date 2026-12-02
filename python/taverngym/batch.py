@@ -26,13 +26,17 @@ import numpy as np
 from taverngym._core import N_ACTIONS, OBS_CARDS, OBS_FLOATS
 from taverngym._core import BatchEnv as _BatchEnv
 from taverngym._core import Game
+from taverngym.observations import decode_numeric_tables
 
 
 class BatchEnv:
-    def __init__(self, n_games, seed=0, controlled=(0,), config=None, threads=1):
+    def __init__(self, n_games, seed=0, controlled=(0,), config=None, threads=1,
+                 previous_warbands=None, include_details=False):
         config_json = json.dumps(config) if config is not None else None
+        self._include_details = bool(include_details)
         self._env = _BatchEnv(int(n_games), int(seed), [int(p) for p in controlled],
-                              config_json, int(threads))
+                              config_json, int(threads),
+                              json.dumps(previous_warbands) if previous_warbands is not None else None)
 
     @property
     def n_games(self):
@@ -54,6 +58,10 @@ class BatchEnv:
     def illegal_penalty(self, value):
         self._env.illegal_penalty = float(value)
 
+    def teacher_actions(self):
+        """The scripted bot's action for every slot (0 where not ready): imitation labels."""
+        return np.frombuffer(self._env.teacher_actions(), dtype="<i8").copy()
+
     def slot(self, i):
         """(game index, seat) of slot `i`."""
         k = len(self.controlled)
@@ -65,12 +73,19 @@ class BatchEnv:
         [n_slots, N_ACTIONS] and `ready` bool [n_slots]."""
         f, c, m, r = self._env.observe()
         n = self.n_slots
-        return {
+        result = {
             "features": np.frombuffer(f, dtype="<f4").reshape(n, OBS_FLOATS).copy(),
             "cards": np.frombuffer(c, dtype="<i4").reshape(n, OBS_CARDS).copy(),
             "action_mask": np.frombuffer(m, dtype=np.uint8).reshape(n, N_ACTIONS).astype(bool),
             "ready": np.frombuffer(r, dtype=np.uint8).astype(bool),
         }
+        if self._include_details:
+            result["details"] = self.observe_details()
+        return result
+
+    def observe_details(self):
+        """One dict of variable-length int64 tables per slot, in slot order."""
+        return [decode_numeric_tables(row) for row in self._env.observe_details()]
 
     def step(self, actions):
         """Apply one action per slot. Returns (rewards float32 [n_slots], dones bool
@@ -102,3 +117,11 @@ class BatchEnv:
     def game(self, i) -> Game:
         """An independent copy of game `i` (inspect it with `view`, `state_json`...)."""
         return self._env.game(int(i))
+
+    def debug(self, i, cmd_json: str) -> str:
+        """Run a debug command (JSON, as `Game.debug`) on game `i` in place; returns JSON."""
+        return self._env.debug(int(i), cmd_json)
+
+    def info(self, i, p):
+        """(turn, next opponent of seat `p` or -1, next_is_ghost) of game `i`."""
+        return self._env.info(int(i), int(p))

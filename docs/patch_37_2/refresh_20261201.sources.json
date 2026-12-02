@@ -1,0 +1,243 @@
+{
+  "evidence": "E46",
+  "checked_at": "2026-12-01T14:41:46.421576+08:00",
+  "prior_commit": "historical-source",
+  "sources": [
+    {
+      "url": "https://hsbg.cards/patch-notes/37.2",
+      "resolved_url": "https://hsbg.cards/patch-notes/37.2",
+      "retrieved_at": "2026-12-01T14:36:05.078651+08:00",
+      "status": 200,
+      "bytes": 1994008,
+      "sha256": "c3786a51087d5b93371cf9149a64f028512b09b30b16f1fc3e2119859f985a71",
+      "headers": {
+        "ETag": "\"12meq049cf216mw4\"",
+        "Last-Modified": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_community",
+      "local_file": "community.raw"
+    },
+    {
+      "url": "https://us.forums.blizzard.com/en/hearthstone/t/developer-insights-battlegrounds-season-15/168633.json",
+      "resolved_url": "https://us.forums.blizzard.com/en/hearthstone/t/developer-insights-battlegrounds-season-15/168633.json",
+      "retrieved_at": "2026-12-01T14:36:04.482944+08:00",
+      "status": 200,
+      "bytes": 38300,
+      "sha256": "09ce2a5135db5723bf2196bf7d9d04a5419bb2282174562d457d0ae0832f65d9",
+      "headers": {
+        "ETag": null,
+        "Last-Modified": null,
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_dev-forum",
+      "local_file": "dev-forum.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&ids=134613%2C134614%2C131694%2C131695%2C133104%2C133105%2C135985%2C135986%2C136344%2C136345%2C136272%2C136273%2C135874%2C135875%2C135876%2C135877%2C135962%2C135963%2C136268%2C136269%2C61930%2C61932%2C127761%2C127762%2C58535%2C132156%2C132510%2C130613%2C130614%2C123644%2C123645&pageSize=100",
+      "resolved_url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&ids=134613%2C134614%2C131694%2C131695%2C133104%2C133105%2C135985%2C135986%2C136344%2C136345%2C136272%2C136273%2C135874%2C135875%2C135876%2C135877%2C135962%2C135963%2C136268%2C136269%2C61930%2C61932%2C127761%2C127762%2C58535%2C132156%2C132510%2C130613%2C130614%2C123644%2C123645&pageSize=100",
+      "retrieved_at": "2026-12-01T14:36:06.866348+08:00",
+      "status": 200,
+      "bytes": 24309,
+      "sha256": "403c9760669a9f269c56296964ab09e7d307faf40d9cc70bd4ca29b276c2b309",
+      "headers": {
+        "ETag": "W/\"5ef5-Zm+WTfpgTwYrktBRAkzZxbLf3Tw\"",
+        "Last-Modified": null,
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_en_US",
+      "local_file": "en_US.raw"
+    },
+    {
+      "url": "https://api.github.com/repos/HearthSim/hsdata/commits?per_page=5",
+      "resolved_url": "https://api.github.com/repos/HearthSim/hsdata/commits?per_page=5",
+      "retrieved_at": "2026-12-01T14:36:01.916386+08:00",
+      "status": 200,
+      "bytes": 16126,
+      "sha256": "7cc77c4b09d58c4f46c87bb1540e5bfb4caed4c863bc61435d7f0ba6459c8fb9",
+      "headers": {
+        "ETag": "W/\"7cc77c4b09d58c4f46c87bb1540e5bfb4caed4c863bc61435d7f0ba6459c8fb9\"",
+        "Last-Modified": "Tue, 03 Nov 2026 12:00:00 GMT",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_hsdata-head",
+      "local_file": "hsdata-head.raw"
+    },
+    {
+      "url": "https://api.hearthstonejson.com/v1/latest/enUS/cards.json",
+      "retrieved_at": "2026-12-01T14:36:56.598443+08:00",
+      "bytes": 10011237,
+      "sha256": "6246806e84755d85d764508d92dba76dd3c332bd7e5ceaee19a20f64d8cdb81f",
+      "response_id": "refresh_20261201_hsjson-en",
+      "local_file": "hsjson-en.raw"
+    },
+    {
+      "url": "https://api.hearthstonejson.com/v1/",
+      "resolved_url": "https://api.hearthstonejson.com/v1/",
+      "retrieved_at": "2026-12-01T14:36:02.086203+08:00",
+      "status": 200,
+      "bytes": 185451,
+      "sha256": "040bc5b7421baf3f89db8044b5506d35f2632b7b77be1f76703cd60c6f83553b",
+      "headers": {
+        "ETag": "\"9fcbc65060eff0105b9b0e1f66ce779b\"",
+        "Last-Modified": "Tue, 03 Nov 2026 17:22:47 GMT",
+        "Content-Type": "text/html"
+      },
+      "response_id": "refresh_20261201_hsjson-index",
+      "local_file": "hsjson-index.raw"
+    },
+    {
+      "url": "https://api.hearthstonejson.com/v1/latest/zhCN/cards.json",
+      "resolved_url": "https://api.hearthstonejson.com/v1/latest/zhCN/cards.json",
+      "retrieved_at": "2026-12-01T14:36:04.940067+08:00",
+      "status": 200,
+      "bytes": 10223454,
+      "sha256": "c59246d5b25cd17acb3c94d769aa6dd3421de5d29f66f63f7e48b540a27905d7",
+      "headers": {
+        "ETag": "\"27d7d9fd07d0ad8090099aa7c9bb020b-2\"",
+        "Last-Modified": "Tue, 03 Nov 2026 17:22:54 GMT",
+        "Content-Type": "application/json"
+      },
+      "response_id": "refresh_20261201_hsjson-zh",
+      "local_file": "hsjson-zh.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&ids=132156,132510,130613,130614&pageSize=100",
+      "retrieved_at": "2026-12-01T14:39:43.085508+08:00",
+      "bytes": 52,
+      "sha256": "d35951375804260aef94d476ec20adad626eb4491bd191bcb76cbad329fcc39b",
+      "response_id": "refresh_20261201_missing-unfiltered",
+      "local_file": "missing-unfiltered.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/news/24316976/",
+      "resolved_url": "https://hearthstone.blizzard.com/en-us/news/24316976/",
+      "retrieved_at": "2026-12-01T14:36:04.911697+08:00",
+      "status": 200,
+      "bytes": 141666,
+      "sha256": "26fa3778674443b6ea9047accf03be5695551d3f67793792373e1d777ebed6d8",
+      "headers": {
+        "ETag": "W/\"22962-MoLOJCxRGHUQPI97rKDj0UjUgc0\"",
+        "Last-Modified": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_official-en",
+      "local_file": "official-en.raw"
+    },
+    {
+      "url": "https://hs.blizzard.cn/news/24316976/index.html",
+      "resolved_url": "https://hs.blizzard.cn/news/24316976/index.html",
+      "retrieved_at": "2026-12-01T14:36:05.095693+08:00",
+      "status": 200,
+      "bytes": 125535,
+      "sha256": "d5a26211a27682e037c28db130bbafbb64700bd8cf6da18595d69c52c95efb81",
+      "headers": {
+        "ETag": null,
+        "Last-Modified": null,
+        "Content-Type": "text/html"
+      },
+      "response_id": "refresh_20261201_official-zh",
+      "local_file": "official-zh.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&textFilter=Growing+Ooze&pageSize=100",
+      "retrieved_at": "2026-12-01T14:39:43.363249+08:00",
+      "bytes": 2628,
+      "sha256": "0a0b1876b557e9fede23a67ca572bd6e48928dd43c93ecd844ecf25dba09fae5",
+      "response_id": "refresh_20261201_search-growing-ooze",
+      "local_file": "search-growing-ooze.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&textFilter=N%27Zoth&pageSize=100",
+      "retrieved_at": "2026-12-01T14:39:43.232619+08:00",
+      "bytes": 2766,
+      "sha256": "a44925ba52fe6605a8b743baf9615fea68bc5cb3e2379b6ca271738e48919641",
+      "response_id": "refresh_20261201_search-nzoth",
+      "local_file": "search-nzoth.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&textFilter=Tentacle&pageSize=100",
+      "retrieved_at": "2026-12-01T14:39:42.745109+08:00",
+      "bytes": 2650,
+      "sha256": "89f6c4f09e2a2eca55c4e1b7656559071b3c97b2356fe0f3862e0b4e86c92bc6",
+      "response_id": "refresh_20261201_search-tentacle",
+      "local_file": "search-tentacle.raw"
+    },
+    {
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&ids=134613%2C134614%2C131694%2C131695%2C133104%2C133105%2C135985%2C135986%2C136344%2C136345%2C136272%2C136273%2C135874%2C135875%2C135876%2C135877%2C135962%2C135963%2C136268%2C136269%2C61930%2C61932%2C127761%2C127762%2C58535%2C132156%2C132510%2C130613%2C130614%2C123644%2C123645&pageSize=100",
+      "resolved_url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&ids=134613%2C134614%2C131694%2C131695%2C133104%2C133105%2C135985%2C135986%2C136344%2C136345%2C136272%2C136273%2C135874%2C135875%2C135876%2C135877%2C135962%2C135963%2C136268%2C136269%2C61930%2C61932%2C127761%2C127762%2C58535%2C132156%2C132510%2C130613%2C130614%2C123644%2C123645&pageSize=100",
+      "retrieved_at": "2026-12-01T14:36:07.125216+08:00",
+      "status": 200,
+      "bytes": 24568,
+      "sha256": "8f22ed6d6df8c06fbcaa1865a50f4ca8731898273790dd5a8d0d3f9bb387f390",
+      "headers": {
+        "ETag": "W/\"5ff8-e6mMsZQmlpbPXy6ZmttGjPQrbA4\"",
+        "Last-Modified": null,
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_id": "refresh_20261201_zh_CN",
+      "local_file": "zh_CN.raw"
+    }
+  ],
+  "failed_attempts": [
+    {
+      "url": "https://api.hearthstonejson.com/v1/latest/enUS/cards.json",
+      "error": "[SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:2700)",
+      "response_id": "refresh_20261201_hsjson-en-first-attempt"
+    }
+  ],
+  "artifacts": {
+    "refresh_20261201.cards.jsonl": {
+      "rows": 27,
+      "sha256": "80b6381a83052c382c0c6c707975ce7175899a2384f8627eb5e7998da3d5ce78"
+    },
+    "refresh_20261201.community.jsonl": {
+      "rows": 14,
+      "sha256": "64cd9e6ba99c66a7336a8facd8ef50f35e9f4856a0bea720dd73ccb1f9fe4ab8"
+    }
+  },
+  "findings": {
+    "hsjson_latest_build": 256589,
+    "hsdata_head": "31b034c26f24b8a66ece845ffd03c1ca397b9a02",
+    "release_date_en": "2026-12-01",
+    "release_date_zh_CN": "2026-12-02",
+    "paired_official_records": 27,
+    "unchanged_since_nov29": 25,
+    "additional_queried_not_newly_published": [
+      61932,
+      127762
+    ],
+    "additional_records_equal_to": "reuse.bg.details.jsonl",
+    "missing_ids_in_targeted_bg_query": [
+      132156,
+      132510,
+      130613,
+      130614
+    ],
+    "unfiltered_missing_query_returns": 0,
+    "community_records": 14,
+    "community_missing_requested_ids": [
+      58535
+    ],
+    "community_comparison_limit": "Prior full raw HTML in temporary storage is unavailable; do not claim a byte-for-byte structured-record comparison. Ooze and N'Zoth visible body/text match the committed E44 candidates; preserve today's extracted records for future comparison.",
+    "quarantined_root_dbfs": [
+      58535,
+      61930,
+      127761,
+      131694,
+      133104,
+      134613,
+      135874,
+      135876,
+      135962,
+      135985,
+      136268,
+      136272,
+      136344
+    ],
+    "released_roots": [],
+    "nzoth_natural_assignment": false,
+    "runtime_changed": false
+  },
+  "policy": "No additional authoritative mechanic or identity was found. Preserve all 13 quarantines and N'Zoth candidate boundaries. Query misses do not prove nonexistence; two extra queried goldens were already in committed evidence. Runtime versions/data/pools remain identical to prior_commit."
+}

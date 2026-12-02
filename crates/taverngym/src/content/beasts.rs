@@ -1,5 +1,6 @@
 //! Beast minions (Fishbait: recruit-phase attacks in the Tavern).
 
+use super::season_37_2::{merge_mission, mission};
 use super::*;
 
 pub const FISHBAIT: &str = "BG36_205";
@@ -35,13 +36,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG36_763",
             Script {
+                on_create: Some(|m| m.mission = Some(mission(35))),
                 on_merge: Some(|g, parts| {
-                    g.counter = parts
-                        .iter()
-                        .map(|m| m.counter)
-                        .filter(|c| *c < 35)
-                        .max()
-                        .unwrap_or(0);
+                    merge_mission(g, parts);
+                    g.counter = g.mission.map_or(0, |m| m.progress as i32);
                 }),
                 on_event: Some(|c, me, e| {
                     let Event::Damaged { amount, source, .. } = e else {
@@ -50,9 +48,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if *source != me.eid || *amount <= 0 {
                         return;
                     }
-                    let before = c.minion(me.eid).map(|m| m.counter).unwrap_or(0);
-                    let after = c.counter_perm(me.side, me.eid, *amount);
-                    if before < 35 && after >= 35 {
+                    c.counter_perm(me.side, me.eid, *amount);
+                    if c.advance_mission(me.side, me.eid, *amount as u32) {
                         give_n(c, me.side, "BG28_830", me.g() as usize);
                     }
                 }),
@@ -106,8 +103,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Lurking Leviathan: whenever you summon a Beast, give it +3 (+6) Attack and improve
-        // this permanently: each improvement adds the base amount again (+3, +6, +9...).
+        // Lurking Leviathan: whenever you summon a Beast, give it +2 (+4) Attack and improve
+        // this permanently: each improvement adds the base amount again (+2, +4, +6...).
         (
             "BG35_602",
             Script {
@@ -122,14 +119,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     let k = c.minion(me.eid).map(|m| m.counter).unwrap_or(0);
-                    c.buff(*eid, 3 * (me.g() + k), 0);
+                    c.buff(*eid, 2 * (me.g() + k), 0);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 listens: ev::SUMMONED,
                 flags: flag::IMPROVES,
-                // "Whenever you summon a Beast, give it +3 Attack and improve this
+                // "Whenever you summon a Beast, give it +2 Attack and improve this
                 // permanently."
-                shown: Some(|_, sh| vec![3 * (sh.g().saturating_add(sh.counter()))]),
+                shown: Some(|_, sh| vec![2 * (sh.g().saturating_add(sh.counter()))]),
                 ..E
             },
         ),
@@ -254,6 +251,7 @@ pub fn place_fishbait(
     let bait = c.new_minion(side, card);
     let sid = bait.eid;
     let slot = crate::state::ShopSlot::new(sid, Item::Minion(bait));
+    let slot = super::prepare_shop_offer(c, side, slot);
     let shop = &mut c.g.players[p].shop;
     match replace.and_then(|r| shop.iter().position(|s| s.sid == r)) {
         Some(i) => {

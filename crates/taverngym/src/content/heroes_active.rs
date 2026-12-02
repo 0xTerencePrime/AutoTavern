@@ -128,7 +128,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     return;
                 };
                 // An exact copy: new id, one pool copy.
-                let m = c.full_copy(&orig);
+                let m = c.full_copy_for_summon(&orig);
                 let pos = c.pos_right_of(t);
                 c.summon(me.side, pos, m);
             }),
@@ -397,7 +397,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     c.take_pool_copy(&mut m);
                     c.apply_tavern_buffs(me.side, &mut m);
                     let pos = c.g.players[p].shop.len();
-                    shop_insert(c, me.side, pos, m);
+                    c.insert_shop_offer(
+                        me.side,
+                        pos,
+                        crate::state::ShopSlot::new(m.eid, Item::Minion(m)),
+                    );
                 }
                 // The opponent's warband is the whole Refresh: no other minion or spell is added.
                 c.finish_refresh(me.side, false);

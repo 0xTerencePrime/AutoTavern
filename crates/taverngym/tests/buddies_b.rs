@@ -8,7 +8,16 @@ use taverngym::{Game, RulesConfig};
 
 /// A game past hero selection with every seat pinned to Patchwerk and a clean slate.
 fn game(seed: u64) -> Game {
-    let mut g = Game::new(seed, RulesConfig::default());
+    // Start with a passive hero; changing a random hero's power afterwards does
+    // not undo start-of-game effects such as A. F. Kay skipping the turn.
+    let mut g = Game::new(
+        seed,
+        RulesConfig {
+            hero_pool: vec!["TB_BaconShop_HERO_34".into()],
+            hero_choices: 1,
+            ..RulesConfig::default()
+        },
+    );
     for p in 0..8 {
         g.apply(p, Action::Choose(0)).unwrap();
     }
@@ -157,6 +166,7 @@ fn stoneshell_guardian_upgrades_the_first_triple_reward() {
                 Item::Spell {
                     card: cid("TB_BaconShop_Triples_01"),
                     data: 2,
+                    mods: Default::default(),
                 },
             );
         });

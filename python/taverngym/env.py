@@ -13,23 +13,34 @@ import json
 import numpy as np
 
 from taverngym._core import N_ACTIONS, OBS_CARDS, OBS_FLOATS, SoloEnv
+from taverngym.observations import decode_numeric_tables
 
 
 class BattlegroundsEnv:
-    def __init__(self, seed=0, config=None, agent=0):
+    def __init__(self, seed=0, config=None, agent=0, previous_warbands=None,
+                 include_details=False):
         self._config_json = json.dumps(config) if config is not None else None
         self._seed = seed
         self._agent = agent
-        self._env = SoloEnv(seed, self._config_json, agent)
+        self._include_details = bool(include_details)
+        self._env = SoloEnv(seed, self._config_json, agent,
+                            json.dumps(previous_warbands) if previous_warbands is not None else None)
         self.n_actions = N_ACTIONS
 
     def _obs(self):
         f, c = self._env.observe()
-        return {
+        result = {
             "features": np.frombuffer(f, dtype="<f4").copy(),
             "cards": np.frombuffer(c, dtype="<i4").copy(),
             "action_mask": np.frombuffer(self._env.legal_mask(), dtype=np.uint8).astype(bool),
         }
+        if self._include_details:
+            result["details"] = self.observe_details()
+        return result
+
+    def observe_details(self):
+        """Variable-length int64 tables for this seat; see observation_schema()."""
+        return decode_numeric_tables(self._env.observe_details())
 
     def reset(self, seed=None):
         if seed is None:

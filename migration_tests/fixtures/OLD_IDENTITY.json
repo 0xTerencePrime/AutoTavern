@@ -1,0 +1,13 @@
+{
+ "package": "1.0.0",
+ "client": "36.6.3.253932",
+ "rules": "36.6.3",
+ "source_hash": "e124ba8798220300",
+ "profile": "release",
+ "card_ids_fingerprint": "9656b149b0ad6da7",
+ "card_catalog_sha256": "945125e996f2de8962d10aac162f144972c724a249582dfeb2ad04b73c58f268",
+ "default_config_sha256": "97f1f0ef50626f102134d381818b25602720aa7e75ce4cc221c0c6b0f4015149",
+ "obs_encoding_sha256": "f8870e47fce32b3b9786df91abf57c0969a6213b9095503215a9aa532e9c32c6",
+ "action_space_sha256": "be2e97586b88025ead313ce26dc24fc5817c46cd3bf731662a92d34876e674bd",
+ "rules_hash": "d4f35538384d0590d584f123502503de9cc8b42907174759e412188b85968580"
+}

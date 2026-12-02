@@ -212,9 +212,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BGS_Treasures_013",
             sp(|c, me, _| {
-                if let Some(p) = c.player(me.side) {
-                    p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(1);
-                    p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(1);
+                if let Some(p) = c.player_stats_mut(me.side) {
+                    p.tavern_atk = p.tavern_atk.saturating_add(1);
+                    p.tavern_hp = p.tavern_hp.saturating_add(1);
                 }
                 c.buff_tavern(me.side, 1, 1, Races::NONE);
             }),
@@ -452,9 +452,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BGS_Treasures_110",
             sp(|c, me, _| {
-                if let Some(p) = c.player(me.side) {
-                    p.stats.spell_atk = p.stats.spell_atk.saturating_add(1);
-                    p.stats.spell_hp = p.stats.spell_hp.saturating_add(1);
+                if let Some(p) = c.player_stats_mut(me.side) {
+                    p.spell_atk = p.spell_atk.saturating_add(1);
+                    p.spell_hp = p.spell_hp.saturating_add(1);
                 }
             }),
         ),

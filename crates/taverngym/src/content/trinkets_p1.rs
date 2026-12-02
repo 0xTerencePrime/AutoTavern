@@ -52,7 +52,7 @@ macro_rules! get_one {
 /// Adjust a minion for its owner's Portraits (Bronzebeard Portrait): a freshly created one,
 /// and one that becomes theirs from the Tavern (`Ctx::add_to_hand`).
 pub fn trinket_on_create(p: &crate::state::Player, m: &mut Minion) {
-    if p.trinkets.is_empty() {
+    if p.trinket_effects().next().is_none() {
         return;
     }
     if m.is_card_id(crate::cardid!("BG_LOE_077"))
@@ -93,7 +93,8 @@ fn surprise_tavern(c: &mut Ctx, side: Side, only_elementals: bool) {
         }
         let mut m = c.new_minion(side, card);
         c.apply_tavern_buffs(side, &mut m);
-        c.g.players[p].shop[i] = crate::state::ShopSlot::new(m.eid, Item::Minion(m));
+        let slot = crate::state::ShopSlot::new(m.eid, Item::Minion(m));
+        c.g.players[p].shop[i] = super::prepare_shop_offer(c, side, slot);
     }
 }
 
@@ -208,7 +209,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_attach: Some(|c, me| give_n(c, me.side, "BG32_340", 1)),
                 on_event: Some(|c, me, e| {
                     if !c.combat && died(me, e).is_some() {
-                        c.gain_gold(me.side, 2);
+                        c.gain_gold(me.side, 1);
                     }
                 }),
                 listens: ev::DIED,
@@ -295,7 +296,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 deathrattle: Some(|c, me| {
                     for e in c.friendly(me.side) {
-                        c.buff_perm(me.side, e, 2, 2);
+                        c.buff_perm(me.side, e, 3, 3);
                     }
                 }),
                 ..E
@@ -413,7 +414,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let mut open = 0;
                     if let Some(p) = c.player(me.side) {
                         for h in p.hand.iter_mut() {
-                            if let Item::Spell { card, data } = &mut h.item
+                            if let Item::Spell { card, data, .. } = &mut h.item
                                 && *card == lb
                             {
                                 *data -= 1;
@@ -421,7 +422,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         }
                         let before = p.hand.len();
                         p.hand.retain(|h| {
-                            !matches!(h.item, Item::Spell { card, data } if card == lb && data <= 0)
+                            !matches!(h.item, Item::Spell { card, data , ..} if card == lb && data <= 0)
                         });
                         open = before - p.hand.len();
                     }
@@ -459,7 +460,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_attach: Some(|c, me| give_n(c, me.side, "BG36_301t", 1)),
                 on_event: Some(|c, me, e| {
-                    if matches!(e, Event::Discarded { side, card } if *side == me.side
+                    if matches!(e, Event::Discarded { side, card, .. } if *side == me.side
                         && !db().get(*card).is_minion())
                     {
                         give_n(c, me.side, "BG36_301t", 1);

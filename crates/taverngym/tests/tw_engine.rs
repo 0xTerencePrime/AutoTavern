@@ -9,9 +9,9 @@ fn lubber_adds_to_the_tavern_spell_bonus() {
     let mut g = game(1);
     assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (0, 0));
     set_board(&mut g, 0, &["BG34_Giant_066"]);
-    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (1, 1));
+    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (2, 2));
     set_board(&mut g, 0, &["BG34_Giant_066_G", "BG34_Giant_066"]);
-    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (3, 3));
+    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (6, 6));
 }
 
 #[test]
@@ -95,6 +95,7 @@ fn bloodbinder_gems_count_as_tavern_spells() {
                 Item::Spell {
                     card: cid("BG20_GEM"),
                     data,
+                    mods: Default::default(),
                 },
             );
         });
@@ -187,12 +188,13 @@ fn goldenizer_targets_only_minions_that_can_become_golden() {
 }
 
 #[test]
-fn selling_the_last_winner_removes_its_watcher() {
+fn selling_winner_removes_its_earned_survival_mark() {
     let mut g = game(10);
     give(&mut g, 0, "BG34_Giant_039");
     play_last(&mut g, 0);
-    let winner = cid("BG34_Giant_039");
-    assert!(g.players[0].effects.iter().any(|x| x.card == winner));
+    let winner = g.players[0].board[0].eid;
+    fight(&mut g);
+    assert!(g.players[0].survival_rewards.contains(&winner));
     g.apply(0, Action::Sell(0)).unwrap();
-    assert!(!g.players[0].effects.iter().any(|x| x.card == winner));
+    assert!(!g.players[0].survival_rewards.contains(&winner));
 }

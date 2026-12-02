@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.zip binary
 *.png binary
+
+# Historical provenance is byte-exact; do not normalize source archives.
+archive/** -text

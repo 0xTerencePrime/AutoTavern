@@ -204,19 +204,24 @@ fn t21_temporary_bans_are_in_no_pool() {
         "BG34_Giant_585",
         "BG34_Giant_585_G",
         "BGS_121",
-        "BG30_MagicItem_973",
+        "BG36_MagicItem_812",
         "BG36_MagicItem_412",
         "BG36_MagicItem_412t2",
+        "BG34_320",
     ] {
         let p = db().get(cid(id)).pools;
         assert!(!p.minion && !p.tier7 && !p.trinket && !p.timewarp, "{id}");
     }
+    assert!(
+        db().get(cid("BG32_MagicItem_300")).pools.trinket,
+        "Putricide Sticker unbanned Nov 18"
+    );
     // Trinket offers never contain them either.
     let mut g = game(721);
     g.turn = 9;
     for _ in 0..50 {
         for t in g.trinket_offer(0, CardKind::TrinketGreater) {
-            assert!(!db().get(t).id.starts_with("BG36_MagicItem_412"));
+            assert!(db().get(t).id != "BG36_MagicItem_412t2");
         }
     }
 }
@@ -281,6 +286,17 @@ fn advance_to(g: &mut Game, turn: u32) {
 fn t15_t16_trinket_turns_and_early_trinket_heroes() {
     let offers = |power: Option<&str>| -> Vec<(u32, CardKind)> {
         let mut g = game(715);
+        // Test the schedule without randomly buying Trip Vouchers, Ornate Clock or
+        // Mysterious Orb, which legitimately change subsequent offers.
+        g.trinket_universe = [
+            "BG30_MagicItem_847",
+            "BG32_MagicItem_428", // Wallet / Treasure Map
+            "BG30_MagicItem_996",
+            "BG30_MagicItem_801", // Tip Jar / Sinstone
+        ]
+        .into_iter()
+        .map(cid)
+        .collect();
         if let Some(hp) = power {
             g.set_hero_power(0, 0, cid(hp));
         }
@@ -480,6 +496,12 @@ fn timewarp_system_is_off_but_morchie_and_murozond_visit() {
         let mut g = game(860);
         g.cfg.content = taverngym::config::ContentMode::AllVanilla;
         g.cfg.timewarp_enabled = enabled;
+        g.cfg.lesser_trinket_turn = 50;
+        g.cfg.greater_trinket_turn = 51;
+        for p in &mut g.players {
+            p.health = 1000;
+            p.board.clear();
+        }
         if let Some(hp) = power {
             g.set_hero_power(0, 0, cid(hp));
         }
@@ -542,6 +564,12 @@ fn timewarped_investment_saves_a_chronum_for_the_major_timewarp() {
         (0..300).any(|seed| {
             let mut g = game(880 + seed);
             g.cfg.timewarp_enabled = enabled;
+            g.cfg.lesser_trinket_turn = 50;
+            g.cfg.greater_trinket_turn = 51;
+            for p in &mut g.players {
+                p.health = 1000;
+                p.board.clear();
+            }
             g.with_recruit(0, |c| timewarp::offer(c, 0, major))
                 .iter()
                 .any(|o| o.0.card() == coin)

@@ -42,6 +42,7 @@ fn text(g: &mut Game, id: &str, data: i32) -> Option<String> {
     let card = cid(id);
     g.with_recruit(0, |c| {
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card,
             golden: false,
@@ -132,7 +133,7 @@ fn every_pair_of_a_spell_gets_the_bonus_of_the_board() {
     );
     assert_eq!(
         text(&mut g, "BG34_990", 0).as_deref(), // Wave of Gold
-        Some("Give your minions +6/+4. Give Golden ones another +6/+4.")
+        Some("Give your minions +6/+5. Give Golden ones another +6/+5.")
     );
     assert_eq!(
         text(&mut g, "BG31_886", 0).as_deref(), // Forest's Bounty
@@ -264,6 +265,9 @@ fn prize_wall_counts_the_turns_down() {
             f(
                 c,
                 Me {
+                    deathrattle_counter: None,
+                    spell_mods: Default::default(),
+                    granted_stats: None,
                     side: 0,
                     eid: 0,
                     card: wall,
@@ -313,7 +317,7 @@ fn boon_of_beetles_shows_the_beetles_as_they_are_now() {
     assert_eq!(
         text(&mut g, "BG28_603", 0).as_deref(),
         Some(
-            "When you have space in combat, summon two 6/8 Beetles and give them Taunt. (2 left!)"
+            "Once you have space in combat, summon two 6/8 Beetles and give them Taunt. (2 left!)"
         )
     );
     // The Beetle the spell would summon.

@@ -846,7 +846,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 start_of_turn: Some(|c, me| {
                     let v = c.card_data(me.side, me.card);
                     if v > 0 {
-                        c.give_card(me.side, CardId((v - 1) as u16));
+                        c.give_card(me.side, CardId((v - 1) as u32));
                     }
                 }),
                 ..E
@@ -1064,6 +1064,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         .map(|card| Item::Spell {
                             card,
                             data: draw_quest_types(c, card) as i32,
+                            mods: Default::default(),
                         })
                         .collect();
                     c.offer_discover(me.side, me.card, options);
@@ -1712,9 +1713,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG33_Reward_020",
             Script {
                 on_attach: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(2);
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(1);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(2);
+                        p.spell_hp = p.spell_hp.saturating_add(1);
                     }
                     let n = c.card_data(me.side, me.card);
                     c.set_card_data(me.side, me.card, n.saturating_add(1));

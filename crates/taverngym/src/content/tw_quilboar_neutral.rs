@@ -6,7 +6,6 @@
 
 use super::*;
 use crate::cards::CardDef;
-use crate::state::PlayerEffect;
 
 /// Minion counter value while a "choose a minion to transform into" choice is open.
 const WAIT: i32 = 100;
@@ -16,9 +15,9 @@ pub const TAVERN_GEM: i32 = 4;
 
 /// "Give minions in the Tavern +a/+h this game."
 fn tavern_this_game(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(a);
-        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.tavern_atk = p.tavern_atk.saturating_add(a);
+        p.tavern_hp = p.tavern_hp.saturating_add(h);
     }
     c.buff_tavern(side, a, h, Races::NONE);
 }
@@ -30,8 +29,9 @@ fn minor_timewarp(c: &Ctx, f: impl Fn(&CardDef) -> bool) -> Vec<CardId> {
     let all = c.g.cfg.content == crate::config::ContentMode::AllVanilla;
     let lobby = c.g.lobby_races;
     db().iter()
-        .filter(|d| d.pools.timewarp && d.normal.is_none() && d.tier == 3)
-        .filter(|d| !d.id.starts_with("BG34_HeroPowerSpell_"))
+        .filter(|d| c.g.cfg.pools(d).timewarp && d.normal.is_none() && d.tier == 3)
+        .filter(|d| !c.g.cfg.excluded_cards.contains(&d.id))
+        .filter(|d| d.grants_hero_power.is_none())
         .filter(|d| d.tw_types.is_none() || d.tw_types.intersects(lobby))
         .filter(|d| all || script(d.cid).is_some())
         .filter(|d| f(d))
@@ -96,17 +96,6 @@ fn form_pick(c: &mut Ctx, side: Side, source: CardId, item: Item, keep: bool) ->
     None
 }
 
-/// Timewarped Winner: its "died in combat" watcher is a player effect, because a dead minion
-/// gets no event about its own death.
-fn winner_watch(c: &mut Ctx, me: Me) {
-    let card = db().normal_of(me.card);
-    if let Some(p) = c.player(me.side)
-        && !p.effects.iter().any(|x| x.card == card)
-    {
-        p.effects.push(PlayerEffect { card, stacks: 1 });
-    }
-}
-
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
         (
@@ -125,8 +114,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Nomi: after you play an Elemental, minions in the Tavern get +4/+3
-        // (+8/+6) this game.
+        // Timewarped Nomi: after you play an Elemental, minions in the Tavern get +5/+5
+        // (+10/+10) this game.
         (
             "BG34_Giant_032",
             Script {
@@ -136,7 +125,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && played.source != me.eid
                         && played.races.intersects(Races::ELEMENTAL)
                     {
-                        tavern_this_game(c, me.side, 4 * me.g(), 3 * me.g());
+                        tavern_this_game(c, me.side, 5 * me.g(), 5 * me.g());
                     }
                 }),
                 listens: ev::PLAYED,
@@ -184,52 +173,33 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Winner: Stealth. Start of turn: if this survived last combat, get 1 (2)
-        // Triple Rewards. Counter 1 on the warband copy = it died in the last combat. A
-        // Winner on the board at turn start is taken to have fought the last combat.
+        // A delayed reward belongs to the actual surviving original entity,
+        // not to a full copy created after combat or a truncated simulation.
         (
             "BG34_Giant_039",
             Script {
-                on_event: Some(|c, me, e| {
-                    if matches!(e, Event::Played { eid, .. } | Event::Summoned { eid, .. }
-                        if *eid == me.eid)
-                    {
-                        winner_watch(c, me);
-                    }
-                }),
-                listens: ev::PLAYED | ev::SUMMONED,
-                persistent_event: Some(|c, me, e| {
-                    if let Event::Died {
-                        side, eid, card, ..
-                    } = e
-                        && *side == me.side
-                        && c.combat
-                        && db().normal_of(*card) == me.card
-                        && let Some(p) = c.owner[me.side]
-                        && let Some(m) = c.g.players[p].board.iter_mut().find(|m| m.eid == *eid)
-                    {
-                        m.counter = 1;
-                    }
-                }),
-                persistent_listens: ev::DIED,
-                // The death watcher goes when the last Winner is sold.
                 on_sell: Some(|c, me| {
-                    let card = db().normal_of(me.card);
-                    let other = c.boards[me.side]
-                        .iter()
-                        .any(|m| m.eid != me.eid && db().normal_of(m.card) == card);
-                    if !other && let Some(p) = c.player(me.side) {
-                        p.effects.retain(|x| x.card != card);
+                    if let Some(p) = c.player(me.side) {
+                        p.survival_rewards.retain(|eid| *eid != me.eid);
+                    }
+                }),
+                combat_survived: Some(|c, me| {
+                    if let Some(p) = c.player(me.side)
+                        && p.board.iter().any(|m| {
+                            m.eid == me.eid && db().normal_of(m.card) == db().normal_of(me.card)
+                        })
+                        && !p.survival_rewards.contains(&me.eid)
+                    {
+                        p.survival_rewards.push(me.eid);
                     }
                 }),
                 start_of_turn: Some(|c, me| {
-                    winner_watch(c, me);
-                    let Some(m) = c.minion_mut(me.eid) else {
-                        return;
-                    };
-                    let died = m.counter == 1;
-                    m.counter = 0;
-                    if !died {
+                    let earned = c.player(me.side).is_some_and(|p| {
+                        let found = p.survival_rewards.contains(&me.eid);
+                        p.survival_rewards.retain(|eid| *eid != me.eid);
+                        found
+                    });
+                    if earned {
                         for _ in 0..me.g() {
                             give_triple_reward(c, me.side);
                         }
@@ -260,6 +230,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     gem_bonus(c, me.side, me.g(), 0);
                 }),
                 listens: ev::DAMAGED,
+                flags: flag::COMBAT_USES,
                 ..E
             },
         ),
@@ -280,29 +251,37 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Nalaa: whenever you cast a spell, give a friendly minion of each type
-        // +4/+3 (+8/+6). Any spell cast from hand counts (Blood Gems too).
+        // Timewarped Nalaa: at end of turn, +3/+3 (+6/+6) per type, improved
+        // by each Tavern spell cast this turn (including before this minion arrived).
         (
             "BG34_Giant_205",
             Script {
-                on_event: Some(|c, me, e| {
-                    if matches!(e, Event::SpellCast { side, .. } if *side == me.side) {
-                        for (t, _) in one_minion_per_type(c, me.side, |_| true) {
-                            c.buff(t, 4 * me.g(), 3 * me.g());
-                        }
+                end_of_turn: Some(|c, me| {
+                    let n = c
+                        .player_stats(me.side)
+                        .map_or(0, |p| p.tavern_spells_cast_turn);
+                    let value = n.max(0).saturating_add(1).saturating_mul(3 * me.g());
+                    for (t, _) in one_minion_per_type(c, me.side, |_| true) {
+                        c.buff(t, value, value);
                     }
                 }),
-                listens: ev::SPELL_CAST,
+                shown: Some(|c, sh| {
+                    let n = c
+                        .player_stats(sh.side)
+                        .map_or(0, |p| p.tavern_spells_cast_turn);
+                    let value = n.max(0).saturating_add(1).saturating_mul(3 * sh.g());
+                    vec![value, value]
+                }),
                 ..E
             },
         ),
-        // Timewarped Geomancer: Avenge (5): get a Blood Gem; your Blood Gems give an extra
+        // Timewarped Geomancer: Avenge (5): get 1 (2) Blood Gems; your Blood Gems give an extra
         // +1/+1 (+2/+2) this game.
         (
             "BG34_Giant_305",
             Script {
                 avenge: Some((5, 5, |c, me| {
-                    give_n(c, me.side, BLOOD_GEM, 1);
+                    give_n(c, me.side, BLOOD_GEM, me.g() as usize);
                     gem_bonus(c, me.side, me.g(), me.g());
                 })),
                 ..E
@@ -373,6 +352,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::KILLED,
+                flags: flag::COMBAT_USES,
                 ..E
             },
         ),
@@ -391,15 +371,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Tipper: end of turn with unspent Gold: +1 (+2) maximum Gold.
+        // Timewarped Tipper: Activate (1), +1 (+2) maximum Gold.
         (
             "BG34_Giant_604",
             Script {
-                end_of_turn: Some(|c, me| {
-                    if c.player_ref(me.side).is_some_and(|p| p.gold > 0) {
-                        c.add_max_gold(me.side, me.g());
-                    }
-                }),
+                activate: Some((1, TargetSpec::None, |c, me, _| {
+                    c.add_max_gold(me.side, me.g());
+                })),
                 ..E
             },
         ),
@@ -478,7 +456,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             .collect();
                     offer_forms(c, me, cards);
                 })),
-                discover_pick: Some(|c, side, source, item| form_pick(c, side, source, item, true)),
+                discover_pick: Some(|c, side, source, _bound, item| {
+                    form_pick(c, side, source, item, true)
+                }),
                 // A choice that never resolved (its pick was merged into a triple).
                 start_of_turn: Some(|c, me| {
                     if let Some(m) = c.minion_mut(me.eid) {
@@ -509,7 +489,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         c.g.universe
                             .iter()
                             .copied()
-                            .filter(|x| db().get(*x).pools.tier7 && db().get(*x).golden.is_some())
+                            .filter(|x| {
+                                c.g.cfg.pools(db().get(*x)).tier7 && db().get(*x).golden.is_some()
+                            })
                             .map(|x| (x, c.g.pool.get(x) as u64))
                             .collect();
                     let cards = c
@@ -520,7 +502,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     // No Tier 7 minion left: it tries again next turn.
                     offer_forms(c, me, cards);
                 }),
-                discover_pick: Some(|c, side, source, item| {
+                discover_pick: Some(|c, side, source, _bound, item| {
                     form_pick(c, side, source, item, false)
                 }),
                 // "In two turns, choose from three Golden Tier 7 minions to transform into.
@@ -529,54 +511,39 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Bloodbinder: start of turn, get 5 (10) Blood Gems that also count as
+        // Timewarped Bloodbinder: Activate (0), get 5 (10) Blood Gems that also count as
         // Tavern spells. The gems carry `TAVERN_GEM` as data; `Ctx::cast_spell` treats such a
         // gem as a Tavern spell.
         (
             "BG34_PreMadeChamp_076",
             Script {
-                start_of_turn: Some(|c, me| {
+                activate: Some((0, TargetSpec::None, |c, me, _| {
                     for _ in 0..5 * me.g() {
                         c.add_to_hand(
                             me.side,
                             Item::Spell {
                                 card: cid(BLOOD_GEM),
                                 data: TAVERN_GEM,
+                                mods: Default::default(),
                             },
                         );
                     }
-                }),
+                })),
                 ..E
             },
         ),
-        // Timewarped Bandit: start of turn, discard a spell for this to play 4 (8) Blood Gems on
-        // all your minions. The spell is a random unlocked one in hand; with none, nothing happens.
+        // Timewarped Bandit: Activate (0), discard a chosen card and play 4 (8) Gems on all.
         (
             "BG34_PreMadeChamp_078",
             Script {
-                start_of_turn: Some(|c, me| {
-                    let spells: Vec<EntityId> = c
-                        .player_ref(me.side)
-                        .map(|p| {
-                            p.hand
-                                .iter()
-                                .filter(|h| {
-                                    crate::recruit::discardable(h) && h.item.as_minion().is_none()
-                                })
-                                .map(|h| h.hid)
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    let Some(&hid) = c.g.rng.pick(&spells) else {
-                        return;
-                    };
+                activate: Some((0, TargetSpec::Hand, |c, me, hid| {
                     if crate::recruit::discard_card(c, me.side, hid).is_none() {
                         return;
                     }
                     for t in c.friendly(me.side) {
                         gems_on(c, me.side, t, 4 * me.g());
                     }
-                }),
+                })),
                 ..E
             },
         ),
@@ -595,8 +562,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 on_sell: Some(|c, me| {
+                    let profile = c.g.cfg.pool_profile;
                     for _ in 0..me.g().saturating_add(me.data.max(0)) {
-                        if let Some(x) = c.random_minion(|d| d.pools.tier7) {
+                        if let Some(x) = c.random_minion(|d| profile.pools(d).tier7) {
                             c.give_card(me.side, x);
                         }
                     }
@@ -608,4 +576,22 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
     ]
+}
+
+#[cfg(test)]
+mod pool_profile_tests {
+    use super::*;
+    #[test]
+    fn random_minor_generators_exclude_new_and_old_second_power_spells() {
+        let mut g = Game::new(373706, crate::RulesConfig::season_372_preview());
+        g.with_recruit(0, |c| {
+            let pool = minor_timewarp(c, |_| true);
+            assert!(!pool.is_empty());
+            assert!(
+                pool.iter()
+                    .all(|id| db().get(*id).grants_hero_power.is_none())
+            );
+            assert!(pool.iter().all(|id| c.g.cfg.pools(db().get(*id)).timewarp));
+        });
+    }
 }

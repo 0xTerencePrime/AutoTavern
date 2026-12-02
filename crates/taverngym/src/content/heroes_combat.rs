@@ -251,7 +251,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         .power_mut(me.side, me.card)
                         .map_or(0, |h| std::mem::take(&mut h.counter))
                         as EntityId;
-                    let Some(mut copy) = c.minion(t).filter(|m| m.alive()).cloned() else {
+                    let Some(original) = c.minion(t).filter(|m| m.alive()).cloned() else {
                         return;
                     };
                     // The copy comes back where the minion stood, not at the far right.
@@ -260,9 +260,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     });
                     c.destroy(t);
                     c.resolve_deaths();
-                    copy.eid = c.g.alloc_eid();
-                    copy.combat_only = true;
-                    copy.pool_copies = 0;
+                    let copy = c.full_copy_for_summon(&original);
                     c.when_space(
                         me.side,
                         crate::engine::SpaceReq::InPlace(copy, right, index),
@@ -361,13 +359,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if !c.combat || *side != me.side || *eid == me.eid {
                         return;
                     }
-                    let deathrattles = c
+                    let grants = c
                         .dead_record(me.side, *eid)
-                        .map(|d| d.deathrattle_cards.clone())
+                        .map(|d| d.deathrattle_grants.clone())
                         .unwrap_or_default();
                     for _ in 0..me.g() {
                         if let Some(m) = c.minion_mut(me.eid) {
-                            m.gained_dr.extend(deathrattles.iter().copied());
+                            m.deathrattle_grants.extend(grants.iter().cloned());
                         }
                     }
                 }),

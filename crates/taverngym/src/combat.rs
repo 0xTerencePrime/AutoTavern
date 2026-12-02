@@ -94,13 +94,21 @@ impl Game {
         ghost: Option<(Vec<Minion>, u8)>,
         observed_first: Option<Side>,
     ) -> CombatOutcome {
+        self.players[a].survival_rewards.clear();
+        if let Some(p) = b {
+            self.players[p].survival_rewards.clear();
+        }
         let board_a = prepare(self.players[a].board.clone());
         let (board_b, ghost_tier) = match (b, ghost) {
             (Some(pb), _) => (prepare(self.players[pb].board.clone()), 0),
             (None, Some((bd, t))) => (prepare(bd), t),
             (None, None) => (vec![], 1),
         };
-        let mut ctx = Ctx::new(self, [board_a, board_b], [Some(a), b], true);
+        let mut ctx = if observed_first.is_some() {
+            Ctx::from_started_combat(self, [board_a, board_b], [Some(a), b])
+        } else {
+            Ctx::new(self, [board_a, board_b], [Some(a), b], true)
+        };
         ctx.frame();
         ctx.cs[0].tier = ctx.g.players[a].tier;
         ctx.cs[1].tier = match b {
@@ -109,6 +117,7 @@ impl Game {
         };
         if b.is_none() {
             ctx.ghost_of[1] = ctx.g.ghost_player.take();
+            ctx.init_ghost_bonuses(1);
         }
         ctx.first = match observed_first {
             Some(side) => side,
@@ -118,6 +127,11 @@ impl Game {
             restore_visible_combat_memory(&mut ctx);
         }
         let out = run(&mut ctx, observed_first.is_none());
+        if !out.truncated {
+            for side in 0..2 {
+                ctx.run_board_hook(side, |s| s.combat_survived, 1, "survived combat");
+            }
+        }
         let frames = std::mem::take(&mut ctx.frames);
         let log = format!(
             "combat p{a} vs {:?}: winner {} dmg {}{}",
@@ -148,6 +162,7 @@ impl Game {
                 let st = &mut self.players[p].stats;
                 st.last_deity = out.stats[side].deity_wakes > 0;
                 st.last_returned_max = out.stats[side].returned_max as i32;
+                st.last_combat_summons = (!out.truncated).then_some(out.stats[side].summons);
             }
         }
         let set_result = |p: &mut crate::state::Player, won: bool, lost: bool| {
@@ -217,7 +232,9 @@ impl Game {
 
 fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
     if initialize {
+        ctx.start_of_combat_pending = true;
         start_of_combat(ctx);
+        ctx.start_of_combat_pending = false;
         ctx.flush_waiting();
     }
     ctx.frame();
@@ -380,22 +397,25 @@ fn start_of_combat(ctx: &mut Ctx) {
     // effects run once per stack and are used up; others run once with `data` = stacks.
     for s in order {
         let Some(p) = ctx.owner[s] else { continue };
-        let effects: Vec<(crate::cards::CardId, i32)> = ctx.g.players[p]
+        let effects: Vec<_> = ctx.g.players[p]
             .effects
             .iter()
-            .map(|x| (x.card, x.stacks))
+            .map(|x| (x.card, x.stacks, x.spell_mods))
             .collect();
-        for (card, stacks) in effects {
+        for (card, stacks, mods) in effects {
             let Some(sc) = script(card) else { continue };
             let Some(fx) = sc.start_of_combat else {
                 continue;
             };
             let once = sc.has_flag(flag::NEXT_COMBAT);
             if once {
-                ctx.g.players[p].effects.retain(|x| x.card != card);
+                ctx.g.players[p]
+                    .effects
+                    .retain(|x| x.card != card || x.spell_mods != mods);
             }
             for _ in 0..if once { stacks.max(0) } else { 1 } {
                 let mut me = me0(s, card);
+                me.spell_mods = mods;
                 me.data = stacks;
                 let prev_src = ctx.src.replace(card);
                 fx(ctx, me);
@@ -431,6 +451,9 @@ fn start_of_combat(ctx: &mut Ctx) {
             ctx.g
                 .log(|| format!("{who} Start of Combat (in hand): {name}"));
             let me = Me {
+                deathrattle_counter: None,
+                spell_mods: Default::default(),
+                granted_stats: None,
                 side: s,
                 eid: hid,
                 card,
@@ -460,6 +483,9 @@ fn start_of_combat(ctx: &mut Ctx) {
 
 fn me0(side: Side, card: crate::cards::CardId) -> Me {
     Me {
+        deathrattle_counter: None,
+        spell_mods: Default::default(),
+        granted_stats: None,
         side,
         eid: 0,
         card,
@@ -572,7 +598,7 @@ pub fn attack_now(ctx: &mut Ctx, side: Side, attacker: EntityId) {
     else {
         return;
     };
-    ctx.guard(crate::guard::Site::AttackNow, u32::from(card.0));
+    ctx.guard(crate::guard::Site::AttackNow, card.0);
     if let Some(target) = pick_target(ctx, 1 - side) {
         do_attack(ctx, side, attacker, target);
         ctx.resolve_deaths();
@@ -582,9 +608,7 @@ pub fn attack_now(ctx: &mut Ctx, side: Side, attacker: EntityId) {
 /// Resolve one attack: Stealth drops, Rally and "whenever attacks" triggers fire, then both
 /// minions deal damage simultaneously (Cleave also hits the defender's neighbours).
 pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: EntityId) {
-    let card = ctx
-        .minion(attacker)
-        .map_or(u32::MAX, |m| u32::from(m.card.0));
+    let card = ctx.minion(attacker).map_or(u32::MAX, |m| m.card.0);
     ctx.guard(crate::guard::Site::Attack, card);
     ctx.cs[side].attacks_made += 1;
     if let Some(m) = ctx.minion_mut(attacker) {
@@ -613,6 +637,13 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     }
     let atk_a = a.atk;
     let atk_d = d.atk;
+    // Resilient protects the directly attacked defender, not retaliating/effect
+    // damage or a neighbour that was only hit by Cleave. Avoid (atk + 1) overflow.
+    let strike = if d.has(Kw::RESILIENT) && atk_a > 0 {
+        atk_a / 2 + atk_a % 2
+    } else {
+        atk_a
+    };
     // Wildfire Elemental: excess damage when it kills the defender (golden: both neighbours).
     static WILDFIRE: std::sync::OnceLock<crate::cards::CardId> = std::sync::OnceLock::new();
     let wf = *WILDFIRE.get_or_init(|| crate::cards::db().id("BGS_126"));
@@ -620,7 +651,11 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
         let shielded = d.has(Kw::DIVINE_SHIELD) && d.shield_hits > 0;
         (
             a.golden,
-            if shielded { 0 } else { atk_a - d.hp },
+            if shielded {
+                0
+            } else {
+                strike.saturating_sub(d.hp)
+            },
             ctx.neighbors(defender),
         )
     });
@@ -631,22 +666,12 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     } else {
         vec![]
     };
-    // The exchange deals all its damage first, then the damage triggers fire; Cleave carries
-    // Venomous to every target it hits.
+    // Deal the whole exchange before damage triggers. 37.2 restricts Venomous
+    // to the directly attacked minion; shielded primary hits keep the keyword.
     ctx.defer_hits = true;
-    let venom = ctx.minion(attacker).is_some_and(|m| m.has(Kw::VENOMOUS));
-    ctx.keep_venom = cleave && venom;
-    let mut dealt = ctx.damage(attacker, defender, atk_a);
+    ctx.damage(attacker, defender, strike);
     for n in splash {
-        dealt = dealt.saturating_add(ctx.damage(attacker, n, atk_a));
-    }
-    if ctx.keep_venom {
-        ctx.keep_venom = false;
-        if dealt > 0
-            && let Some(m) = ctx.minion_mut(attacker)
-        {
-            m.remove(Kw::VENOMOUS);
-        }
+        ctx.cleave_damage(attacker, n, atk_a);
     }
     if !immune_attacking {
         ctx.damage(defender, attacker, atk_d);
@@ -658,6 +683,9 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
         && let Some(fx) = script(m.card).and_then(|s| s.after_attack)
     {
         let me = Me {
+            deathrattle_counter: None,
+            spell_mods: Default::default(),
+            granted_stats: None,
             side,
             eid: attacker,
             card: m.card,
@@ -706,6 +734,9 @@ pub fn run_rally(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
             crate::cards::db().get(c).is_golden()
         };
         let me = Me {
+            deathrattle_counter: None,
+            spell_mods: Default::default(),
+            granted_stats: None,
             side,
             eid: attacker,
             card: c,
@@ -718,6 +749,76 @@ pub fn run_rally(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
             let prev_src = ctx.src.replace(me.card);
             fx(ctx, me, defender);
             ctx.src = prev_src;
+        }
+    }
+}
+
+#[cfg(test)]
+mod season_372_timing_tests;
+
+#[cfg(test)]
+mod timing_tests {
+    use super::*;
+    use crate::cards::cid;
+
+    #[test]
+    fn queued_hand_summon_waits_past_every_start_of_combat_effect() {
+        let mut g = Game::new(372008, crate::RulesConfig::default());
+        g.with_recruit(0, |c| {
+            c.give_card(0, cid("BG26_137"));
+        });
+        g.players[0].hand[0]
+            .item
+            .as_minion_mut()
+            .unwrap()
+            .set_stats(10, 10);
+        let boards = [
+            ["BG27_556", "BG36_245"]
+                .into_iter()
+                .map(|id| Minion::new(g.alloc_eid(), cid(id)))
+                .collect(),
+            vec![],
+        ];
+        let mut ctx = Ctx::new(&mut g, boards, [Some(0), None], true);
+        run(&mut ctx, true);
+        let from_hand = ctx.boards[0]
+            .iter()
+            .find(|m| m.card == cid("BG26_137"))
+            .unwrap();
+        // Runic Arcanist casts Shiny Ring twice. It must finish before Forager's
+        // waiting summon, despite nested spell/death-resolution flushes.
+        assert_eq!((from_hand.atk, from_hand.hp), (10, 10));
+        assert_eq!(ctx.cs[0].from_hand.len(), 1);
+        assert!(ctx.cs[0].waiting.is_empty());
+    }
+
+    #[test]
+    fn snapper_piranhas_wait_past_other_opening_buffs() {
+        for gold in [false, true] {
+            let mut g = Game::new(373306, crate::RulesConfig::default());
+            let card = if gold {
+                crate::cards::db().golden_of(cid("BG32_201"))
+            } else {
+                cid("BG32_201")
+            };
+            let boards = [
+                vec![
+                    Minion::new(g.alloc_eid(), card),
+                    Minion::new(g.alloc_eid(), cid("BG36_245")),
+                ],
+                vec![],
+            ];
+            let mut ctx = Ctx::new(&mut g, boards, [Some(0), None], true);
+            run(&mut ctx, true);
+            let tokens: Vec<_> = ctx.boards[0]
+                .iter()
+                .filter(|m| m.card == cid("BG32_201t"))
+                .collect();
+            assert_eq!(tokens.len(), if gold { 2 } else { 1 });
+            assert!(
+                tokens.iter().all(|m| (m.atk, m.hp) == (3, 1)),
+                "queued tokens must miss the Arcanist's opening Shiny Rings"
+            );
         }
     }
 }

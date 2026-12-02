@@ -3,9 +3,9 @@
 use super::*;
 
 fn tavern_elementals(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.tavern_elemental_atk = p.stats.tavern_elemental_atk.saturating_add(a);
-        p.stats.tavern_elemental_hp = p.stats.tavern_elemental_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.tavern_elemental_atk = p.tavern_elemental_atk.saturating_add(a);
+        p.tavern_elemental_hp = p.tavern_elemental_hp.saturating_add(h);
     }
     c.buff_tavern(side, a, h, Races::ELEMENTAL);
 }
@@ -45,9 +45,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if let Some(t) = played_elemental(c, me, e) {
                         let k = me.g()
-                            * (1 + c
-                                .player_ref(me.side)
-                                .map_or(0, |p| p.stats.minions_played_turn));
+                            * (1 + c.player_stats(me.side).map_or(0, |p| p.minions_played_turn));
                         c.buff(t, 2 * k, k);
                     }
                 }),
@@ -148,20 +146,20 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG36_181",
             Script {
                 on_sell: Some(|c, me| {
-                    let bonus = c.player_ref(me.side).map_or(0, |p| p.stats.baller_bonus);
+                    let bonus = c.player_stats(me.side).map_or(0, |p| p.baller_bonus);
                     let v = 2 * me.g() * (1 + bonus);
                     for e in c.friendly(me.side) {
                         if e != me.eid {
                             c.buff(e, v, v);
                         }
                     }
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.baller_bonus = p.stats.baller_bonus.saturating_add(1);
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.baller_bonus = p.baller_bonus.saturating_add(1);
                     }
                 }),
                 // "When you sell this, give your minions +2/+2. Improve your future Ballers."
                 shown: Some(|c, sh| {
-                    let bonus = c.player_ref(sh.side).map_or(0, |p| p.stats.baller_bonus);
+                    let bonus = c.player_stats(sh.side).map_or(0, |p| p.baller_bonus);
                     let v = 2 * sh.g() * (1 + bonus);
                     vec![v, v]
                 }),
@@ -179,11 +177,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if matches!(e, Event::SpellCast { side, tavern: true, .. } if *side == me.side)
                     {
                         for _ in 0..me.g() {
-                            tavern_elementals(c, me.side, 4, 3);
+                            tavern_elementals(c, me.side, 3, 3);
                             // Azerite Portrait: friendly Elementals get the stats too.
                             if has_trinket(c, me.side, "BG30_MagicItem_431") {
                                 for t in c.friendly_where(me.side, |m| m.is(Races::ELEMENTAL)) {
-                                    c.buff(t, 4, 3);
+                                    c.buff(t, 3, 3);
                                 }
                             }
                         }
@@ -225,8 +223,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 spell: Some(|c, me, t| {
                     let n = c
-                        .player_ref(me.side)
-                        .map_or(0, |p| p.stats.elementals_played_turn);
+                        .player_stats(me.side)
+                        .map_or(0, |p| p.elementals_played_turn);
                     let k = 4 * (1 + n);
                     spell_buff(c, me, t, k, k);
                 }),
@@ -234,8 +232,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "Give a minion +4/+4. (Improved by each Elemental you played this turn!)"
                 shown: Some(|c, sh| {
                     let n = c
-                        .player_ref(sh.side)
-                        .map_or(0, |p| p.stats.elementals_played_turn);
+                        .player_stats(sh.side)
+                        .map_or(0, |p| p.elementals_played_turn);
                     let k = 4 * (1 + n);
                     shown_spell_stats(c, sh, k, k)
                 }),
@@ -256,7 +254,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     for t in
                         c.friendly_where(me.side, |m| m.is(Races::ELEMENTAL) && m.eid != me.eid)
                     {
-                        c.buff(t, 3 * k, 3 * k);
+                        c.buff(t, 4i32.saturating_mul(k), 4i32.saturating_mul(k));
                     }
                 }),
                 on_event: Some(|c, me, e| {
@@ -268,10 +266,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 listens: ev::PLAYED,
                 flags: flag::IMPROVES,
-                // "Start of Combat: Give your other Elementals +3/+3. (Improves after you play
+                // "Start of Combat: Give your other Elementals +4/+4. (Improves after you play
                 // an Elemental!)"
                 shown: Some(|_, sh| {
-                    let k = 3 * (sh.g().saturating_add(sh.counter()));
+                    let k = 4i32.saturating_mul(sh.g().saturating_add(sh.counter()));
                     vec![k, k]
                 }),
                 ..E
@@ -290,7 +288,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     m.counter += 1;
-                    if m.counter < 4 {
+                    if m.counter < 3 {
                         return;
                     }
                     m.counter = 0;
@@ -299,9 +297,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::PLAYED,
-                // "After you play 4 Elementals, gain the stats of the highest-Health minion in
-                // the Tavern. (4 left!)"
-                shown: Some(|_, sh| vec![4, (4 - sh.counter()).max(0)]),
+                // "After you play 3 Elementals, gain the stats of the highest-Health minion in
+                // the Tavern. (3 left!)"
+                shown: Some(|_, sh| vec![3, (3 - sh.counter()).max(0)]),
                 ..E
             },
         ),

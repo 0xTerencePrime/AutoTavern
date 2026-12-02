@@ -15,6 +15,14 @@ use crate::types::{EntityId, Races, Side};
 /// Identity of the thing whose hook is running.
 #[derive(Clone, Copy, Debug)]
 pub struct Me {
+    /// Counter captured by a copied Deathrattle. None reads the native live/dead body;
+    /// Some(0) is a fresh printed hook, independent of the recipient's other counters.
+    pub deathrattle_counter: Option<i32>,
+    /// Enrichment carried by this spell or a delayed instance of its effect.
+    pub spell_mods: crate::state::SpellMods,
+    /// Stats captured by a granted effect, independent of its generic counter.
+    /// None for a native card or an attachment without a numeric stat payload.
+    pub granted_stats: Option<(i32, i32)>,
     pub side: Side,
     /// Minion entity carrying the script (0 for hero powers, trinkets, spells).
     pub eid: EntityId,
@@ -60,6 +68,8 @@ pub enum TargetSpec {
     FriendlyEligiblePirate,
     /// A minion in the tavern.
     Tavern,
+    /// A tavern minion except either form of the given definition (Siren's Song).
+    TavernExcept(CardId),
     /// A friendly minion whose Rally an effect can trigger (Sky-hatch Runaway).
     FriendlyRallyTriggerable,
     /// A non-Golden Tavern minion or a Tavern spell (Kidnap Sack).
@@ -73,8 +83,14 @@ pub enum TargetSpec {
     /// A friendly or Tavern minion that is not Golden and has a Golden form (Timewarped
     /// Goldenizer).
     AnyNonGolden,
+    /// A different, non-Golden minion of this type, friendly or in the Tavern.
+    AnyNonGoldenRaceOther(Races),
     /// A card in the owner's hand (discard costs).
     Hand,
+    /// A minion in the owner's hand (read/buff target; locked cards are eligible).
+    HandMinion,
+    /// A stat-giving Tavern spell instance in hand; locks do not prevent enrichment.
+    HandStatSpell,
     /// Friendly board minion that has the given hook (Battlecry / Rally / Deathrattle).
     FriendlyHas(Hook),
     /// Friendly or tavern minion of tier <= n (Duplicating Lens).
@@ -171,6 +187,14 @@ pub fn gildable_buddy(m: &crate::state::Minion) -> bool {
 
 /// Whether a minion (host card or any attached card) has a hook.
 pub fn minion_has(m: &crate::state::Minion, h: Hook) -> bool {
+    if matches!(h, Hook::Deathrattle)
+        && m.deathrattle_grants.iter().any(|g| {
+            g.script_card()
+                .is_none_or(|c| script(c).is_some_and(|s| s.deathrattle.is_some()))
+        })
+    {
+        return true;
+    }
     std::iter::once(m.card)
         .chain(m.attached.iter().copied())
         .chain(
@@ -185,11 +209,14 @@ pub fn minion_has(m: &crate::state::Minion, h: Hook) -> bool {
 pub type Fx = fn(&mut Ctx, Me);
 pub type FxT = fn(&mut Ctx, Me, EntityId);
 pub type FxE = fn(&mut Ctx, Me, &Event);
-/// `Script::discover_pick`: (ctx, side, source card, pick) -> the pick, unless consumed.
-pub type FxPick = fn(&mut Ctx, Side, CardId, crate::state::Item) -> Option<crate::state::Item>;
+/// `Script::discover_pick`: (ctx, side, source card, bound entity, pick).
+/// Returns the pick for normal hand delivery, or None when the effect consumes it.
+pub type FxPick =
+    fn(&mut Ctx, Side, CardId, Option<EntityId>, crate::state::Item) -> Option<crate::state::Item>;
 
 /// A card whose text is being displayed (see `Script::shown`).
 pub struct Shown<'a> {
+    pub spell_mods: crate::state::SpellMods,
     pub side: Side,
     /// The card shown (the golden card for a golden instance).
     pub card: CardId,
@@ -215,6 +242,9 @@ impl Shown<'_> {
 /// the text (every number, the fixed ones too).
 pub type FxShown = fn(&Ctx, &Shown) -> Vec<i32>;
 
+/// Positive stat gain on a board instance; the final flag marks a temporary gain.
+pub type FxStatGain = fn(&mut Ctx, Me, i32, i32, bool);
+
 #[derive(Clone, Copy)]
 pub struct Script {
     // --- minion hooks ---
@@ -229,10 +259,22 @@ pub struct Script {
     /// Avenge (threshold normal, threshold golden, effect).
     pub avenge: Option<(u16, u16, Fx)>,
     pub on_sell: Option<Fx>,
+    /// Sold body's immutable snapshot, after removal from the board.
+    pub on_sell_snapshot: Option<fn(&mut Ctx, Me, &crate::state::Minion)>,
+    /// The source on board gained actual positive stats; bool = temporary gain.
+    pub on_stat_gain: Option<FxStatGain>,
+    /// An instance in hand starts a turn; includes locked cards, which still age.
+    pub hand_start_of_turn: Option<Fx>,
     /// Start of Combat while this card is in hand (`me.eid` = hand id).
     pub hand_start_of_combat: Option<Fx>,
     pub start_of_turn: Option<Fx>,
     pub end_of_turn: Option<Fx>,
+    /// A condition checked once after the actual turn's effects and choices settle.
+    /// Separate from repeatable/activatable end-of-turn effects (e.g. Missions).
+    pub turn_end_check: Option<Fx>,
+    /// A surviving combat body, after a non-truncated battle. Rewards write through
+    /// to its owner; this does not run for a dead original or an unfinished battle.
+    pub combat_survived: Option<Fx>,
     /// Activate (gold cost, target, effect).
     pub activate: Option<(i32, TargetSpec, FxT)>,
     /// Behaviour of this card's persistent player effect (`Player::effects`), with its mask.
@@ -272,10 +314,13 @@ pub struct Script {
     /// Carry state into the golden made from `parts` (e.g. counter progress).
     pub on_merge: Option<fn(&mut crate::state::Minion, &[crate::state::Minion])>,
     /// The pick of a Discover this card offered, before it goes to the hand:
-    /// `(ctx, side, source card, pick)`. Returning None consumes the pick ("choose a minion
+    /// `(ctx, side, source card, bound entity, pick)`. Returning None consumes the pick ("choose a minion
     /// to transform into", a Pirate boarding Nellie's Ship): it never enters the hand, so a
-    /// full hand doesn't matter and no "after you Discover" effect fires.
+    /// full hand doesn't matter. Such a callback is responsible for emitting Discovered
+    /// when it performs a real Discover (e.g. Clunker Junker), rather than a form choice.
     pub discover_pick: Option<FxPick>,
+    /// Observe a chosen item before it enters the hand, with the exact source entity.
+    pub discover_chosen: Option<fn(&mut Ctx, Side, EntityId, &crate::state::Item)>,
     /// Extra eligibility for being offered to a player (trinkets); None = always.
     pub offer_ok: Option<fn(&crate::engine::Game, crate::types::PlayerId) -> bool>,
     /// Display only: the current values of the numbers in the card's text --
@@ -323,6 +368,9 @@ pub mod flag {
     /// the normal card's steps so that a triple can add up the growth of its parts exactly
     /// (`Ctx::merge_golden`).
     pub const IMPROVES: u32 = 1 << 14;
+    /// `counter` contains charges used only in one combat. A persistent full
+    /// copy starts afresh when entering a later combat; in-combat copies keep it.
+    pub const COMBAT_USES: u32 = 1 << 15;
 }
 
 impl Script {
@@ -335,9 +383,14 @@ impl Script {
         rally: None,
         avenge: None,
         on_sell: None,
+        on_sell_snapshot: None,
+        on_stat_gain: None,
+        hand_start_of_turn: None,
         hand_start_of_combat: None,
         start_of_turn: None,
         end_of_turn: None,
+        turn_end_check: None,
+        combat_survived: None,
         activate: None,
         persistent_event: None,
         persistent_listens: 0,
@@ -357,6 +410,7 @@ impl Script {
         on_create: None,
         on_merge: None,
         discover_pick: None,
+        discover_chosen: None,
         on_stats: None,
         after_attack: None,
         followup: None,
@@ -476,7 +530,7 @@ pub fn implemented(c: CardId) -> bool {
     static CACHE: OnceLock<Vec<bool>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| {
         (0..db().len())
-            .map(|i| implemented_uncached(CardId(i as u16)))
+            .map(|i| implemented_uncached(CardId(i as u32)))
             .collect()
     });
     cache.get(c.idx()).copied().unwrap_or(false)

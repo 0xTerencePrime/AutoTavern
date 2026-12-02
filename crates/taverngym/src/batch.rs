@@ -157,7 +157,26 @@ impl BatchEnv {
         controlled: Vec<PlayerId>,
         threads: usize,
     ) -> Result<BatchEnv, String> {
+        let history = vec![vec![None; cfg.num_players]; n_games];
+        Self::new_with_history(n_games, seed, cfg, controlled, threads, history)
+    }
+
+    /// Explicit history per game and per seat, reused on episode reset.
+    pub fn new_with_history(
+        n_games: usize,
+        seed: u64,
+        cfg: RulesConfig,
+        controlled: Vec<PlayerId>,
+        threads: usize,
+        history: Vec<crate::history::PreviousWarbands>,
+    ) -> Result<BatchEnv, String> {
         cfg.validate()?;
+        if history.len() != n_games {
+            return Err("prior-game input must match n_games".into());
+        }
+        for h in &history {
+            crate::history::validate(h, cfg.num_players)?;
+        }
         if n_games == 0 {
             return Err("n_games must be at least 1".into());
         }
@@ -181,7 +200,11 @@ impl BatchEnv {
             threads: threads.max(1),
             illegal_penalty: -0.01,
         };
-        env.episodes = (0..n_games).map(|i| env.fresh(i, 0)).collect();
+        env.episodes = history
+            .into_iter()
+            .enumerate()
+            .map(|(i, h)| env.fresh(i, 0, h))
+            .collect();
         Ok(env)
     }
 
@@ -189,8 +212,9 @@ impl BatchEnv {
         splitmix64(splitmix64(self.seed ^ splitmix64(game as u64)) ^ index)
     }
 
-    fn fresh(&self, game: usize, index: u64) -> Episode {
-        let mut g = Game::new(self.game_seed(game, index), self.cfg.clone());
+    fn fresh(&self, game: usize, index: u64, history: crate::history::PreviousWarbands) -> Episode {
+        let mut g = Game::new_with_history(self.game_seed(game, index), self.cfg.clone(), history)
+            .expect("validated prior-game input");
         advance(&mut g, &self.controlled);
         Episode {
             game: g,
@@ -224,6 +248,24 @@ impl BatchEnv {
     /// Episode `i`: the game and where its controlled seats stand.
     pub fn episode(&self, i: usize) -> &Episode {
         &self.episodes[i]
+    }
+
+    /// Game `i` for editing (debug commands). Its episode state (finished seats) is kept.
+    pub fn game_mut(&mut self, i: usize) -> Option<&mut Game> {
+        self.episodes.get_mut(i).map(|e| &mut e.game)
+    }
+
+    /// Ragged numeric mechanism tables, in the same controlled-seat slot order
+    /// as the dense observation. Requested separately to keep the dense path lean.
+    pub fn observe_details(&self) -> Vec<Vec<crate::obs::details::NumericTable>> {
+        self.episodes
+            .iter()
+            .flat_map(|e| {
+                self.controlled
+                    .iter()
+                    .map(move |p| crate::obs::details::observe(&e.game, *p))
+            })
+            .collect()
     }
 
     /// Write every slot's observation features (`n_slots x OBS_FLOATS`), card indices
@@ -344,7 +386,7 @@ impl BatchEnv {
             }
         }
         if e.finished.iter().all(|x| *x) {
-            *e = self.fresh(gi, e.index + 1);
+            *e = self.fresh(gi, e.index + 1, e.game.previous_warbands.clone());
         }
     }
 

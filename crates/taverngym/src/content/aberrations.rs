@@ -70,7 +70,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG36_114",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let n = c.player_ref(me.side).map_or(0, |p| p.stats.cards_discarded);
+                    let n = c.player_stats(me.side).map_or(0, |p| p.cards_discarded);
                     let k = 2 * me.g() * (1 + n);
                     if let Some(t) = c.leftmost(me.side) {
                         c.buff(t, k, k);
@@ -79,7 +79,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "At the end of your turn, give your left-most minion +2/+2. (Improved by
                 // each card you've discarded this game!)"
                 shown: Some(|c, sh| {
-                    let n = c.player_ref(sh.side).map_or(0, |p| p.stats.cards_discarded);
+                    let n = c.player_stats(sh.side).map_or(0, |p| p.cards_discarded);
                     let k = 2 * sh.g() * (1 + n);
                     vec![k, k]
                 }),
@@ -122,18 +122,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG36_318",
             Script {
                 deathrattle: Some(|c, me| {
-                    let n = c
-                        .player_ref(me.side)
-                        .map_or(0, |p| p.stats.tavern_spells_cast);
+                    let n = c.player_stats(me.side).map_or(0, |p| p.tavern_spells_cast);
                     let k = me.g() * (1 + n);
                     buff_deity(c, me.side, 2 * k, k);
                 }),
                 // "Deathrattle: Give your Deity +2/+1. (Improved by each Tavern spell you've
                 // cast this game!)"
                 shown: Some(|c, sh| {
-                    let n = c
-                        .player_ref(sh.side)
-                        .map_or(0, |p| p.stats.tavern_spells_cast);
+                    let n = c.player_stats(sh.side).map_or(0, |p| p.tavern_spells_cast);
                     let k = sh.g() * (1 + n);
                     vec![2 * k, k]
                 }),
@@ -155,7 +151,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                                     crate::recruit::discardable(h)
                                         && !h.held
                                         && matches!(h.item,
-                                        Item::Spell { card, data }
+                                        Item::Spell { card, data , ..}
                                             if is_tavern_spell_instance(card, data))
                                 })
                                 .take(3 * me.g() as usize)
@@ -177,8 +173,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG36_104",
             Script {
                 deathrattle: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(4 * me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_hp = p.spell_hp.saturating_add(4 * me.g());
                     }
                 }),
                 ..E
@@ -198,7 +194,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Harbinger Aph'lass: whenever you discard a card, give your Deity +2/+1 (+4/+2) and
+        // Harbinger Aph'lass: whenever you discard a card, give your Deity +1/+1 (+2/+2) and
         // improve this (each improvement adds the base again).
         (
             "BGFYM_005",
@@ -210,15 +206,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let k = me
                         .g()
                         .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
-                    buff_deity(c, me.side, 2 * k, k);
+                    buff_deity(c, me.side, k, k);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 listens: ev::DISCARDED,
                 flags: flag::IMPROVES,
-                // "Whenever you discard a card, give your Deity +2/+1 and improve this."
+                // "Whenever you discard a card, give your Deity +1/+1 and improve this."
                 shown: Some(|_, sh| {
                     let k = sh.g().saturating_add(sh.counter());
-                    vec![2 * k, k]
+                    vec![k, k]
                 }),
                 ..E
             },
@@ -238,11 +234,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 spell: Some(|c, me, _| {
                     for (t, _) in one_minion_per_type(c, me.side, |_| true) {
-                        spell_buff(c, me, t, 4, 4);
+                        spell_buff(c, me, t, 3, 3);
                     }
                 }),
                 // "Give a friendly minion of each type +4/+4."
-                shown: Some(|c, sh| shown_spell_stats(c, sh, 4, 4)),
+                shown: Some(|c, sh| shown_spell_stats(c, sh, 3, 3)),
                 ..E
             },
         ),

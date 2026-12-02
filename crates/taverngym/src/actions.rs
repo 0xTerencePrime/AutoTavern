@@ -358,6 +358,9 @@ impl Game {
                 other(m) && m.is(crate::types::Races::PIRATE) && m.tier <= 4 && gildable(m)
             }),
             TargetSpec::Tavern => tavern(&|_| true),
+            TargetSpec::TavernExcept(card) => {
+                tavern(&|m| db().normal_of(m.card) != db().normal_of(card))
+            }
             TargetSpec::TavernCard => pl
                 .shop
                 .iter()
@@ -366,6 +369,7 @@ impl Game {
             TargetSpec::FriendlyOrTavernAny => !pl.shop.is_empty() || !pl.board.is_empty(),
             TargetSpec::FriendlyOrTavern => any(&|_| true),
             TargetSpec::AnyNonGolden => any(&gildable),
+            TargetSpec::AnyNonGoldenRaceOther(r) => any(&|m| other(m) && m.is(r) && gildable(m)),
             TargetSpec::AnyMaxTier(t) => any(&|m| m.tier <= t),
             TargetSpec::AnyOther => any(&other),
             TargetSpec::AnyRace(r) => any(&|m| m.is(r)),
@@ -374,6 +378,12 @@ impl Game {
             TargetSpec::AnyNoDivineShield => any(&|m| !m.has(crate::types::Kw::DIVINE_SHIELD)),
             TargetSpec::BuddyNonGolden => any(&|m| other(m) && gildable_buddy(m)),
             TargetSpec::Hand => pl.hand.iter().any(crate::recruit::discardable),
+            TargetSpec::HandMinion => pl.hand.iter().any(|h| h.item.as_minion().is_some()),
+            TargetSpec::HandStatSpell => pl.hand.iter().any(|h| {
+                h.item
+                    .spell_record()
+                    .is_some_and(|s| crate::content::is_stat_tavern_spell(s.card, s.data))
+            }),
             TargetSpec::FriendlyHas(h) => board(&|m| other(m) && minion_has(m, h)),
             TargetSpec::FriendlyRallyTriggerable => {
                 board(&|m| other(m) && minion_has(m, Hook::Rally) && !rally_untriggerable(m.card))

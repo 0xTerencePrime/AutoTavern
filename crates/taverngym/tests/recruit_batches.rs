@@ -112,7 +112,7 @@ fn last_tavern_spell_copies_preserve_bloodbinders_special_gem_data() {
     g.apply(0, Action::EndTurn).unwrap();
     assert_eq!(g.players[0].hand.len(), 5);
     for h in &g.players[0].hand {
-        assert!(matches!(h.item, Item::Spell { card, data: 4 } if card == cid("BG20_GEM")));
+        assert!(matches!(h.item, Item::Spell { card, data: 4 , ..} if card == cid("BG20_GEM")));
     }
 }
 
@@ -127,6 +127,7 @@ fn the_tavern_spell_exception_uses_instance_data_for_extra_casts() {
             Item::Spell {
                 card: cid("BG20_GEM"),
                 data: 4,
+                mods: Default::default(),
             },
         );
     });
@@ -152,6 +153,7 @@ fn kthir_discards_actual_tavern_spells_and_leaves_the_goldenizer() {
             Item::Spell {
                 card: cid("BG20_GEM"),
                 data: 4,
+                mods: Default::default(),
             },
         );
     });
@@ -159,7 +161,7 @@ fn kthir_discards_actual_tavern_spells_and_leaves_the_goldenizer() {
     g.apply(0, Action::EndTurn).unwrap();
     assert_eq!(g.players[0].hand.len(), 2);
     assert!(
-        matches!(g.players[0].hand[0].item, Item::Spell { card, data: 0 } if card == cid("BG20_GEM"))
+        matches!(g.players[0].hand[0].item, Item::Spell { card, data: 0 , ..} if card == cid("BG20_GEM"))
     );
     assert_eq!(g.players[0].hand[1].item.card(), cid("BG26_813t"));
     assert_eq!(stats(&g, 0), vec![(base.0 + 14, base.1 + 14)]);
@@ -185,7 +187,7 @@ fn bought_ashen_stats_persist_but_frozen_tavern_stats_expire() {
             .item
             .as_minion()
             .unwrap();
-        assert_eq!((m.atk, m.max_hp), (base.0 + k, base.1 + k));
+        assert_eq!((m.atk, m.max_hp), (base.0 + k / 2, base.1 + k));
         assert_eq!((m.temp_atk, m.temp_hp), (0, 0));
         g.apply(0, Action::Freeze).unwrap();
         g.start_turn();
@@ -197,7 +199,7 @@ fn bought_ashen_stats_persist_but_frozen_tavern_stats_expire() {
             .item
             .as_minion()
             .unwrap();
-        assert_eq!((m.atk, m.max_hp), (base.0 + k, base.1 + k));
+        assert_eq!((m.atk, m.max_hp), (base.0 + k / 2, base.1 + k));
         let m = g.players[0]
             .shop
             .iter()
@@ -219,7 +221,7 @@ fn a_refreshed_tavern_minion_keeps_the_turn_bonus_when_bought() {
         c.refresh_shop(0);
     });
     let before = g.players[0].shop[0].item.as_minion().unwrap().clone();
-    assert_eq!((before.temp_atk, before.temp_hp), (2, 2));
+    assert_eq!((before.temp_atk, before.temp_hp), (1, 2));
     g.apply(0, Action::Buy(0)).unwrap();
     g.start_turn();
     let m = g.players[0]

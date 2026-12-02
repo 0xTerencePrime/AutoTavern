@@ -1,0 +1,1137 @@
+{
+  "client_build": "37.2.0.258741",
+  "existing_dbfs_verified": 4285,
+  "aliases_verified": 302,
+  "refreshed_existing_definitions": 1636,
+  "appended_dbfs": [
+    135991,
+    136842,
+    136843,
+    137203,
+    137204
+  ],
+  "deferred_fields": [
+    {
+      "dbf": 2518,
+      "id": "AT_121",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58383"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 62582,
+      "id": "BAR_073",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_71533"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 72389,
+      "id": "BG21_024",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "atk": {
+          "engine": 2,
+          "client": 1
+        },
+        "hp": {
+          "engine": 4,
+          "client": 3
+        },
+        "tier": {
+          "engine": 4,
+          "client": 2
+        },
+        "text": {
+          "engine": "Divine Shield After a friendly minion loses Divine Shield, give it +2/+2 permanently.",
+          "client": "Divine Shield After a friendly minion loses Divine Shield, give it +1 Attack permanently."
+        },
+        "text_zh": {
+          "engine": "圣盾。在一个友方随从失去圣盾后，使其永久获得+2/+2。",
+          "client": "圣盾。在一个友方随从失去圣盾后，使其永久获得+1攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 75141,
+      "id": "BG21_024_G",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "atk": {
+          "engine": 4,
+          "client": 2
+        },
+        "hp": {
+          "engine": 8,
+          "client": 6
+        },
+        "tier": {
+          "engine": 4,
+          "client": 2
+        },
+        "text": {
+          "engine": "Divine Shield After a friendly minion loses Divine Shield, give it +4/+4 permanently.",
+          "client": "Divine Shield After a friendly minion loses Divine Shield, give it +2 Attack permanently."
+        },
+        "text_zh": {
+          "engine": "圣盾。在一个友方随从失去圣盾后，使其永久获得+4/+4。",
+          "client": "圣盾。在一个友方随从失去圣盾后，使其永久获得+2攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 102108,
+      "id": "BG26_173",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_102109"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 110409,
+      "id": "BG28_602",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "cost": {
+          "engine": 4,
+          "client": 2
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 110304,
+      "id": "BG28_Reward_505",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Whenever you summon a minion in combat, give it +1/+1. Avenge (4): Improve this permanently.",
+          "client": "Whenever you summon a minion in combat, give it +4/+4. Avenge (4): Improve this permanently."
+        },
+        "text_zh": {
+          "engine": "在战斗中，每当你召唤一个随从，使其获得+1/+1。复仇（4）：永久提升此效果。",
+          "client": "在战斗中，每当你召唤一个随从，使其获得+4/+4。复仇（4）：永久提升此效果。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 113095,
+      "id": "BG30_MagicItem_440",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "When you have space, summon an exact copy of your first Mech that died each combat.",
+          "client": "Once you have space, summon an exact copy of your first Mech that died each combat."
+        },
+        "text_zh": {
+          "engine": "当你有空位时，召唤每场战斗中你死亡的第一个机械的完全相同的复制。",
+          "client": "一旦你有空位，召唤每场战斗中你死亡的第一个机械的完全相同的复制。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 115247,
+      "id": "BG30_MagicItem_822t2",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "When you have space, summon 2 copies of the first minion you summon each combat.",
+          "client": "Once you have space, summon 2 copies of the first minion you summon each combat."
+        },
+        "text_zh": {
+          "engine": "当你有空位时，召唤每场战斗中你召唤的第一个随从的2个复制。",
+          "client": "一旦你有空位，召唤每场战斗中你召唤的第一个随从的2个复制。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 120397,
+      "id": "BG32_201",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "When you have space in combat, summon a 3/1 Beast. It attacks immediately.",
+          "client": "Once you have space each combat, summon a 3/1 Beast. It attacks immediately."
+        },
+        "text_zh": {
+          "engine": "当你在战斗中有空位时，召唤一只3/1的野兽并使其立即攻击。",
+          "client": "每场战斗中，一旦你有空位，召唤一只3/1的野兽并使其立即攻击。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 120398,
+      "id": "BG32_201_G",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "When you have space in combat, summon two 3/1 Beasts. They attack immediately.",
+          "client": "Once you have space each combat, summon two 3/1 Beasts. They attack immediately."
+        },
+        "text_zh": {
+          "engine": "当你在战斗中有空位时，召唤两只3/1的野兽并使其立即攻击。",
+          "client": "每场战斗中，一旦你有空位，召唤两只3/1的野兽并使其立即攻击。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 121720,
+      "id": "BG32_237_Gt",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Your Tavern spells give an extra +2 Attack this game.",
+          "client": "Your Tavern spells give an extra +4 Attack this game."
+        },
+        "text_zh": {
+          "engine": "在本局对战中，你的酒馆法术使随从额外获得+2攻击力。",
+          "client": "在本局对战中，你的酒馆法术使随从额外获得+4攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 121722,
+      "id": "BG32_237_Gt2",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Your Tavern spells give an extra +2 Health this game.",
+          "client": "Your Tavern spells give an extra +4 Health this game."
+        },
+        "text_zh": {
+          "engine": "在本局对战中，你的酒馆法术使随从额外获得+2生命值。",
+          "client": "在本局对战中，你的酒馆法术使随从额外获得+4生命值。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 121719,
+      "id": "BG32_237t",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Your Tavern spells give an extra +1 Attack this game.",
+          "client": "Your Tavern spells give an extra +2 Attack this game."
+        },
+        "text_zh": {
+          "engine": "在本局对战中，你的酒馆法术使随从额外获得+1攻击力。",
+          "client": "在本局对战中，你的酒馆法术使随从额外获得+2攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 121721,
+      "id": "BG32_237t2",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Your Tavern spells give an extra +1 Health this game.",
+          "client": "Your Tavern spells give an extra +2 Health this game."
+        },
+        "text_zh": {
+          "engine": "在本局对战中，你的酒馆法术使随从额外获得+1生命值。",
+          "client": "在本局对战中，你的酒馆法术使随从额外获得+2生命值。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 126349,
+      "id": "BG34_Giant_015",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Whenever you cast a Tavern spell, give your minions +2/+2.",
+          "client": "Whenever you cast a Tavern spell, give your minions +3/+3."
+        },
+        "text_zh": {
+          "engine": "每当你施放一个酒馆法术，使你的随从获得+2/+2。",
+          "client": "每当你施放一个酒馆法术，使你的随从获得+3/+3。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 127370,
+      "id": "BG34_Giant_015_G",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Whenever you cast a Tavern spell, give your minions +2/+2 twice.",
+          "client": "Whenever you cast a Tavern spell, give your minions +3/+3 twice."
+        },
+        "text_zh": {
+          "engine": "每当你施放一个 酒馆法术，使你的随从获得+2/+2，触发两次。",
+          "client": "每当你施放一个 酒馆法术，使你的随从获得+3/+3，触发两次。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 127447,
+      "id": "BG34_Giant_330",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "tier": {
+          "engine": 5,
+          "client": 3
+        },
+        "cost": {
+          "engine": 1,
+          "client": 2
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 127448,
+      "id": "BG34_Giant_330_G",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "tier": {
+          "engine": 5,
+          "client": 3
+        },
+        "cost": {
+          "engine": 1,
+          "client": 2
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 134705,
+      "id": "BG36_360_Gt3",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {},
+      "absent_client_variants": [
+        "text_alt"
+      ]
+    },
+    {
+      "dbf": 134704,
+      "id": "BG36_360t3",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {},
+      "absent_client_variants": [
+        "text_alt"
+      ]
+    },
+    {
+      "dbf": 132762,
+      "id": "BG36_523",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "After you spend 5 Gold, get a Lockbox. If you already have one, it opens 1 turn sooner instead. (5 Gold left!)",
+          "client": "After you spend 5 Gold, get a Lockbox. If you already have one, it opens 1 turns sooner instead. (5 Gold left!)"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 59682,
+      "id": "BGS_006",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59683"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 59714,
+      "id": "BGS_010",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59716"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 60561,
+      "id": "BGS_036",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "atk": {
+          "engine": 1,
+          "client": 2
+        },
+        "hp": {
+          "engine": 2,
+          "client": 4
+        },
+        "text": {
+          "engine": "At the end of your turn, gain +1/+2 for each other friendly Dragon.",
+          "client": "At the end of your turn, gain +2/+2 for each other friendly Dragon."
+        },
+        "text_zh": {
+          "engine": "在你的回合结束时，每有一条其他的友方的龙，便获得+1/+2。",
+          "client": "在你的回合结束时，每有一条其他的友方的龙，便获得+2/+2。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 60628,
+      "id": "BGS_039",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_63772"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 97581,
+      "id": "BG_FP1_024",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_61077"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 132487,
+      "id": "BG_OldGod",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "After 4 friendly Aberrations die each combat, awaken a 1/1 130610. (4 left!)",
+          "client": "After 0 friendly Aberrations die each combat, awaken a 1/1 130610. (0 left!)"
+        },
+        "text_zh": {
+          "engine": "每场战斗中，在4个友方畸变怪死亡后，唤醒一个1/1的130610。（还剩4个！）",
+          "client": "每场战斗中，在0个友方畸变怪死亡后，唤醒一个1/1的130610。（还剩0个！）"
+        },
+        "text_alt": {
+          "engine": "After 4 friendly Aberrations die each combat, awaken a 1/1 130610. (Done!)",
+          "client": "After 0 friendly Aberrations die each combat, awaken a 1/1 130610. (Done!)"
+        },
+        "text_alt_zh": {
+          "engine": "每场战斗中，在4个友方畸变怪死亡后，唤醒一个1/1的130610。（已完成！）",
+          "client": "每场战斗中，在0个友方畸变怪死亡后，唤醒一个1/1的130610。（已完成！）"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 40391,
+      "id": "CFM_610",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59504"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 40641,
+      "id": "CFM_816",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59512"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 117060,
+      "id": "CORE_LOOT_013",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Taunt Battlecry: Deal 2 damage to your hero.",
+          "client": "Taunt Battlecry:& Deal 2 damage to your hero."
+        },
+        "text_zh": {
+          "engine": "嘲讽，战吼：对你的英雄造成2点伤害。",
+          "client": "嘲讽。战吼：&对你的英雄造成2点伤害。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 117061,
+      "id": "CORE_YOD_026",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Deathrattle: Give this minion's Attack to a random friendly minion.",
+          "client": "Deathrattle:& Give this minion's Attack to a random friendly minion."
+        },
+        "text_zh": {
+          "engine": "亡语：随机使一个友方随从获得本随从的攻击力。",
+          "client": "亡语：&随机使一个友方随从获得本随从的攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 52902,
+      "id": "DAL_742",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_64457"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 736,
+      "id": "EX1_062",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58382"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 763,
+      "id": "EX1_093",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_57404"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 985,
+      "id": "EX1_162",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_60025"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 54835,
+      "id": "EX1_185",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58418"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 976,
+      "id": "EX1_506",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_57338"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 1078,
+      "id": "EX1_506a",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_57339"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 475,
+      "id": "EX1_509",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58138"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 1791,
+      "id": "FP1_010",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_63781"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 1986,
+      "id": "GVG_021",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58428"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 2023,
+      "id": "GVG_055",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59501"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 2074,
+      "id": "GVG_106",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58402"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 42442,
+      "id": "ICC_029",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_61442"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 42467,
+      "id": "ICC_038",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_63774"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 45392,
+      "id": "ICC_858",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58405"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 39839,
+      "id": "KAR_095",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59489"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 39269,
+      "id": "KAR_702",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_59510"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 43121,
+      "id": "LOOT_013",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Taunt Battlecry: Deal 2 damage to your hero.",
+          "client": "Taunt Battlecry:& Deal 2 damage to your hero."
+        },
+        "text_zh": {
+          "engine": "嘲讽，战吼：对你的英雄造成2点伤害。",
+          "client": "嘲讽。战吼：&对你的英雄造成2点伤害。"
+        },
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_63778"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 38734,
+      "id": "OG_216",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58365"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 38895,
+      "id": "OG_300",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58425"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 60649,
+      "id": "TB_BaconUps_106",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "atk": {
+          "engine": 2,
+          "client": 4
+        },
+        "hp": {
+          "engine": 4,
+          "client": 8
+        },
+        "text": {
+          "engine": "At the end of your turn, gain +2/+4 for each other friendly Dragon.",
+          "client": "At the end of your turn, gain +4/+4 for each other friendly Dragon."
+        },
+        "text_zh": {
+          "engine": "在你的回合结束时，每有一条其他的友方的龙，便获得+2/+4。",
+          "client": "在你的回合结束时，每有一条其他的友方的龙，便获得+4/+4。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 117545,
+      "id": "TLC_817t",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Quest: Cast 4 Holy spells. Reward: Life's Breath.",
+          "client": "Quest: Cast 6 Holy spells. Reward: Life's Breath."
+        },
+        "text_zh": {
+          "engine": "任务：施放4个神圣法术。奖励：生命之息。",
+          "client": "任务：施放6个神圣法术。奖励：生命之息。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 119726,
+      "id": "TLC_817t2",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Quest: Cast 4 Shadow spells. Reward: Death's Touch.",
+          "client": "Quest: Cast 6 Shadow spells. Reward: Death's Touch."
+        },
+        "text_zh": {
+          "engine": "任务：施放4个暗影法术。奖励：死亡之触。",
+          "client": "任务：施放6个暗影法术。奖励：死亡之触。"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 49973,
+      "id": "TRL_232",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58412"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 54153,
+      "id": "ULD_179",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58385"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 41138,
+      "id": "UNG_010",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58413"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 41180,
+      "id": "UNG_037",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "golden": {
+          "engine": "",
+          "client": "UNIMPORTED_DBF_58374"
+        }
+      },
+      "absent_client_variants": []
+    },
+    {
+      "dbf": 56112,
+      "id": "YOD_026",
+      "reason": "outside reviewed season/dependency scope",
+      "differences": {
+        "text": {
+          "engine": "Deathrattle: Give this minion's Attack to a random friendly minion.",
+          "client": "Deathrattle:& Give this minion's Attack to a random friendly minion."
+        },
+        "text_zh": {
+          "engine": "亡语：随机使一个友方随从获得本随从的攻击力。",
+          "client": "亡语：&随机使一个友方随从获得本随从的攻击力。"
+        }
+      },
+      "absent_client_variants": []
+    }
+  ],
+  "unreviewed_pool_flags": [
+    {
+      "dbf": 110406,
+      "id": "BG28_606",
+      "name": "Spitescale Special",
+      "duos_exclusive": false,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117671,
+      "id": "BG31_242",
+      "name": "Bargain Bundle",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 119470,
+      "id": "BG31_243",
+      "name": "Portal in a Fountain",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 119471,
+      "id": "BG31_244",
+      "name": "Portal in a Crystal",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 120900,
+      "id": "BG32_815",
+      "name": "Shifting Tide",
+      "duos_exclusive": false,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 130713,
+      "id": "BG35_922",
+      "name": "Queen's Command",
+      "duos_exclusive": false,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117326,
+      "id": "BGDUO31_201",
+      "name": "Gathering Stormer",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117492,
+      "id": "BGDUO31_202",
+      "name": "Loyal Mobster",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117328,
+      "id": "BGDUO31_203",
+      "name": "Shifty Snake",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117332,
+      "id": "BGDUO31_205",
+      "name": "Selfless Sightseer",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117353,
+      "id": "BGDUO31_207",
+      "name": "Wheeled Crewmate",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117334,
+      "id": "BGDUO31_208",
+      "name": "San'layn Scribe",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117359,
+      "id": "BGDUO31_211",
+      "name": "Transport Reactor",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 117336,
+      "id": "BGDUO31_212",
+      "name": "Mantid King",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 123637,
+      "id": "BGDUO33_140",
+      "name": "Bottom Feeder",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 123841,
+      "id": "BGDUO33_150",
+      "name": "Dark Dazzler",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 103619,
+      "id": "BGDUO_100",
+      "name": "Wanderer Cho",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104538,
+      "id": "BGDUO_104",
+      "name": "Friendly Saloonkeeper",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104545,
+      "id": "BGDUO_107",
+      "name": "Doting Dracthyr",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104550,
+      "id": "BGDUO_108",
+      "name": "Mirror Monster",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104561,
+      "id": "BGDUO_109",
+      "name": "Support System",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104593,
+      "id": "BGDUO_110",
+      "name": "Feisty Freshwater",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104957,
+      "id": "BGDUO_111",
+      "name": "Generous Geomancer",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 104959,
+      "id": "BGDUO_112",
+      "name": "Grave Narrator",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105251,
+      "id": "BGDUO_114",
+      "name": "Passenger",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105435,
+      "id": "BGDUO_115",
+      "name": "Jumping Jack",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105646,
+      "id": "BGDUO_117",
+      "name": "Puddle Prancer",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105714,
+      "id": "BGDUO_118",
+      "name": "Plunder Pal",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105799,
+      "id": "BGDUO_119",
+      "name": "Orc-estra Conductor",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 105835,
+      "id": "BGDUO_120",
+      "name": "Well Wisher",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 106320,
+      "id": "BGDUO_121",
+      "name": "Man'ari Messenger",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 107944,
+      "id": "BGDUO_125",
+      "name": "Sandy",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 134693,
+      "id": "BGDUO_700",
+      "name": "Voidpriest Cloner",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    },
+    {
+      "dbf": 134695,
+      "id": "BGDUO_701",
+      "name": "C'Thrax Wrecker",
+      "duos_exclusive": true,
+      "reason": "raw flag is not a reviewed 37.2 roster change"
+    }
+  ],
+  "other_missing_gameplay_definitions": [
+    {
+      "dbf": 101254,
+      "id": "BG26_055",
+      "type": "MINION",
+      "name": "Recurring Nightmare"
+    },
+    {
+      "dbf": 101255,
+      "id": "BG26_055_G",
+      "type": "MINION",
+      "name": "Recurring Nightmare"
+    },
+    {
+      "dbf": 135878,
+      "id": "BGS_020s",
+      "type": "BATTLEGROUND_SPELL",
+      "name": "Primalfin Lookout"
+    }
+  ]
+}

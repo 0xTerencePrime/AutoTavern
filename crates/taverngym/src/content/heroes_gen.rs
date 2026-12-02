@@ -82,6 +82,53 @@ pub fn pairs_of(board: &[Minion], hand: &[crate::state::HandCard]) -> Vec<CardId
         .collect()
 }
 
+/// Two-card guessing menu from the next opponent's last completed combat.
+/// Reuses Holmes' existing decoy distribution. Neither option carries the answer.
+pub(super) fn warband_guess(c: &mut Ctx, side: Side) -> Option<(CardId, Vec<Item>)> {
+    warband_guess_with_empty(c, side, cid("BG23_HERO_303pt"))
+}
+
+/// The Timewarped minion has its own empty-board descriptor and reward.
+/// Keep the original hero's descriptor and economy unchanged.
+pub(super) fn warband_guess_with_empty(
+    c: &mut Ctx,
+    side: Side,
+    empty: CardId,
+) -> Option<(CardId, Vec<Item>)> {
+    let p = c.owner[side]?;
+    let o = c.g.players[p].next_opponent.or_else(|| {
+        if c.g.players[p].next_is_ghost {
+            c.g.eliminated.last().copied()
+        } else {
+            None
+        }
+    })?;
+    let board = c.g.fought_board(o);
+    let theirs: Vec<CardId> = board.iter().map(|m| m.card).collect();
+    let plain: Vec<CardId> = theirs.iter().map(|x| db().normal_of(*x)).collect();
+    let goldens = board.iter().filter(|m| m.golden).count() as u32;
+    let main = main_type(board, c.g.lobby_races);
+    let tier = c.g.players[o].tier;
+    let right = c.g.rng.pick(&theirs).copied().unwrap_or(empty);
+    let fits = |d: &crate::cards::CardDef| d.tier <= tier && !plain.contains(&d.cid);
+    let wrong = c
+        .random_minion(|d| {
+            fits(d) && (d.races.is_none() || main.is_none_or(|t| d.races.intersects(t)))
+        })
+        .or_else(|| c.random_minion(fits))?;
+    let wrong = match db().get(wrong).golden {
+        Some(g) if c.g.rng.chance(goldens, theirs.len().max(1) as u32) => g,
+        _ => wrong,
+    };
+    let mut options = vec![right, wrong];
+    c.g.rng.shuffle(&mut options);
+    let items = options
+        .into_iter()
+        .map(|x| Item::Minion(c.new_minion(side, x)))
+        .collect();
+    Some((right, items))
+}
+
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
         // Rock Master Voone: every 3 turns (end of turn), get a plain copy of the left-most
@@ -101,10 +148,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     match first {
                         // A Triple Reward's Tier is the card itself, not an enchantment: its
                         // copy Discovers from the same Tier (a bare one would have no Tier).
-                        Some(Item::Spell { card, data })
+                        Some(Item::Spell { card, data, .. })
                             if card == cid(crate::recruit::TRIPLE_REWARD) =>
                         {
-                            c.add_to_hand(me.side, Item::Spell { card, data });
+                            c.add_to_hand(
+                                me.side,
+                                Item::Spell {
+                                    card,
+                                    data,
+                                    mods: Default::default(),
+                                },
+                            );
                         }
                         Some(item) => {
                             c.give_card(me.side, db().normal_of(item.card()));
@@ -257,6 +311,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             let prize = Item::Spell {
                                 card: cid("TB_BaconShop_HP_101t2"),
                                 data: tier,
+                                mods: Default::default(),
                             };
                             c.add_to_hand(me.side, prize);
                         }
@@ -304,8 +359,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         .iter()
                         .position(|s| s.sid == orig)
                         .map_or(shop.len(), |i| i + 1);
-                    shop.insert(at, slot);
-                    if let Some(s) = shop.iter_mut().find(|s| s.sid == orig) {
+                    c.insert_shop_offer(me.side, at, slot);
+                    if let Some(s) = c.g.players[p].shop.iter_mut().find(|s| s.sid == orig) {
                         s.frozen = true;
                     }
                     // Varden's Aquarrior: both get stats equal to your Tier (golden: twice).
@@ -401,47 +456,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG23_HERO_303p2",
             active(TargetSpec::None, |c, me, _| {
-                let Some(p) = c.owner[me.side] else { return };
-                let o = match c.g.players[p].next_opponent {
-                    Some(o) => o,
-                    None => match c.g.eliminated.last() {
-                        Some(&e) if c.g.players[p].next_is_ghost => e,
-                        _ => return,
-                    },
-                };
-                let board = c.g.fought_board(o);
-                let theirs: Vec<CardId> = board.iter().map(|m| m.card).collect();
-                let plain: Vec<CardId> = theirs.iter().map(|x| db().normal_of(*x)).collect();
-                let goldens = board.iter().filter(|m| m.golden).count() as u32;
-                let main = main_type(board, c.g.lobby_races);
-                let tier = c.g.players[o].tier;
-                let right =
-                    c.g.rng
-                        .pick(&theirs)
-                        .copied()
-                        .unwrap_or(cid("BG23_HERO_303pt"));
-                let fits = |d: &crate::cards::CardDef| d.tier <= tier && !plain.contains(&d.cid);
-                let Some(wrong) = c
-                    .random_minion(|d| {
-                        fits(d) && (d.races.is_none() || main.is_none_or(|t| d.races.intersects(t)))
-                    })
-                    .or_else(|| c.random_minion(fits))
-                else {
+                let Some((right, items)) = warband_guess(c, me.side) else {
                     return;
-                };
-                let wrong = match db().get(wrong).golden {
-                    Some(g) if c.g.rng.chance(goldens, theirs.len().max(1) as u32) => g,
-                    _ => wrong,
                 };
                 if let Some(h) = c.power_mut(me.side, me.card) {
                     h.memory = vec![right];
                 }
-                let mut options = vec![right, wrong];
-                c.g.rng.shuffle(&mut options);
-                let items = options
-                    .into_iter()
-                    .map(|x| Item::Minion(c.new_minion(me.side, x)))
-                    .collect();
                 c.offer_discover(me.side, me.card, items);
             }),
         ),

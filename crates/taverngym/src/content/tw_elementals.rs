@@ -114,7 +114,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         ),
         // Timewarped Lubber: the Tavern always offers 1 (2) extra Tavern spell(s).
         // "Always" = whenever the Tavern is Refreshed, like Land Lubber.
-        // "Your Tavern spells give an extra +1/+1 (+2/+2)" is a board aura: `Ctx::spell_extra`.
+        // "Your Tavern spells give an extra +2/+2 (+4/+4)" is a board aura: `Ctx::spell_extra`.
         (
             "BG34_Giant_066",
             Script {
@@ -161,6 +161,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let (a, h) = (m.atk, m.hp);
                     c.buff(me.eid, a.saturating_mul(me.g()), h.saturating_mul(me.g()));
                 }),
+                flags: flag::COMBAT_USES,
                 ..E
             },
         ),

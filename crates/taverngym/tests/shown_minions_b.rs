@@ -30,6 +30,7 @@ const BANANA: &str = "BG28_897"; // Tavern spell, costs 1
 
 fn minion_text(c: &Ctx, m: &Minion) -> Option<String> {
     let sh = Shown {
+        spell_mods: Default::default(),
         side: 0,
         card: m.card,
         golden: m.golden,
@@ -60,8 +61,9 @@ fn hand_text(g: &mut Game, idx: usize) -> Option<String> {
     let item = g.players[0].hand[idx].item.clone();
     g.with_recruit(0, |c| match &item {
         Item::Minion(m) => minion_text(c, m),
-        Item::Spell { card, data } => {
+        Item::Spell { card, data, .. } => {
             let sh = Shown {
+                spell_mods: Default::default(),
                 side: 0,
                 card: *card,
                 golden: false,
@@ -128,26 +130,18 @@ fn tasty_lobster_shows_the_improved_stats() {
 }
 
 #[test]
-fn hackerfin_counts_the_bonus_keywords_of_the_warband() {
+fn hackerfin_repetition_keeps_the_printed_base_numbers() {
     let mut g = game(3);
     set_board(&mut g, 0, &[GOLEM, GOLEM]);
     g.players[0].board[0].give(Kw::TAUNT);
     g.players[0].board[1].give(Kw::DIVINE_SHIELD);
     give(&mut g, 0, HACKERFIN);
     assert_eq!(
-        hand_text(&mut g, 0).as_deref(),
-        Some(
-            "Battlecry: Give your other minions +9/+6. (Improved by each different Bonus \
-             Keyword in your warband!)"
-        )
+        hand_text(&mut g, 0),
+        None,
+        "base +3/+2 is repeated, not rewritten"
     );
-    assert_eq!(
-        fresh_text(&mut g, "BG31_148_G").as_deref(),
-        Some(
-            "Battlecry: Give your other minions +18/+12. (Improved by each different Bonus \
-             Keyword in your warband!)"
-        )
-    );
+    assert_eq!(fresh_text(&mut g, "BG31_148_G"), None);
     play_last(&mut g, 0);
     assert_eq!(stats(&g, 0)[..2], [(14, 11), (14, 11)]);
 }
@@ -251,8 +245,9 @@ fn gold_counters_show_the_gold_left() {
     set_board(&mut g, 0, &[COURIER, "BG36_523_G", ROGERS]);
     // The Courier counts 5; its printed "(6 Gold left!)" is the old 6.
     assert_eq!(
-        board_text(&mut g, 0).as_deref(),
-        Some("Whenever you spend 5 Gold, give your Pirates +3/+1. (5 Gold left!)")
+        board_text(&mut g, 0),
+        None,
+        "countdown matches the printed text"
     );
     for i in 1..3 {
         assert_eq!(board_text(&mut g, i), None, "as printed");
@@ -265,16 +260,15 @@ fn gold_counters_show_the_gold_left() {
     assert_eq!(
         board_text(&mut g, 1).as_deref(),
         Some(
-            "After you spend 6 Gold, get a Lockbox. If you already have one, it opens 2 turns \
-             sooner instead. (2 Gold left!)"
+            "After you spend 5 Gold, get a Lockbox. If you already have one, it opens 2 turns \
+             sooner instead. (1 Gold left!)"
         )
     );
     assert_eq!(
         board_text(&mut g, 2).as_deref(),
         Some("After you spend 9 Gold, get a random Bounty. (5 Gold left!)")
     );
-    // 7 Gold spent: the 6-Gold Escapee fired and starts again from 1, the 5-Gold Courier
-    // from 2.
+    // 7 Gold spent: both five-Gold thresholds have fired once, with remainder 2.
     spend(&mut g, 3);
     assert_eq!(
         board_text(&mut g, 0).as_deref(),
@@ -283,22 +277,22 @@ fn gold_counters_show_the_gold_left() {
     assert_eq!(
         board_text(&mut g, 1).as_deref(),
         Some(
-            "After you spend 6 Gold, get a Lockbox. If you already have one, it opens 2 turns \
-             sooner instead. (5 Gold left!)"
+            "After you spend 5 Gold, get a Lockbox. If you already have one, it opens 2 turns \
+             sooner instead. (3 Gold left!)"
         )
     );
     assert_eq!(
         board_text(&mut g, 2).as_deref(),
         Some("After you spend 9 Gold, get a random Bounty. (2 Gold left!)")
     );
-    // The normal Escapee prints "1 turns sooner".
+    // The normal Escapee prints "1 turn sooner".
     set_board(&mut g, 0, &[ESCAPEE]);
     spend(&mut g, 2);
     assert_eq!(
         board_text(&mut g, 0).as_deref(),
         Some(
-            "After you spend 6 Gold, get a Lockbox. If you already have one, it opens 1 turns \
-             sooner instead. (4 Gold left!)"
+            "After you spend 5 Gold, get a Lockbox. If you already have one, it opens 1 turn \
+             sooner instead. (3 Gold left!)"
         )
     );
 }
@@ -367,14 +361,14 @@ fn hooktusk_shows_the_golden_minions_played() {
     assert_eq!(
         board_text(&mut g, 0).as_deref(),
         Some(
-            "After you Discover a card, give your other Pirates +3/+3. (Improved by Golden \
+            "After you Discover a card, give your other Pirates +6/+6. (Improved by Golden \
              minions you played this game!)"
         )
     );
     assert_eq!(
         board_text(&mut g, 1).as_deref(),
         Some(
-            "After you Discover a card, give your other Pirates +6/+6. (Improved by Golden \
+            "After you Discover a card, give your other Pirates +12/+12. (Improved by Golden \
              minions you played this game!)"
         )
     );

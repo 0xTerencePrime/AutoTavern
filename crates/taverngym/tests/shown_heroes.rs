@@ -9,7 +9,16 @@ use taverngym::state::Pending;
 use taverngym::{Game, RulesConfig};
 
 fn game(seed: u64) -> Game {
-    let mut g = Game::new(seed, RulesConfig::default());
+    // Start with a passive hero; changing a random hero's power afterwards does
+    // not undo start-of-game effects such as A. F. Kay skipping the turn.
+    let mut g = Game::new(
+        seed,
+        RulesConfig {
+            hero_pool: vec!["TB_BaconShop_HERO_34".into()],
+            hero_choices: 1,
+            ..RulesConfig::default()
+        },
+    );
     for p in 0..g.players.len() {
         if matches!(
             g.players[p].pending.last(),
@@ -35,6 +44,7 @@ fn with_power(seed: u64, id: &str) -> (Game, CardId) {
 fn text(g: &mut Game, card: CardId) -> Option<String> {
     g.with_recruit(0, |c| {
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card,
             golden: db().get(card).normal.is_some(),
@@ -51,6 +61,7 @@ fn minion_text(g: &mut Game, card: CardId, counter: i32) -> Option<String> {
         let mut m = c.new_minion(0, card);
         m.counter = counter;
         let sh = Shown {
+            spell_mods: Default::default(),
             side: 0,
             card,
             golden: db().get(card).normal.is_some(),
@@ -102,7 +113,7 @@ fn selling_counts_down_flurgl_and_grows_ozumats_tentacle() {
     assert_eq!(
         text(&mut g, ozumat).as_deref(),
         Some(
-            "When you have space in combat, summon a 5/5 Tentacle with Taunt. (Gains +1/+1 \
+            "Once you have space each combat, summon a 5/5 Tentacle with Taunt. (Gains +1/+1 \
              after you sell a minion!)"
         )
     );

@@ -1,0 +1,865 @@
+{"pool":"hero","card_id":"TB_BaconShop_HERO_01","dbf":57633,"name":"Edwin VanCleef","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_08","dbf":57634,"name":"Illidan Stormrage","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_02","dbf":57635,"name":"Galakrond","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_10","dbf":57891,"name":"Trade Prince Gallywix","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_11","dbf":57892,"name":"Ragnaros the Firelord","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_12","dbf":57893,"name":"The Rat King","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_14","dbf":57924,"name":"Queen Wagtoggle","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_15","dbf":57929,"name":"George the Fallen","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_16","dbf":57944,"name":"A. F. Kay","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_17","dbf":57946,"name":"Millificent Manastorm","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_18","dbf":57947,"name":"Patches the Pirate","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_21","dbf":58021,"name":"The Great Akazamzarak","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_22","dbf":58024,"name":"The Lich King","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_23","dbf":58027,"name":"Shudderwock","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_25","dbf":58044,"name":"Lich Baz'hial","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_27","dbf":58435,"name":"Sindragosa","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_28","dbf":58534,"name":"Infinite Toki","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_29","dbf":58535,"name":"C'Thun","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_33","dbf":59203,"name":"The Curator","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_34","dbf":59397,"name":"Patchwerk","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_35","dbf":59805,"name":"Yogg-Saron, Hope's End","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_36","dbf":59806,"name":"Dancin' Deryl","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_37","dbf":59807,"name":"Lord Jaraxxus","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_38","dbf":59814,"name":"King Mukla","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_39","dbf":59831,"name":"Pyramad","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_40","dbf":60211,"name":"Sir Finley Mrrgglton","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_41","dbf":60212,"name":"Reno Jackson","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_42","dbf":60213,"name":"Elise Starseeker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_43","dbf":60214,"name":"Dinotamer Brann","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_45","dbf":60362,"name":"Arch-Villain Rafaam","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_49","dbf":60366,"name":"Millhouse Manastorm","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_50","dbf":60367,"name":"Tess Greymane","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_52","dbf":60369,"name":"Deathwing","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_53","dbf":60370,"name":"Ysera","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_55","dbf":60372,"name":"Fungalmancer Flurgl","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_56","dbf":61488,"name":"Alexstrasza","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_57","dbf":61489,"name":"Nozdormu","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_58","dbf":61490,"name":"Malygos","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_59","dbf":61910,"name":"Aranna Starseeker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_60","dbf":61912,"name":"Kael'thas Sunstrider","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_62","dbf":61914,"name":"Maiev Shadowsong","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_64","dbf":62242,"name":"Captain Eudora","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_67","dbf":62266,"name":"Captain Hooktusk","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_68","dbf":62268,"name":"Skycap'n Kragg","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_70","dbf":63319,"name":"Mr. Bigglesworth","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_71","dbf":63601,"name":"Jandice Barov","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_72","dbf":63602,"name":"Lord Barov","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_74","dbf":63604,"name":"Forest Warden Omu","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_75","dbf":64400,"name":"Rakanishu","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_76","dbf":64403,"name":"Al'Akir","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_78","dbf":64475,"name":"Chenvaala","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_90","dbf":64480,"name":"Silas Darkmoon","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_91","dbf":64485,"name":"Zephrys, the Great","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_92","dbf":66196,"name":"Y'Shaarj","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_93","dbf":66483,"name":"N'Zoth","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_94","dbf":67356,"name":"Tickatus","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_95","dbf":67553,"name":"Greybough","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_242","dbf":68129,"name":"Guff Runetotem","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_100","dbf":70838,"name":"Rokara","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_101","dbf":70956,"name":"Xyrella","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_102","dbf":71454,"name":"Overlord Saurfang","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_103","dbf":71458,"name":"Death Speaker Blackthorn","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_201","dbf":71463,"name":"Vol'jin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_202","dbf":71908,"name":"Master Nguyen","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_301","dbf":71916,"name":"Mutanus the Devourer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG21_HERO_000","dbf":73940,"name":"Cariel Roame","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_280","dbf":74631,"name":"Kurtrus Ashfallen","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_282","dbf":74646,"name":"Tamsin Roame","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG20_HERO_283","dbf":75702,"name":"Galewing","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG21_HERO_030","dbf":76521,"name":"Sneed","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG21_HERO_010","dbf":76562,"name":"Scabbs Cutterbutter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG21_HERO_020","dbf":77516,"name":"Cookie the Cook","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_000","dbf":77987,"name":"Tavish Stormpike","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_004","dbf":79615,"name":"Varden Dawngrasp","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_001","dbf":79719,"name":"Bru'kan","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_002","dbf":80239,"name":"Drek'Thar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_003","dbf":80247,"name":"Vanndar Stormpike","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_200","dbf":80832,"name":"Ini Stormcoil","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_201","dbf":81569,"name":"Ambassador Faelin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG22_HERO_305","dbf":82110,"name":"Onyxia","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG23_HERO_303","dbf":84867,"name":"Murloc Holmes","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG23_HERO_201","dbf":86013,"name":"Ozumat","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG23_HERO_305","dbf":86291,"name":"Heistbaron Togwaggle","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG23_HERO_306","dbf":89293,"name":"Sylvanas Windrunner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG24_HERO_100","dbf":92960,"name":"Sire Denathrius","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG24_HERO_204","dbf":96870,"name":"Enhance-o Mechano","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_702","dbf":97186,"name":"The Jailer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG25_HERO_100","dbf":97813,"name":"Professor Putricide","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG25_HERO_103","dbf":98726,"name":"Teron Gorefiend","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG26_HERO_104","dbf":99033,"name":"Rock Master Voone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG26_HERO_101","dbf":101130,"name":"Cap'n Hoggarr","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG25_HERO_105","dbf":101345,"name":"E.T.C., Band Manager","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG27_HERO_801","dbf":103477,"name":"Thorim, Stormlord","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG26_HERO_102","dbf":103500,"name":"Inge, the Iron Hymn","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG28_HERO_400","dbf":105314,"name":"Snake Eyes","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG28_HERO_800","dbf":105431,"name":"Tae'thelan Bloodwatcher","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG28_HERO_801","dbf":105434,"name":"Doctor Holli'dae","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG30_HERO_304","dbf":113310,"name":"Marin the Manager","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG32_HERO_001","dbf":116920,"name":"Forest Lord Cenarius","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_003","dbf":116926,"name":"Farseer Nobundo","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_005","dbf":117409,"name":"Zerek, Master Cloner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_006","dbf":117425,"name":"Exarch Othaar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_801","dbf":118509,"name":"Jim Raynor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_802","dbf":118510,"name":"Artanis","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG31_HERO_811","dbf":120358,"name":"Kerrigan, Queen of Blades","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG32_HERO_002","dbf":120649,"name":"Buttons","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG33_HERO_001","dbf":122925,"name":"Loh, the Living Legend","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG34_HERO_002","dbf":126532,"name":"Mister Clocksworth","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG34_HERO_001","dbf":126537,"name":"Time Twister Chromie","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG34_HERO_000","dbf":127696,"name":"Murozond, Unbounded","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG34_HERO_004","dbf":129173,"name":"Morchie","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG35_HERO_001","dbf":129684,"name":"Genn, Worgen King","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG36_HERO_101","dbf":132578,"name":"Tras'tath, Soul Parasite","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG36_HERO_105","dbf":132608,"name":"Nightmare Lord Xavius","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG36_HERO_000","dbf":134502,"name":"Drest'agath","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"BG36_HERO_002","dbf":134504,"name":"Kith'ix","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"PREVIEW_DBF_136099","dbf":136099,"name":"Vanessa the Ringleader","basis":["new_heroes"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"PREVIEW_DBF_136236","dbf":136236,"name":"Eternus","basis":["new_heroes"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Eternus: T1 purchases lock; auto-cast on 45 Gold release; later visits normal. Client edge timing unresolved."}
+{"pool":"minion","card_id":"BGS_004","dbf":59670,"name":"Wrath Weaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_008","dbf":59687,"name":"Ghastcoiler","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_012","dbf":59935,"name":"Kangor's Apprentice","basis":["Returning-Minions:013"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_018","dbf":59955,"name":"Goldrinn, the Great Wolf","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_020","dbf":60028,"name":"Primalfin Lookout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_041","dbf":60630,"name":"Kalecgos, Arcane Aspect","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_071","dbf":61930,"name":"Deflect-o-Bot","basis":["Returning-Minions:009"],"status":"quarantined","issues":["old_coverage:Returning-Minions:009:partial"]}
+{"pool":"minion","card_id":"BGS_078","dbf":62230,"name":"Monstrous Macaw","basis":["Returning-Minions-with-Changes:004"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_115","dbf":64038,"name":"Sellemental","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_119","dbf":64054,"name":"Crackling Cyclone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_121","dbf":64062,"name":"Gentle Djinni","basis":["Returning-Minions-with-Changes:011"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_123","dbf":64077,"name":"Tavern Tempest","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_126","dbf":64189,"name":"Wildfire Elemental","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGS_131","dbf":65031,"name":"Deadly Spore","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG20_100","dbf":70143,"name":"Razorfen Geomancer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG20_101","dbf":70157,"name":"Roadboar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG20_104","dbf":70173,"name":"Bonker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG19_010","dbf":70790,"name":"Sewer Rat","basis":["Returning-Minions:020"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG21_015","dbf":72062,"name":"Tarecgosa","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG23_016","dbf":80754,"name":"Reef Explorer","basis":["Returning-Minions:017"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG23_017","dbf":80755,"name":"Sanguine Champion","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG22_402","dbf":86783,"name":"Mantid Queen","basis":["Returning-Minions-with-Changes:002"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG22_202","dbf":87060,"name":"Tad","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG22_403","dbf":87084,"name":"Young Murk-Eye","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG23_318","dbf":90425,"name":"Leeroy the Reckless","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG24_003","dbf":92397,"name":"Nether Drake","basis":["Returning-Minions-with-Changes:009"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG24_018","dbf":92406,"name":"Tortollan Blue Shell","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG24_500","dbf":95006,"name":"Amber Guardian","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_001","dbf":95246,"name":"Risen Rider","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_010","dbf":95265,"name":"Handless Forsaken","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_011","dbf":95267,"name":"Nerubian Deathswarmer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_013","dbf":95271,"name":"Rot Hide Gnoll","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_022","dbf":95280,"name":"Scarlet Skull","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_016","dbf":95286,"name":"Sin'dorei Straight Shot","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG_CFM_315","dbf":96758,"name":"Alleycat","basis":["Returning-Minions:001"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG_LOE_077","dbf":96786,"name":"Brann Bronzebeard","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG_BOT_911","dbf":96812,"name":"Annoy-o-Module","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_354","dbf":97408,"name":"Titus Rivendare","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG25_032","dbf":97535,"name":"Peggy Sturdybone","basis":["Returning-Minions-with-Changes:015"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG24_715","dbf":97604,"name":"Patient Scout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_137","dbf":98509,"name":"Bream Counter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_147","dbf":98576,"name":"Accord-o-Tron","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_146","dbf":98582,"name":"Lullabot","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_148","dbf":98592,"name":"Scrap Scraper","basis":["Returning-Minions:019"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_802","dbf":98824,"name":"Banana Slamma","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_800","dbf":98831,"name":"Manasaber","basis":["Returning-Minions-with-Changes:003"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_810","dbf":98889,"name":"Gunpowder Courier","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_159","dbf":98930,"name":"Moon-Bacon Jazzer","basis":["Returning-Minions:014"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_805","dbf":98939,"name":"Humming Bird","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_160","dbf":98946,"name":"Prickly Piper","basis":["Returning-Minions:015"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_354","dbf":98948,"name":"Choral Mrrrglr","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_814","dbf":99011,"name":"Lovesick Balladist","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_817","dbf":99035,"name":"Blade Collector","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_524","dbf":99199,"name":"Malchezaar, Prince of Dance","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_523","dbf":99228,"name":"Tichondrius","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_525","dbf":99232,"name":"Imposing Percussionist","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_963","dbf":100026,"name":"Electric Synthesizer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_174","dbf":100949,"name":"Soul Rewinder","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_ICC_901","dbf":101314,"name":"Drakkari Enchanter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_000","dbf":103666,"name":"Iron Groundskeeper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_005","dbf":103676,"name":"Timecap'n Hooktail","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_023","dbf":103712,"name":"Murcules","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_550","dbf":104466,"name":"Rodeo Performer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_300","dbf":104551,"name":"Harmless Bonehead","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_303","dbf":104610,"name":"Disguised Graverobber","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_582","dbf":104764,"name":"Mangled Bandit","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_583","dbf":104766,"name":"Geomagus Roogug","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_105523","dbf":105523,"name":"Emerald Proto-Whelp","basis":["Returning-Minions-with-Changes:007"],"status":"available_preview","issues":[],"evidence":["E42"]}
+{"pool":"minion","card_id":"BG28_595","dbf":105852,"name":"Ignition Specialist","basis":["Returning-Minions-with-Changes:010"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_707","dbf":107939,"name":"Living Azerite","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG_TTN_401","dbf":108432,"name":"Ancestral Automaton","basis":["Returning-Minions:002"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG29_813","dbf":108463,"name":"Persistent Poet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_084","dbf":108909,"name":"Sprightly Scarab","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG27_556","dbf":108922,"name":"Diremuck Forager","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG28_309","dbf":108992,"name":"Mummifier","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG29_300","dbf":109879,"name":"Very Hungry Winterfinner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG29_611","dbf":110101,"name":"Cord Puller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG_DEEP_015","dbf":112364,"name":"Prosthetic Hand","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG30_103","dbf":113128,"name":"Free Travel Winner","basis":["Returning-Minions-with-Changes:001"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG30_123","dbf":113154,"name":"Fearless Foodie","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG30_124","dbf":113156,"name":"Thundering Abomination","basis":["Returning-Minions-with-Changes:018"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG29_503","dbf":113766,"name":"Clunker Junker","basis":["Returning-Minions:007"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG30_129","dbf":114379,"name":"Catacomb Crasher","basis":["Returning-Minions-with-Changes:019"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG26_867","dbf":114486,"name":"Three Lil' Quilboar","basis":["Returning-Minions:021"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_835","dbf":115610,"name":"Deathly Striker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_177","dbf":115678,"name":"Mechagnome Interpreter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_148","dbf":115848,"name":"Hackerfin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_300","dbf":116023,"name":"Reverber Drake","basis":["Returning-Minions:018"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_301","dbf":116025,"name":"Efficient Engineer","basis":["Returning-Minions-with-Changes:008"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_149","dbf":116178,"name":"Bubble Gunner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_871","dbf":116697,"name":"Batty Terrorguard","basis":["Returning-Minions:005"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_815","dbf":116734,"name":"Dune Dweller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_816","dbf":116736,"name":"Fire Baller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_330","dbf":117553,"name":"Ominous Seer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG31_818","dbf":117667,"name":"Snow Baller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_235","dbf":119994,"name":"Surfing Sylvar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_236","dbf":119996,"name":"Aureate Laureate","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_172","dbf":120025,"name":"Auto Assembler","basis":["Returning-Minions:004"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_820","dbf":120213,"name":"Firescale Hoarder","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_860","dbf":120215,"name":"Shoalfin Mystic","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_237","dbf":120223,"name":"Intrepid Botanist","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_821","dbf":120299,"name":"Felfire Conjurer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_822","dbf":120301,"name":"Fire-forged Evoker","basis":["Returning-Minions:011"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_891","dbf":120662,"name":"Shadowdancer","basis":["Returning-Minions-with-Changes:005"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_892","dbf":120664,"name":"Dream Inquisitor","basis":["Returning-Minions-with-Changes:006"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_330","dbf":120677,"name":"Flighty Scout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_332","dbf":120681,"name":"Apprentice of Sefin","basis":["Returning-Minions:003"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_336","dbf":120689,"name":"Gormling Gourmet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_340","dbf":121508,"name":"Maw Caster","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG32_873","dbf":121687,"name":"Ashen Corruptor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_821","dbf":122177,"name":"Shipwrecked Rascal","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_822","dbf":122179,"name":"Bigwig Bandit","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_893","dbf":122281,"name":"Primitive Painter","basis":["Returning-Minions-with-Changes:014"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_823","dbf":122516,"name":"Sky Admiral Rogers","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_825","dbf":122520,"name":"Proud Privateer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_883","dbf":122562,"name":"Razorfen Vineweaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_884","dbf":122564,"name":"Bloodsnout Warlord","basis":["Returning-Minions-with-Changes:017"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_885","dbf":122566,"name":"Sanguine Refiner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_886","dbf":122568,"name":"Tusked Camper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_924","dbf":122674,"name":"Blue Whelp","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_888","dbf":122737,"name":"Hog Watcher","basis":["Returning-Minions:012"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_826","dbf":122921,"name":"Wizened Captain","basis":["Returning-Minions-with-Changes:016"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG33_809","dbf":123644,"name":"Divine Sparkbot","basis":["Returning-Minions-with-Changes:012"],"status":"available_preview","issues":[],"resolution":"E45: official golden Tier 4 8/2 and Deathrattle now published in both locales."}
+{"pool":"minion","card_id":"BG34_856","dbf":126169,"name":"Waveling","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_858","dbf":126173,"name":"Air Revenant","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_865","dbf":126175,"name":"En-Djinn Blazer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_690","dbf":126451,"name":"Plaguerunner","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_142","dbf":126641,"name":"Costume Enthusiast","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_682","dbf":126667,"name":"Razorfen Flapper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_692","dbf":126733,"name":"Forsaken Weaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_171","dbf":126816,"name":"Conveyor Construct","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_175","dbf":126830,"name":"Junk Jouster","basis":["Returning-Minions-with-Changes:013"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_633","dbf":126860,"name":"Draconic Warden","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_500","dbf":126924,"name":"Flaming Enforcer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_694","dbf":126955,"name":"Wintergrasp Ghoul","basis":["Returning-Minions:023"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG34_604","dbf":126966,"name":"Heroic Underdog","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_814","dbf":129749,"name":"Scarlet Survivor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_150","dbf":130075,"name":"Laboratory Assistant","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_152","dbf":130078,"name":"Void Pup Trainer","basis":["Returning-Minions:022"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_432","dbf":130145,"name":"Bristleback Bully","basis":["Returning-Minions:006"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_431","dbf":130149,"name":"Earthsong Shaman","basis":["Returning-Minions:010"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_433","dbf":130153,"name":"Redtusk Thornraiser","basis":["Returning-Minions:016"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_883","dbf":130298,"name":"Balinda Stonehearth","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BGFYM_005","dbf":130620,"name":"Harbinger Aph'lass","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_155","dbf":130662,"name":"Twisted Wrathguard","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_602","dbf":130711,"name":"Lurking Leviathan","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_341","dbf":130796,"name":"Enchanted Sentinel","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_604","dbf":130996,"name":"Sewer Lord","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG35_143","dbf":131216,"name":"Deepwater Chieftain","basis":["Returning-Minions:008"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_097","dbf":131692,"name":"Mindbender Ghur'sha","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_098","dbf":131694,"name":"Zoatroid","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_099","dbf":131696,"name":"Brain Rotter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_100","dbf":131698,"name":"Wandering Willbreaker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_106","dbf":131710,"name":"Cutthroat K'Thir","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_109","dbf":131716,"name":"The Shadow of Doubt","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_110","dbf":131718,"name":"Joyous","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_308","dbf":132182,"name":"Faceless Operative","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_311","dbf":132213,"name":"Abyssal Envoy","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_312","dbf":132215,"name":"Mindbending Recruiter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_520","dbf":132756,"name":"Bilgewater Breakout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_521","dbf":132758,"name":"Locked-up Mutineer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_204","dbf":132800,"name":"Headhunter Gryphon","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_854","dbf":132895,"name":"Rescue Bot","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_730","dbf":132897,"name":"Trapped Clapper","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_731","dbf":132899,"name":"Imp-lusionist","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_762","dbf":132901,"name":"Devilish Distractor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_344","dbf":132925,"name":"Hooktusk, Master Marauder","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_352","dbf":132983,"name":"Unbound Tempest","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_245","dbf":132985,"name":"Runic Arcanist","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_763","dbf":132987,"name":"Treasure Parrot","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_704","dbf":133026,"name":"Shamanic Tidecaller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_113","dbf":133098,"name":"Drifting Sacrifice","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_116","dbf":133104,"name":"Underrot Spawn","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_640","dbf":133329,"name":"Gatekeeper Amalgam","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_354","dbf":133434,"name":"Decoy Conjurer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_620","dbf":133703,"name":"Boom-in-a-Box","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134513","dbf":134513,"name":"Obsessive Artisan","basis":["New-Minions:037"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134521","dbf":134521,"name":"Hardy Felhound","basis":["New-Minions:029"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134523","dbf":134523,"name":"Nonchalant Napper","basis":["New-Minions:036"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134525","dbf":134525,"name":"Pain Promoter","basis":["New-Minions:040"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134527","dbf":134527,"name":"Imp-erial","basis":["New-Minions:031"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134529","dbf":134529,"name":"Future Fighter","basis":["New-Minions:022"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134533","dbf":134533,"name":"Scaled Sovereign","basis":["New-Minions:047"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
+{"pool":"minion","card_id":"PREVIEW_DBF_134535","dbf":134535,"name":"Twilight Traverser","basis":["New-Minions:060"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134537","dbf":134537,"name":"Thunder Knight","basis":["New-Minions:057"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134539","dbf":134539,"name":"Land Upheaver","basis":["New-Minions:032"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134541","dbf":134541,"name":"Tsunami Surfer","basis":["New-Minions:059"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134543","dbf":134543,"name":"Effusive Dancer","basis":["New-Minions:016"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134547","dbf":134547,"name":"Prototype Builder","basis":["New-Minions:043"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134549","dbf":134549,"name":"Hammer Hero","basis":["New-Minions:028"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134555","dbf":134555,"name":"Gorloc Gardener","basis":["New-Minions:023"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134557","dbf":134557,"name":"Bloodfin Scholar","basis":["New-Minions:003"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134573","dbf":134573,"name":"Hostile Haggler","basis":["New-Minions:030"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134577","dbf":134577,"name":"Freedom Fighter","basis":["New-Minions:021"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134579","dbf":134579,"name":"Voidtouched Geopriestess","basis":["New-Minions:064"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134581","dbf":134581,"name":"Dauntless Adventurer","basis":["New-Minions:011"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134585","dbf":134585,"name":"Tenacious Thorn-witch","basis":["New-Minions:056"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134587","dbf":134587,"name":"Brutal Bristlethorn","basis":["New-Minions:005"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134589","dbf":134589,"name":"Saronite Colossus","basis":["New-Minions:046"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134593","dbf":134593,"name":"Patrolling Gargoyle","basis":["New-Minions:041"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134595","dbf":134595,"name":"Crypt Crawler","basis":["New-Minions:008"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134609","dbf":134609,"name":"Tainted Tormentor","basis":["New-Minions:054"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134611","dbf":134611,"name":"Erupting Eyestalk","basis":["New-Minions:018"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134613","dbf":134613,"name":"Underrot Infestor","basis":["New-Minions:062","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134615","dbf":134615,"name":"Shambling Shadowfiend","basis":["New-Minions:050"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134619","dbf":134619,"name":"Vindictive Preacher","basis":["New-Minions:063"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135013","dbf":135013,"name":"Surging Sanctifier","basis":["New-Minions:053"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135023","dbf":135023,"name":"Light Generator","basis":["New-Minions:033"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135215","dbf":135215,"name":"Wave Watcher","basis":["New-Minions:065"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135238","dbf":135238,"name":"Scaretaker","basis":["New-Minions:048"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135242","dbf":135242,"name":"Graveyard Skulker","basis":["New-Minions:024"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135473","dbf":135473,"name":"Greymist Infiltrator","basis":["New-Minions:027"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135479","dbf":135479,"name":"Squirky","basis":["New-Minions:052"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135611","dbf":135611,"name":"Timeless Mount","basis":["New-Minions:058"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135699","dbf":135699,"name":"Bot Launcher","basis":["New-Minions:004"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135703","dbf":135703,"name":"Crooked Banker","basis":["New-Minions:007"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135705","dbf":135705,"name":"Ruthless Pursuer","basis":["New-Minions:045"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135872","dbf":135872,"name":"Crafty Cookfire","basis":["New-Minions:006"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135874","dbf":135874,"name":"Driftaway Djinni","basis":["New-Minions:014","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135876","dbf":135876,"name":"Desert Duelist","basis":["New-Minions:013","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135914","dbf":135914,"name":"Shackled Shade","basis":["New-Minions:049"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135916","dbf":135916,"name":"Defense Mechanism","basis":["New-Minions:012"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135940","dbf":135940,"name":"Ambitious Recruit","basis":["New-Minions:002"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135977","dbf":135977,"name":"Merciless Warden","basis":["New-Minions:035"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135981","dbf":135981,"name":"Faceless Necromancer","basis":["New-Minions:019"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135985","dbf":135985,"name":"Ominous Ooze","basis":["New-Minions:038"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136053","dbf":136053,"name":"Temple Keeper","basis":["New-Minions:055"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136106","dbf":136106,"name":"Cunning Chameleon","basis":["New-Minions:009"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136108","dbf":136108,"name":"Great Wolf Cub","basis":["New-Minions:026"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136110","dbf":136110,"name":"Ribbiting Magician","basis":["New-Minions:044"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136112","dbf":136112,"name":"Loti, Devilsaur Form","basis":["New-Minions:034"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136123","dbf":136123,"name":"Young Mukla","basis":["New-Minions:066"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136125","dbf":136125,"name":"Flying Monkey","basis":["New-Minions:020"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136127","dbf":136127,"name":"Great Direwolf","basis":["New-Minions:025"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136129","dbf":136129,"name":"Elder Moonbeast","basis":["New-Minions:017"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136159","dbf":136159,"name":"Patron Gatherer","basis":["New-Minions:042"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136214","dbf":136214,"name":"U'cha the Mighty","basis":["New-Minions:061"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136260","dbf":136260,"name":"Cut-rate Crewman","basis":["New-Minions:010"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136262","dbf":136262,"name":"Ambitious Cannoneer","basis":["New-Minions:001"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136344","dbf":136344,"name":"Sickly Ooze","basis":["New-Minions:051"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136346","dbf":136346,"name":"Eclectic Musician","basis":["New-Minions:015"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_136591","dbf":136591,"name":"Ossifier","basis":["New-Minions:039"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"EBG_Spell_014","dbf":100596,"name":"Pointy Arrow","basis":["Returning-Tavern-Spells:002"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"EBG_Spell_017","dbf":100601,"name":"Eyes of the Earth Mother","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"EBG_Spell_032","dbf":100899,"name":"Channel the Devourer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"EBG_Spell_037","dbf":100910,"name":"Unmasked Identity","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"EBG_Spell_038","dbf":100911,"name":"Lost Staff of Hamuul","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_800","dbf":103779,"name":"Careful Investment","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_500","dbf":103785,"name":"Armor Stash","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_503","dbf":103791,"name":"Fortify","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_504","dbf":103793,"name":"Recruit a Trainee","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_507","dbf":103796,"name":"Sacred Gift","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_805","dbf":104029,"name":"Strike Oil","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_810","dbf":104436,"name":"Tavern Coin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_814","dbf":104440,"name":"Echoing Roar","basis":["Returning-Tavern-Spells-with-Changes:001"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_825","dbf":104445,"name":"Defender's Rites","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_827","dbf":104446,"name":"Leaf Through the Pages","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_830","dbf":104448,"name":"Golden Touch","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_845","dbf":104472,"name":"Natural Blessing","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_849","dbf":104494,"name":"Saloon's Finest","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_512","dbf":104502,"name":"Enchanted Lasso","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_571","dbf":104559,"name":"Hasty Excavation","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_573","dbf":104560,"name":"Upper Hand","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_838","dbf":104601,"name":"Perfect Vision","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_GIL_836","dbf":105264,"name":"Hired Headhunter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_882","dbf":105265,"name":"Contracted Corpse","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_884","dbf":105267,"name":"Overconfidence","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_888","dbf":105271,"name":"Misplaced Tea Set","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_886","dbf":105276,"name":"Staff of Enrichment","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_518","dbf":105664,"name":"Chef's Choice","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_520","dbf":105667,"name":"Tricky Trousers","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_521","dbf":105669,"name":"Planar Telescope","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_897","dbf":105752,"name":"Tavern Dish Banana","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_966","dbf":105903,"name":"Them Apples","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_168","dbf":109230,"name":"Shiny Ring","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_169","dbf":109232,"name":"Azerite Empowerment","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_601","dbf":110400,"name":"Cloning Conch","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_607","dbf":110407,"name":"Corrupted Cupcakes","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG28_698","dbf":110642,"name":"Gem Confiscation","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG30_804","dbf":113901,"name":"Robust Evolution","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG31_881","dbf":117573,"name":"Time Management","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG31_886","dbf":117584,"name":"Forest's Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG31_819","dbf":117670,"name":"Temperature Shift","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG31_889","dbf":119599,"name":"Sharing is Caring","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG31_896","dbf":119718,"name":"Hallowed Ritual","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG32_337","dbf":120940,"name":"Seafood Stew","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_811","dbf":122182,"name":"Healthy Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_812","dbf":122183,"name":"Hostile Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_813","dbf":122184,"name":"Selfish Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_814","dbf":122185,"name":"Friendly Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_815","dbf":122186,"name":"Wealthy Bounty","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_101","dbf":122864,"name":"A New Sprout","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG33_817","dbf":122899,"name":"Sanctify","basis":["Returning-Tavern-Spells-with-Changes:002"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_444","dbf":126909,"name":"Easterly Winds","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_888","dbf":126957,"name":"Tomb Turning","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_330","dbf":127288,"name":"Search Through Time","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_889","dbf":127503,"name":"Brood of Nozdormu","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_990","dbf":127506,"name":"Wave of Gold","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG35_912","dbf":130312,"name":"Eonar's Favor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG34_272","dbf":130527,"name":"Menagerie Tableware","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG35_951","dbf":131152,"name":"Might of Stormwind","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG35_149","dbf":131218,"name":"Deepwater Clan","basis":["Returning-Tavern-Spells:001"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG36_303","dbf":132153,"name":"Corrupted Coin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG36_880","dbf":132903,"name":"Methodical Madness","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG36_883","dbf":133369,"name":"Winner's Bread","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG36_884","dbf":133371,"name":"Weapons Forge","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"BG36_624","dbf":133711,"name":"Repair Job","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135222","dbf":135222,"name":"Invocation of Water","basis":["New-Tavern-Spells:007"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135223","dbf":135223,"name":"Invocation of Earth","basis":["New-Tavern-Spells:005"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135224","dbf":135224,"name":"Invocation of Fire","basis":["New-Tavern-Spells:006"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135225","dbf":135225,"name":"Invocation of Air","basis":["New-Tavern-Spells:004"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135226","dbf":135226,"name":"Command the Elements","basis":["New-Tavern-Spells:001"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_135260","dbf":135260,"name":"Unholy Ritual","basis":["New-Tavern-Spells:009"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_136015","dbf":136015,"name":"Dragonstorm","basis":["New-Tavern-Spells:002"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_136070","dbf":136070,"name":"Tumultuous Growth","basis":["New-Tavern-Spells:008"],"status":"available_preview","issues":[]}
+{"pool":"spell","card_id":"PREVIEW_DBF_136104","dbf":136104,"name":"Goldrinn's Blessing","basis":["New-Tavern-Spells:003"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG25_034","dbf":97539,"name":"Captain Sanders","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG26_149","dbf":98713,"name":"Polarizing Beatboxer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG27_016","dbf":103698,"name":"Champion of Sargeras","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG27_017","dbf":103700,"name":"Obsidian Ravager","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG31_999","dbf":119666,"name":"Stitched Salvager","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG34_950","dbf":126959,"name":"Stone Age Slab","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG34_319","dbf":127107,"name":"Highkeeper Ra","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG34_322","dbf":127113,"name":"Stalwart Kodo","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG34_145","dbf":127494,"name":"Futurefin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG36_111","dbf":131720,"name":"Sha of Fear","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG36_333","dbf":132636,"name":"Jailbird Juggernaut","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_900","dbf":126154,"name":"Timewarped Evolving Tavern","basis":["Returning-Minor-Timewarp:020"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_902","dbf":126156,"name":"Timewarped Master Thief","basis":["Returning-Major-Timewarp:023"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_903","dbf":126157,"name":"Timewarped On the House","basis":["Returning-Major-Timewarp:030"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_905","dbf":126159,"name":"Timewarped Rat in a Cage","basis":["Returning-Major-Timewarp:036"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_912","dbf":126165,"name":"Timewarped B.A.N.A.N.A.S.","basis":["Returning-Major-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_001","dbf":126235,"name":"Timewarped Busker","basis":["Returning-with-Changes-Minor-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_003","dbf":126237,"name":"Power of Al'Akir","basis":["Returning-Minor-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_007","dbf":126239,"name":"Timewarped Annoy-o-Tron","basis":["Returning-Minor-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_917","dbf":126262,"name":"Timewarped New Recruit","basis":["Returning-Minor-Timewarp:031"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_005","dbf":126266,"name":"Power of Elise","basis":["Returning-Minor-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_006","dbf":126267,"name":"Power of George","basis":["Returning-with-Changes-Minor-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_008","dbf":126269,"name":"Power of Shudderwock","basis":["Returning-Minor-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_009","dbf":126270,"name":"Power of Teron","basis":["Returning-Minor-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_010","dbf":126271,"name":"Power of the Lich King","basis":["Returning-Minor-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_012","dbf":126273,"name":"Power of Zephrys","basis":["Returning-Minor-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_015","dbf":126276,"name":"Power of Guff","basis":["Returning-with-Changes-Minor-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_006","dbf":126285,"name":"Timewarped Molten Rock","basis":["Returning-Major-Timewarp:024"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_009","dbf":126343,"name":"Timewarped Alleycat","basis":["Returning-Minor-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_017","dbf":126351,"name":"Timewarped Scourfin","basis":["Returning-Minor-Timewarp:038"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_932","dbf":126397,"name":"Timewarped Strike Oil","basis":["Returning-Major-Timewarp:045"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_933","dbf":126398,"name":"Timewarped Evolution","basis":["Returning-Major-Timewarp:012"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_934","dbf":126399,"name":"Timewarped Armor Stash","basis":["Returning-Major-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_937","dbf":126401,"name":"Timewarped Corpse","basis":["Returning-Major-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_940","dbf":126404,"name":"Timewarped Chef's Choice","basis":["Returning-Major-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_032","dbf":126514,"name":"Timewarped Nomi","basis":["Returning-with-Changes-Major-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_035","dbf":126517,"name":"Timewarped Glowscale","basis":["Returning-Major-Timewarp:015"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_038","dbf":126521,"name":"Timewarped Elise","basis":["Returning-Minor-Timewarp:019"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_039","dbf":126522,"name":"Timewarped Winner","basis":["Returning-Minor-Timewarp:047"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_041","dbf":126524,"name":"Timewarped Greenskeeper","basis":["Returning-Minor-Timewarp:022"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_042","dbf":126525,"name":"Timewarped Chameleon","basis":["Returning-Major-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_004","dbf":126548,"name":"Timewarped Jungle King","basis":["Returning-Major-Timewarp:021"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_011","dbf":126558,"name":"Timewarped Overfiend","basis":["Returning-Major-Timewarp:031"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_013","dbf":126560,"name":"Timewarped Imp-filtrator","basis":["Returning-with-Changes-Major-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_022","dbf":126565,"name":"Timewarped Prismscale","basis":["Returning-with-Changes-Major-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_031","dbf":126568,"name":"Timewarped Stormcloud","basis":["Returning-Major-Timewarp:044"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_049","dbf":126574,"name":"Timewarped Squallfin","basis":["Returning-Major-Timewarp:043"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_065","dbf":126578,"name":"Timewarped Raider","basis":["Returning-Major-Timewarp:035"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_067","dbf":126580,"name":"Timewarped Plunderer","basis":["Returning-Major-Timewarp:033"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_076","dbf":126583,"name":"Timewarped Bloodbinder","basis":["Returning-with-Changes-Major-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_083","dbf":126584,"name":"Timewarped Anub'arak","basis":["Returning-Major-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_064","dbf":126754,"name":"Timewarped Whelp Smuggler","basis":["Returning-with-Changes-Minor-Timewarp:012"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_066","dbf":126756,"name":"Timewarped Lubber","basis":["Returning-with-Changes-Minor-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_067","dbf":126757,"name":"Timewarped Sellemental","basis":["Returning-Minor-Timewarp:040"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_081","dbf":126761,"name":"Timewarped Deathswarmer","basis":["Returning-Minor-Timewarp:018"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_082","dbf":126762,"name":"Timewarped Recycler","basis":["Returning-Minor-Timewarp:036"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_102","dbf":126974,"name":"Timewarped Bonker","basis":["Returning-Major-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_069","dbf":127096,"name":"Timewarped Piper","basis":["Returning-Minor-Timewarp:034"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_201","dbf":127097,"name":"Timewarped Boar","basis":["Returning-Minor-Timewarp:014"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_202","dbf":127126,"name":"Timewarped Saurolisk","basis":["Returning-with-Changes-Minor-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_071","dbf":127128,"name":"Timewarped Bassgill","basis":["Returning-Minor-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_072","dbf":127129,"name":"Timewarped Skipper","basis":["Returning-Minor-Timewarp:042"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_204","dbf":127132,"name":"Timewarped Pillager","basis":["Returning-Minor-Timewarp:033"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_110","dbf":127167,"name":"Timewarped Sea Glass","basis":["Returning-Major-Timewarp:040"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_205","dbf":127168,"name":"Timewarped Nalaa","basis":["Returning-with-Changes-Major-Timewarp:008"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_206","dbf":127180,"name":"Timewarped Murky","basis":["Returning-Major-Timewarp:027"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_208","dbf":127182,"name":"Timewarped Pagle","basis":["Returning-Minor-Timewarp:032"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_209","dbf":127245,"name":"Timewarped Sensei","basis":["Returning-with-Changes-Minor-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_580","dbf":127246,"name":"Timewarped Ragnaros","basis":["Returning-Minor-Timewarp:035"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_200","dbf":127293,"name":"Timewarped Centurion","basis":["Returning-Major-Timewarp:008"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_300","dbf":127323,"name":"Timewarped Investment","basis":["Returning-Minor-Timewarp:024"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_301","dbf":127324,"name":"Timewarped Beanstalk","basis":["Returning-Minor-Timewarp:012"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_HeroPowerSpell_017","dbf":127401,"name":"Power of Sylvanas","basis":["Returning-Minor-Timewarp:004","E48:official_current_bans"],"status":"quarantined","issues":["official_ban_2026_12_01:E48"]}
+{"pool":"timewarp","card_id":"BG34_Giant_305","dbf":127430,"name":"Timewarped Geomancer","basis":["Returning-with-Changes-Minor-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_306","dbf":127431,"name":"Timewarped Jazzer","basis":["Returning-Minor-Timewarp:025"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_314","dbf":127441,"name":"Timewarped Poet","basis":["Returning-Major-Timewarp:034"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_331","dbf":127443,"name":"Timewarped Warghoul","basis":["Returning-Major-Timewarp:053"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_321","dbf":127498,"name":"Timewarped Mrrrglr","basis":["Returning-Major-Timewarp:025"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_327","dbf":127508,"name":"Timewarped Peggy","basis":["Returning-Major-Timewarp:032"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_333","dbf":127510,"name":"Timewarped Scout","basis":["Returning-Major-Timewarp:039"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_302","dbf":127517,"name":"Timewarped Copter","basis":["Returning-Minor-Timewarp:017"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_300","dbf":127539,"name":"Timewarped Rewinder","basis":["Returning-with-Changes-Minor-Timewarp:008"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_074t","dbf":127556,"name":"Timewarped Nellie's Ship","basis":["Returning-Minor-Timewarp:030"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_311","dbf":127567,"name":"Timewarped Shivarra","basis":["Returning-Major-Timewarp:042"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_328","dbf":127568,"name":"Timewarped Tide Razor","basis":["Returning-Major-Timewarp:050"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_032","dbf":127647,"name":"Timewarped Substrate","basis":["Returning-Major-Timewarp:046"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_953","dbf":127709,"name":"Timewarped Revelation","basis":["Returning-Major-Timewarp:037"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_777","dbf":127710,"name":"Timewarped Behemoth","basis":["Returning-Major-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_581","dbf":127714,"name":"Timewarped Hyena","basis":["Returning-with-Changes-Minor-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_583","dbf":127721,"name":"Timewarped Devourer","basis":["Returning-with-Changes-Minor-Timewarp:004"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_584","dbf":127723,"name":"Timewarped Kil'rek","basis":["Returning-Minor-Timewarp:026"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_585","dbf":127725,"name":"Timewarped Vaelastrasz","basis":["Returning-Minor-Timewarp:046"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_586","dbf":127727,"name":"Timewarped Snow Elemental","basis":["Returning-Minor-Timewarp:043"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_589","dbf":127733,"name":"Timewarped Sailor","basis":["Returning-Minor-Timewarp:037"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_590","dbf":127735,"name":"Timewarped Festergut","basis":["Returning-Minor-Timewarp:021"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_120","dbf":127739,"name":"Timewarped Interpreter","basis":["Returning-Major-Timewarp:020"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_591","dbf":127761,"name":"Timewarped Acolyte","basis":["Returning-Minor-Timewarp:008"],"status":"quarantined","issues":["old_coverage:Returning-Minor-Timewarp:008:partial"]}
+{"pool":"timewarp","card_id":"BG34_Giant_593","dbf":127765,"name":"Timewarped Henchman","basis":["Returning-Minor-Timewarp:023"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_594","dbf":127767,"name":"Timewarped Botani","basis":["Returning-Minor-Timewarp:015"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_595","dbf":127769,"name":"Timewarped Tamuzo","basis":["Returning-Major-Timewarp:048"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_596","dbf":127771,"name":"Timewarped Archimonde","basis":["Returning-Major-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_597","dbf":127773,"name":"Timewarped Immortal","basis":["Returning-Major-Timewarp:019"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_919","dbf":127774,"name":"Timewarped Ritual","basis":["Returning-Major-Timewarp:038"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_598","dbf":127776,"name":"Timewarped Mothership","basis":["Returning-Minor-Timewarp:029"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_313","dbf":127780,"name":"Timewarped Kil'jaeden","basis":["Returning-Major-Timewarp:022"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_602","dbf":127790,"name":"Timewarped Lei","basis":["Returning-Minor-Timewarp:028"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_318","dbf":127799,"name":"Timewarped Murk-Eye","basis":["Returning-Major-Timewarp:026"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_319","dbf":127800,"name":"Timewarped Painter","basis":["Returning-with-Changes-Major-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_320","dbf":127801,"name":"Timewarped Mystic","basis":["Returning-Major-Timewarp:028"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_324","dbf":127830,"name":"Timewarped Summoner","basis":["Returning-Major-Timewarp:047"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_955","dbf":127865,"name":"Timewarped Goldenizer","basis":["Returning-Major-Timewarp:016"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_PreMadeChamp_078","dbf":127868,"name":"Timewarped Bandit","basis":["Returning-with-Changes-Major-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_608","dbf":127877,"name":"Timewarped Lil' Quilboar","basis":["Returning-with-Changes-Major-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_604","dbf":127948,"name":"Timewarped Tipper","basis":["Returning-with-Changes-Minor-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_605","dbf":127962,"name":"Timewarped Traveler","basis":["Returning-Minor-Timewarp:045"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_606","dbf":127965,"name":"Timewarped Big Winner!","basis":["Returning-Minor-Timewarp:013"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_607","dbf":127967,"name":"Timewarped Trainee","basis":["Returning-Minor-Timewarp:044"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_609","dbf":127970,"name":"Timewarped Lasso","basis":["Returning-Minor-Timewarp:027"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_610","dbf":127972,"name":"Timewarped Scroll","basis":["Returning-Minor-Timewarp:039"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_360","dbf":128003,"name":"Timewarped Shadowdancer","basis":["Returning-Minor-Timewarp:041"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_966","dbf":128015,"name":"Timewarped Thief","basis":["Returning-Major-Timewarp:049"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_609","dbf":128044,"name":"Timewarped Ghoul-acabra","basis":["Returning-Major-Timewarp:014"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_362","dbf":128111,"name":"Timewarped Goldrinn","basis":["Returning-with-Changes-Major-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_644","dbf":128117,"name":"Timewarped Gemsplitter","basis":["Returning-Major-Timewarp:013"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_618","dbf":128177,"name":"Timewarped Caretaker","basis":["Returning-with-Changes-Major-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_370","dbf":128211,"name":"Timewarped Hawkstrider","basis":["Returning-Major-Timewarp:018"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_671","dbf":128917,"name":"Timewarped Zerus","basis":["Returning-Minor-Timewarp:048"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_676","dbf":129101,"name":"Timewarped Trumpeter","basis":["Returning-Major-Timewarp:051"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_677","dbf":129109,"name":"Timewarped Wargear","basis":["Returning-Major-Timewarp:052"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_680","dbf":129114,"name":"Timewarped Collector","basis":["Returning-with-Changes-Major-Timewarp:004"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_342","dbf":129119,"name":"Timewarped Hag","basis":["Returning-Major-Timewarp:017"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_684","dbf":129128,"name":"Timewarped Mythrax","basis":["Returning-Major-Timewarp:029"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Treasure_625","dbf":129289,"name":"Timewarped Secrecy","basis":["Returning-Major-Timewarp:041"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_679","dbf":129428,"name":"Timewarped Chimera","basis":["Returning-Minor-Timewarp:016"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"BG34_Giant_801","dbf":130290,"name":"Timewarped Astrogill","basis":["Returning-Major-Timewarp:004"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135007","dbf":135007,"name":"Timewarped Muscle-o-Tron","basis":["New-Minor-Timewarp:019"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135019","dbf":135019,"name":"Timewarped Hardlight","basis":["New-Major-Timewarp:017"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135750","dbf":135750,"name":"Timewarped Mecherel","basis":["New-Major-Timewarp:021"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135896","dbf":135896,"name":"Timewarped Thunder Knight","basis":["New-Major-Timewarp:039"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135898","dbf":135898,"name":"Timewarped Nether Construct","basis":["New-Major-Timewarp:026"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135902","dbf":135902,"name":"Timewarped Slinger","basis":["New-Major-Timewarp:034"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135904","dbf":135904,"name":"Timewarped Flat Tusk","basis":["New-Major-Timewarp:013"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135906","dbf":135906,"name":"Timewarped Sergeant","basis":["New-Major-Timewarp:033"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135908","dbf":135908,"name":"Timewarped Clan Trainer","basis":["New-Minor-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135910","dbf":135910,"name":"Timewarped Wallow","basis":["New-Major-Timewarp:043"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135912","dbf":135912,"name":"Timewarped Contortionist","basis":["New-Minor-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135959","dbf":135959,"name":"Timewarped Telescope","basis":["New-Minor-Timewarp:034"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135960","dbf":135960,"name":"Timewarped Outpourer","basis":["New-Minor-Timewarp:022"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135962","dbf":135962,"name":"Timewarped Avalanche Caller","basis":["New-Minor-Timewarp:008","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135964","dbf":135964,"name":"Timewarped Prophet of the Boar","basis":["New-Minor-Timewarp:025"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135966","dbf":135966,"name":"Timewarped Scrapsmith","basis":["New-Minor-Timewarp:031"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135968","dbf":135968,"name":"Timewarped Sr. Scout","basis":["New-Minor-Timewarp:033"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135970","dbf":135970,"name":"Timewarped Reflector","basis":["New-Minor-Timewarp:027"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135972","dbf":135972,"name":"Timewarped Tickatus","basis":["New-Major-Timewarp:040"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135974","dbf":135974,"name":"Timewarped Fuel","basis":["New-Major-Timewarp:014"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135975","dbf":135975,"name":"Timewarped Rite of Atrocity","basis":["New-Major-Timewarp:030"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135976","dbf":135976,"name":"Timewarped Story","basis":["New-Major-Timewarp:036"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135987","dbf":135987,"name":"Timewarped Replicator","basis":["New-Major-Timewarp:029"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135989","dbf":135989,"name":"Timewarped Cutlassier","basis":["New-Minor-Timewarp:013"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136016","dbf":136016,"name":"Timewarped Graverobber","basis":["New-Minor-Timewarp:016"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136018","dbf":136018,"name":"Timewarped Mirror Mage","basis":["New-Major-Timewarp:022"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136022","dbf":136022,"name":"Timewarped Nightmare","basis":["New-Major-Timewarp:027"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136024","dbf":136024,"name":"Timewarped Sabercat","basis":["New-Major-Timewarp:031"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136057","dbf":136057,"name":"Power of Snake Eyes","basis":["New-Minor-Timewarp:004"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136058","dbf":136058,"name":"Power of Clocksworth","basis":["New-Minor-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136060","dbf":136060,"name":"Power of Buttons","basis":["New-Minor-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136061","dbf":136061,"name":"Power of Murozond","basis":["New-Minor-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136062","dbf":136062,"name":"Power of Zerek","basis":["New-Minor-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136063","dbf":136063,"name":"Timewarped Piggy Bank","basis":["New-Minor-Timewarp:024"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136064","dbf":136064,"name":"Timewarped Morchie","basis":["New-Minor-Timewarp:018"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136067","dbf":136067,"name":"Timewarped Murozond","basis":["New-Major-Timewarp:025"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136133","dbf":136133,"name":"Timewarped Endurer","basis":["New-Major-Timewarp:010"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136135","dbf":136135,"name":"Timewarped Gem Smuggler","basis":["New-Major-Timewarp:016"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136137","dbf":136137,"name":"Timewarped Phalanx","basis":["New-Major-Timewarp:028"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136139","dbf":136139,"name":"Timewarped Amalgadon","basis":["New-Major-Timewarp:001"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136141","dbf":136141,"name":"Timewarped Ball of Minions","basis":["New-Major-Timewarp:002"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136143","dbf":136143,"name":"Timewarped Tour Group","basis":["New-Major-Timewarp:041"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136149","dbf":136149,"name":"Timewarped Holmes","basis":["New-Minor-Timewarp:017"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136151","dbf":136151,"name":"Timewarped Amalgam of the Deep","basis":["New-Minor-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136228","dbf":136228,"name":"Timewarped Rylak","basis":["New-Minor-Timewarp:030"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136230","dbf":136230,"name":"Timewarped Fruit Vendor","basis":["New-Minor-Timewarp:015"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136232","dbf":136232,"name":"Timewarped Cub","basis":["New-Minor-Timewarp:012"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136238","dbf":136238,"name":"Timewarped Cage Gnawer","basis":["New-Major-Timewarp:005"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136264","dbf":136264,"name":"Timewarped Necromancer","basis":["New-Minor-Timewarp:021"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136266","dbf":136266,"name":"Timewarped Soldier","basis":["New-Minor-Timewarp:032"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136268","dbf":136268,"name":"Timewarped Willbreaker","basis":["New-Minor-Timewarp:037","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136270","dbf":136270,"name":"Timewarped Duke","basis":["New-Minor-Timewarp:014"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136272","dbf":136272,"name":"Timewarped Rot","basis":["New-Minor-Timewarp:029"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136274","dbf":136274,"name":"Timewarped Tumor","basis":["New-Minor-Timewarp:036"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136276","dbf":136276,"name":"Timewarped Recyclebot","basis":["New-Minor-Timewarp:026"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136278","dbf":136278,"name":"Timewarped Breakout","basis":["New-Minor-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136280","dbf":136280,"name":"Timewarped K'Thir","basis":["New-Major-Timewarp:019"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136284","dbf":136284,"name":"Timewarped Converter","basis":["New-Major-Timewarp:008"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136286","dbf":136286,"name":"Timewarped Voidpriest","basis":["New-Major-Timewarp:042"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136290","dbf":136290,"name":"Timewarped Spawn of N'Zoth","basis":["New-Major-Timewarp:035"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136292","dbf":136292,"name":"Timewarped Bronze Gatekeeper","basis":["New-Major-Timewarp:003"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136294","dbf":136294,"name":"Timewarped Clunker","basis":["New-Major-Timewarp:006"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136296","dbf":136296,"name":"Timewarped Sanctifier","basis":["New-Major-Timewarp:032"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136298","dbf":136298,"name":"Timewarped Bubblebot","basis":["New-Major-Timewarp:004"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136300","dbf":136300,"name":"Timewarped Concierge","basis":["New-Major-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136302","dbf":136302,"name":"Timewarped Deliverer","basis":["New-Major-Timewarp:009"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136304","dbf":136304,"name":"Timewarped Looter","basis":["New-Major-Timewarp:020","E48:official_current_bans"],"status":"quarantined","issues":["official_ban_2026_12_01:E48"]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136308","dbf":136308,"name":"Timewarped Eye of Go'rath","basis":["New-Major-Timewarp:012"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136310","dbf":136310,"name":"Timewarped Sweet Tooth","basis":["New-Major-Timewarp:037"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136340","dbf":136340,"name":"Timewarped Wisdomball","basis":["New-Major-Timewarp:044"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136342","dbf":136342,"name":"Timewarped Mycologist","basis":["New-Minor-Timewarp:020"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136388","dbf":136388,"name":"Timewarped Assistant","basis":["New-Minor-Timewarp:007"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136405","dbf":136405,"name":"Timewarped Mount","basis":["New-Major-Timewarp:024"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136407","dbf":136407,"name":"Timewarped Engineer","basis":["New-Major-Timewarp:011"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136409","dbf":136409,"name":"Timewarped Future Fighter","basis":["New-Major-Timewarp:015"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136429","dbf":136429,"name":"Timewarped Huhuran","basis":["New-Major-Timewarp:018"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136433","dbf":136433,"name":"Timewarped Mosher","basis":["New-Major-Timewarp:023"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136435","dbf":136435,"name":"Timewarped Terrorguard","basis":["New-Major-Timewarp:038"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136443","dbf":136443,"name":"Timewarped Picky Eater","basis":["New-Minor-Timewarp:023"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136445","dbf":136445,"name":"Timewarped Reverber Drake","basis":["New-Minor-Timewarp:028"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136447","dbf":136447,"name":"Timewarped Traverser","basis":["New-Minor-Timewarp:035"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_801","dbf":110928,"name":"Sinstone Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_804","dbf":110957,"name":"Ancient Wishbone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_821","dbf":110966,"name":"Fish Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_886","dbf":110967,"name":"Reinforced Shield","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_868","dbf":110975,"name":"Rewinder Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_900","dbf":110985,"name":"Dragonwing Glider","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_914","dbf":110991,"name":"Nerglish Phrasebook","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_924","dbf":110993,"name":"Booty Bay Brew","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_841","dbf":111092,"name":"Glowing Gauntlet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_876","dbf":111207,"name":"Manipulator Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_350","dbf":111387,"name":"Splinter of Aurum","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_361","dbf":111399,"name":"Portable Factory","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_902","dbf":111401,"name":"Holy Mallet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_931","dbf":111408,"name":"Lucky Tabby","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_962","dbf":111417,"name":"Training Certificate","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_400","dbf":111427,"name":"Shrine of Evolution","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_847","dbf":111448,"name":"Goblin Wallet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_403","dbf":111488,"name":"Ironforge Anvil","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_951","dbf":111499,"name":"Lava Lamp","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_952","dbf":111500,"name":"Jarred Frostling","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_410","dbf":111512,"name":"Quilligraphy Set","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_411","dbf":111514,"name":"Hoggy Bank","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_416","dbf":111556,"name":"Token of the Old Gods","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_418","dbf":111607,"name":"Bronzebeard Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_420","dbf":111609,"name":"Book of Medivh","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_973","dbf":111962,"name":"Minion Bait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_423","dbf":111999,"name":"Innkeeper's Stein","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_425","dbf":112001,"name":"Azeroth Model Globe","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_426","dbf":112002,"name":"Colorful Compass","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_988","dbf":112013,"name":"Great Boar Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_428","dbf":112075,"name":"Worn Treasure Map","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_430","dbf":112079,"name":"Rockin' Music Box","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_437","dbf":112080,"name":"Staff of the Scourge","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_435","dbf":112082,"name":"Goldenizer Supply","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_310","dbf":112102,"name":"Rivendare Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_540","dbf":112381,"name":"Slamma Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_541","dbf":112382,"name":"Nether Pendant","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_544","dbf":112392,"name":"Nomi Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_546","dbf":112398,"name":"Jar o' Gems","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_547","dbf":112399,"name":"Comfy Coffin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_431","dbf":112400,"name":"Azerite Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_995","dbf":112411,"name":"Bronze Timepiece","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_981","dbf":112850,"name":"The Eye of Dalaran","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_434","dbf":112855,"name":"Replica Cathedral","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_888","dbf":112895,"name":"Souvenir Stand","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_996","dbf":112988,"name":"Bob's Tip Jar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_439","dbf":112990,"name":"Designer Eyepatch","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_891","dbf":112991,"name":"Trip Vouchers","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_442","dbf":113096,"name":"Blood Golem Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_998","dbf":113101,"name":"Bob-blehead","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_993","dbf":113103,"name":"Pagle's Fishing Rod","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_994","dbf":113104,"name":"Yogg-Tastic Pastry","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_988t","dbf":115225,"name":"Great Boar Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_547t","dbf":115226,"name":"Comfy Coffin","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_420t","dbf":115230,"name":"Book of Medivh","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_544t","dbf":115235,"name":"Nomi Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_879t","dbf":115236,"name":"Dalaran Cheese Wheel","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_914t","dbf":115237,"name":"Nerglish Phrasebook","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_924t","dbf":115245,"name":"Booty Bay Brew","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_426t","dbf":115250,"name":"Colorful Compass","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_989t","dbf":117157,"name":"Artisanal Urn","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_700","dbf":117794,"name":"Deathly Phylactery","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_701","dbf":117795,"name":"The Eye of Sargeras","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_703","dbf":117801,"name":"Mystery Cube","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_705","dbf":117854,"name":"Bartend-o-Tron's Oilcan","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_942","dbf":117855,"name":"Mecha-Jaraxxus Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_706","dbf":117857,"name":"Reflective Pendant","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_707","dbf":117860,"name":"Tickatus Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_555","dbf":117905,"name":"Surprise Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG30_MagicItem_713","dbf":117906,"name":"Bleeding Heart","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_360","dbf":120137,"name":"Baleful Incense","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_858","dbf":120139,"name":"Explorer's Binoculars","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_807","dbf":120145,"name":"Curator Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_808","dbf":120146,"name":"Bloodbound Earrings","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_803","dbf":120152,"name":"Macaw Portrait","basis":["Returning-Lesser-Trinkets:001"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_817","dbf":120154,"name":"Rendle Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG31_MagicItem_903","dbf":120155,"name":"Wisdomball Supply","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_901","dbf":120159,"name":"Gold-plated Compass","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_801t","dbf":120160,"name":"Heart of the Forest","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_821","dbf":120698,"name":"Pilgrimp Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_888","dbf":120705,"name":"Recycling Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_831","dbf":120800,"name":"Sellemental Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_951","dbf":120809,"name":"Gold Pendant","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_300","dbf":120827,"name":"Putricide Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_172","dbf":120866,"name":"Boom's Monster Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_363","dbf":120870,"name":"Faerie Dragon Scale","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_367","dbf":120873,"name":"Ghastly Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_364","dbf":120875,"name":"Poet Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_361t","dbf":120925,"name":"Portable Factory","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_306","dbf":120926,"name":"Herald Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_366","dbf":120928,"name":"Guiding Candle","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_200","dbf":120932,"name":"All-Purpose Kibble","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_232","dbf":120939,"name":"Shark Cannon","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_301","dbf":120942,"name":"Bassgill Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_822","dbf":121033,"name":"Bazaar Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_957","dbf":121036,"name":"Grifter Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_416","dbf":121037,"name":"War Drum","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_808t","dbf":121038,"name":"Bloodbound Earrings","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_270t","dbf":121041,"name":"Wicked Tome","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_925","dbf":121109,"name":"Hackerfin Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_926","dbf":121111,"name":"Morgl Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_998","dbf":121114,"name":"Behemoth Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_271","dbf":121120,"name":"Ornate Clock","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_276","dbf":121121,"name":"Enigmatic Headstone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_278","dbf":121125,"name":"Reusable Batteries","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_284","dbf":121132,"name":"Aggem Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_892","dbf":121138,"name":"Vibrant Bubble","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_893","dbf":121140,"name":"Bluegill Flippers","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_205","dbf":121558,"name":"Maw Caster Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG32_MagicItem_362t","dbf":121684,"name":"Innkeeper's Hearth","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_801","dbf":130028,"name":"Sous Chef Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_812","dbf":130830,"name":"Corrupted Tome","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_814","dbf":130832,"name":"Stuffed Coin Purse","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_815","dbf":130833,"name":"Magician's Top Hat","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_816","dbf":130834,"name":"Orb of the Unknown","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_817","dbf":130835,"name":"Lens Case","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_818","dbf":130836,"name":"Mysterious Orb","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_820","dbf":130838,"name":"Safety Patch","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_823","dbf":130841,"name":"Timeworn Candelabra","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_823t","dbf":130868,"name":"Timeworn Candelabra","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_861","dbf":130873,"name":"Baller Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_862","dbf":130874,"name":"Upstart Embers","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_871","dbf":130877,"name":"Mama Bear Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_301","dbf":130879,"name":"Scraper Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_302","dbf":130880,"name":"Stormcoil Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_840","dbf":130886,"name":"Chromatic Tear","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_850","dbf":130888,"name":"Pocket Cyclone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_851","dbf":130889,"name":"Water Wheel","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_890","dbf":130890,"name":"Sunken Anchor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_712","dbf":130891,"name":"Privateer Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_710","dbf":130892,"name":"Miniature Ship","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_711","dbf":130893,"name":"Protective Ring","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_713","dbf":130894,"name":"Trusty Crowbar","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_700","dbf":130895,"name":"Wildfeather Duster","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_701","dbf":130896,"name":"Fang Anklet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_434","dbf":130904,"name":"Jewelry Box","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_872","dbf":130908,"name":"Ophidian Staff","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_840t","dbf":130977,"name":"Chromatic Tear","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_930","dbf":131002,"name":"Warband Whistle","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_931","dbf":131003,"name":"Transcribing Typewriter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_732","dbf":131132,"name":"Soul Fermenter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_733","dbf":131133,"name":"Jailer Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_306","dbf":131135,"name":"Jailer Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_305","dbf":131137,"name":"Conch Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_741","dbf":131139,"name":"Beatboxer Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_742","dbf":131140,"name":"Accord-o-Tron Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_743","dbf":131141,"name":"Electrode Attractor","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_150","dbf":131276,"name":"Cursed Crystal","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_152","dbf":131280,"name":"Demonic Tapestry","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_154","dbf":131282,"name":"Ur'zul Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_156","dbf":131284,"name":"Flaming Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_750","dbf":131303,"name":"Magicfin Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_752","dbf":131305,"name":"Young Murk-Eye Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_753","dbf":131306,"name":"Murky Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_754","dbf":131307,"name":"Dramaloc Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_755","dbf":131308,"name":"Chillmere Mosaic","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_931t","dbf":131325,"name":"Transcribing Typewriter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_816t","dbf":131328,"name":"Orb of the Unknown","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG35_MagicItem_850t","dbf":131329,"name":"Pocket Cyclone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_800","dbf":133060,"name":"Demonic Bloodletter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_801","dbf":133061,"name":"Consuming Claw","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_810","dbf":133062,"name":"Inductive Gyroblade","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_811","dbf":133063,"name":"Defensive Shell","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_820","dbf":133064,"name":"Flighty Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_830","dbf":133066,"name":"Bloodfury Shield","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_831","dbf":133067,"name":"Felsteel Cleaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_840","dbf":133068,"name":"Secret Schematic","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_850","dbf":133070,"name":"Cookie's Stirring Rod","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_300","dbf":133340,"name":"Frigid Blossom","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_301","dbf":133341,"name":"Lockbox Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_302","dbf":133342,"name":"Gold Mallet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_302t","dbf":133343,"name":"Gold Mallet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_307","dbf":133379,"name":"Wand of Divination","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_309","dbf":133381,"name":"Wax Lance","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_200","dbf":133387,"name":"Herding Horn","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_202","dbf":133389,"name":"Warcry Totem","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_203","dbf":133390,"name":"Dragon Skull","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_204","dbf":133391,"name":"Plaguerunner Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_206","dbf":133393,"name":"Ominous Stone","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_208","dbf":133395,"name":"Floating Candle Set","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_211","dbf":133399,"name":"Lovely Locket","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_212","dbf":133400,"name":"Wolfhead Flail","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_213","dbf":133401,"name":"Lightfeather Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_214","dbf":133402,"name":"Insurrectionist's Blade","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_215","dbf":133403,"name":"Dragon's Eye","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_217","dbf":133405,"name":"Funeral Wreath","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_810t","dbf":133694,"name":"Inductive Gyroblade","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_220","dbf":133696,"name":"Glowing Crystal","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_372","dbf":133712,"name":"Sphere of Memory","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_370","dbf":133713,"name":"Maldraxxus Dagger","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_373","dbf":133715,"name":"Multilayered Shield","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_371","dbf":133722,"name":"Honeycomb Ring","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_390","dbf":134199,"name":"Baller Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_400","dbf":134315,"name":"Corrupted Coin Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_403","dbf":134316,"name":"Hammer of Twilight","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_404","dbf":134317,"name":"Corrupted Baton","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_406","dbf":134319,"name":"Shath'Yar Shrine","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_403t","dbf":134320,"name":"Hammer of Twilight","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_602","dbf":134322,"name":"Mask of Ancient Ones","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_404t","dbf":134323,"name":"Corrupted Baton","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_411","dbf":134325,"name":"Reinvigorating Light","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_407","dbf":134435,"name":"Dragonhead Staff","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_408","dbf":134436,"name":"Quartermaster's Hook","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_409","dbf":134437,"name":"Ruby Tusk","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_410","dbf":134438,"name":"Soul Battery","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_414","dbf":134444,"name":"Weighted Gauntlet","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_852","dbf":134639,"name":"Willbreaker Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_424","dbf":134640,"name":"Rascal Sticker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_611","dbf":134641,"name":"Tableware Portrait","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_609","dbf":134642,"name":"Trickster's Sleeve","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_610","dbf":134748,"name":"Sinister Invitation","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_416","dbf":134757,"name":"Evil Experiment","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_417","dbf":134758,"name":"Makeshift Master","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"trinket","card_id":"BG36_MagicItem_418","dbf":134759,"name":"Tome of the Ancients","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
+{"pool":"tier7","card_id":"BG34_320","dbf":127109,"name":"The Last One Standing","basis":["E48:official_unban_2026_12_01","E47:client_258741"],"status":"available_preview","issues":[]}

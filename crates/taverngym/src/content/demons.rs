@@ -80,25 +80,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Devourer: start of turn, consume the Demon to the right: stats + 3 (6) Gold.
+        // Timewarped Devourer: Activate (0), consume another friendly minion: stats + 3 (6) Gold.
         (
             "BG34_Giant_583",
             Script {
-                start_of_turn: Some(|c, me| {
-                    let Some((s, i)) = c.locate(me.eid) else {
-                        return;
-                    };
-                    let Some(r) = c.boards[s]
-                        .get(i + 1)
-                        .filter(|m| m.is(Races::DEMON))
-                        .map(|m| m.eid)
-                    else {
-                        return;
-                    };
-                    if c.consume_friendly(me.side, me.eid, r, me.g()).is_some() {
+                activate: Some((0, TargetSpec::FriendlyOther, |c, me, target| {
+                    if c.consume_friendly(me.side, me.eid, target, me.g())
+                        .is_some()
+                    {
                         c.gain_gold(me.side, 3 * me.g());
                     }
-                }),
+                })),
                 ..E
             },
         ),
@@ -224,7 +216,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Felboar: after you cast 3 spells, consume a tavern minion. (Counter on the minion.)
+        // Felboar: after you cast 4 spells, consume a tavern minion. (37.0.3)
         (
             "BG28_633",
             Script {
@@ -236,15 +228,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     m.counter += 1;
-                    if m.counter >= 3 {
+                    if m.counter >= 4 {
                         m.counter = 0;
                         c.consume_random(me.side, me.eid, me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
-                // "After you cast 3 spells, consume a minion in the Tavern to gain its stats.
-                // (3 left!)"
-                shown: Some(|_, sh| vec![3, (3 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![4, (4 - sh.counter()).max(0)]),
                 ..E
             },
         ),
@@ -284,9 +274,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 battlecry: Some(|c, me, _| {
                     if me.opt_a() {
                         let k = 4 * me.g();
-                        if let Some(p) = c.player(me.side) {
-                            p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(k);
-                            p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(k);
+                        if let Some(p) = c.player_stats_mut(me.side) {
+                            p.tavern_atk = p.tavern_atk.saturating_add(k);
+                            p.tavern_hp = p.tavern_hp.saturating_add(k);
                         }
                         c.buff_tavern(me.side, k, k, Races::NONE);
                     }
@@ -463,14 +453,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
 /// Keywords that transfer as "Bonus Keywords".
 pub fn bonus_keywords(kw: Kw) -> Kw {
     let mut out = Kw::NONE;
-    for k in [
-        Kw::TAUNT,
-        Kw::DIVINE_SHIELD,
-        Kw::WINDFURY,
-        Kw::REBORN,
-        Kw::VENOMOUS,
-        Kw::STEALTH,
-    ] {
+    for k in Kw::BONUS {
         if kw.has(k) {
             out.set(k);
         }

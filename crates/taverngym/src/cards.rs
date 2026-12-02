@@ -57,26 +57,61 @@ macro_rules! cardid {
     }};
 }
 
-/// Dense index into the card database.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
-pub struct CardId(pub u16);
+/// A definition index, optionally qualified by an owned-effect instance.
+/// The low sixteen bits are always the definition; instance bits never enter an
+/// observation or a database index. Serialized games name this encoding explicitly.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Default)]
+pub struct CardId(pub u32);
 
 impl CardId {
     /// Marks a second instance of a card that keeps its own state: Souvenir Stand's copy of
     /// a trinket the player already owns. It has the same card data and script (`db().get`
     /// and `script` ignore the mark) but is a different key for per-card counters.
-    pub const COPY: u16 = 0x8000;
+    pub const ENCODING_VERSION: u8 = 2;
+    pub const COPY: u32 = 0x8_0000;
+    /// A full u16 definition index plus four separate instance bits. Keeping the
+    /// instance ordinal mapping preserves acquisition order and distinct counters.
+    pub const INSTANCE_MASK: u32 = 0xf_0000;
+    pub const BASE_MASK: u32 = 0xffff;
+    pub const VALID_MASK: u32 = Self::INSTANCE_MASK | Self::BASE_MASK;
+    pub const INSTANCES: u16 = 16;
+    pub fn instance(self, ordinal: u16) -> CardId {
+        assert!(ordinal < Self::INSTANCES);
+        let mark = (ordinal >> 1) | ((ordinal & 1) << 3);
+        CardId(self.base().0 | (u32::from(mark) << 16))
+    }
+    pub fn instance_ordinal(self) -> u16 {
+        let mark = (self.0 >> 16) as u16;
+        ((mark & 7) << 1) | (mark >> 3)
+    }
     pub fn copy(self) -> CardId {
         CardId(self.0 | Self::COPY)
     }
     /// The card itself, without the copy mark.
     pub fn base(self) -> CardId {
-        CardId(self.0 & !Self::COPY)
+        CardId(self.0 & Self::BASE_MASK)
     }
     /// Index into per-card tables.
     #[inline]
     pub fn idx(self) -> usize {
-        (self.0 & !Self::COPY) as usize
+        assert_eq!(
+            self.0 & !Self::VALID_MASK,
+            0,
+            "card id has reserved encoding bits"
+        );
+        (self.0 & Self::BASE_MASK) as usize
+    }
+}
+
+impl<'de> Deserialize<'de> for CardId {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = u32::deserialize(deserializer)?;
+        if raw & !Self::VALID_MASK != 0 {
+            return Err(serde::de::Error::custom(
+                "card id has reserved encoding bits",
+            ));
+        }
+        Ok(Self(raw))
     }
 }
 
@@ -139,6 +174,20 @@ pub struct Pools {
     pub timewarp: bool,
 }
 
+impl Pools {
+    fn from_names(names: &[String]) -> Self {
+        let has = |name| names.iter().any(|p| p == name);
+        Self {
+            minion: has("minion"),
+            tier7: has("tier7"),
+            hero: has("hero"),
+            spell: has("spell"),
+            trinket: has("trinket"),
+            timewarp: has("timewarp"),
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CardDef {
     pub cid: CardId,
@@ -163,6 +212,14 @@ pub struct CardDef {
     pub golden: Option<CardId>,
     pub normal: Option<CardId>,
     pub pools: Pools,
+    /// Explicit reviewed 37.2 preview subset; not the complete official season.
+    pub season_pools: Pools,
+    /// A Timewarp spell's second Hero Power, independent of its card-id prefix or text.
+    pub grants_hero_power: Option<CardId>,
+    /// Card identity independent of whether its offer pool is enabled.
+    pub timewarp_card: bool,
+    /// Explicit seasonal stat-giving classification, independent of localized text.
+    pub stat_spell: bool,
     pub text: String,
     pub text_zh: String,
     /// Raw client IS_BACON_POOL_MINION value (0 = absent).
@@ -176,6 +233,8 @@ pub struct CardDef {
     pub spellcraft_spell: bool,
     /// Quest progress goal (QUEST_PROGRESS_TOTAL); also counters of some rewards/minions.
     pub quest_goal: i32,
+    /// Published awakening requirement of a Deity (not a minion keyword).
+    pub deity_threshold: Option<u32>,
     /// Quest Reward: the card it refers to ("Get a copy of X"; BACON_CARD_DBID_REWARD).
     pub reward_card: Option<CardId>,
     /// Hero: its Buddy minion.
@@ -216,6 +275,9 @@ pub struct RawMeta {
 #[derive(Deserialize)]
 struct RawCard {
     id: String,
+    /// Verified external names may refer to a stable preview identity.
+    #[serde(default)]
+    aliases: Vec<String>,
     dbf: u32,
     kind: String,
     name: String,
@@ -234,6 +296,14 @@ struct RawCard {
     golden: String,
     normal: String,
     pools: Vec<String>,
+    #[serde(default)]
+    season_pools: Option<Vec<String>>,
+    #[serde(default)]
+    grants_hero_power: String,
+    #[serde(default)]
+    timewarp_card: bool,
+    #[serde(default)]
+    stat_spell: bool,
     text: String,
     #[serde(default)]
     text_zh: String,
@@ -249,6 +319,8 @@ struct RawCard {
     spellcraft_spell: bool,
     #[serde(default)]
     quest_goal: i32,
+    #[serde(default)]
+    deity_threshold: Option<u32>,
     #[serde(default)]
     reward_card: String,
     #[serde(default)]
@@ -273,6 +345,7 @@ pub struct CardDb {
     pub fingerprint: u64,
     cards: Vec<CardDef>,
     by_id: FxMap<String, CardId>,
+    by_dbf: HashMap<u32, CardId>,
 }
 
 const CARDS_JSON: &str = include_str!("../data/cards.json");
@@ -287,9 +360,30 @@ pub fn db() -> &'static CardDb {
 impl CardDb {
     fn parse(json: &str) -> CardDb {
         let raw: RawDb = serde_json::from_str(json).expect("cards.json parses");
+        assert!(
+            raw.cards.len() <= CardId::BASE_MASK as usize + 1,
+            "card table exceeds the reviewed CardId instance layout"
+        );
         let mut by_id = FxMap::with_capacity_and_hasher(raw.cards.len(), Default::default());
+        let mut by_dbf = HashMap::with_capacity(raw.cards.len());
         for (i, c) in raw.cards.iter().enumerate() {
-            by_id.insert(c.id.clone(), CardId(i as u16));
+            let cid = CardId(i as u32);
+            assert!(
+                by_id.insert(c.id.clone(), cid).is_none(),
+                "duplicate card id {}",
+                c.id
+            );
+            assert!(
+                by_dbf.insert(c.dbf, cid).is_none(),
+                "duplicate DBF {}",
+                c.dbf
+            );
+            for alias in &c.aliases {
+                assert!(
+                    by_id.insert(alias.clone(), cid).is_none(),
+                    "duplicate card alias {alias}"
+                );
+            }
         }
         let lookup = |s: &str| {
             if s.is_empty() {
@@ -321,7 +415,7 @@ impl CardDb {
                     assoc = assoc.union(Races::from_name(r));
                 }
                 CardDef {
-                    cid: CardId(i as u16),
+                    cid: CardId(i as u32),
                     id: c.id.clone(),
                     dbf: c.dbf,
                     kind: CardKind::parse(&c.kind),
@@ -342,14 +436,11 @@ impl CardDb {
                     mech,
                     golden: lookup(&c.golden),
                     normal: lookup(&c.normal),
-                    pools: Pools {
-                        minion: c.pools.iter().any(|p| p == "minion"),
-                        tier7: c.pools.iter().any(|p| p == "tier7"),
-                        hero: c.pools.iter().any(|p| p == "hero"),
-                        spell: c.pools.iter().any(|p| p == "spell"),
-                        trinket: c.pools.iter().any(|p| p == "trinket"),
-                        timewarp: c.pools.iter().any(|p| p == "timewarp"),
-                    },
+                    pools: Pools::from_names(&c.pools),
+                    season_pools: Pools::from_names(c.season_pools.as_deref().unwrap_or(&c.pools)),
+                    grants_hero_power: lookup(&c.grants_hero_power),
+                    timewarp_card: c.timewarp_card || c.pools.iter().any(|p| p == "timewarp"),
+                    stat_spell: c.stat_spell,
                     text: c.text.clone(),
                     text_zh: c.text_zh.clone(),
                     pool_tag: c.pool_tag,
@@ -358,6 +449,7 @@ impl CardDb {
                     spellcraft: lookup(&c.spellcraft),
                     spellcraft_spell: c.spellcraft_spell,
                     quest_goal: c.quest_goal,
+                    deity_threshold: c.deity_threshold,
                     reward_card: lookup(&c.reward_card),
                     buddy: lookup(&c.buddy),
                     prize_tier: c.prize_tier,
@@ -384,6 +476,7 @@ impl CardDb {
             fingerprint,
             cards,
             by_id,
+            by_dbf,
         }
     }
 
@@ -397,10 +490,16 @@ impl CardDb {
         &self.cards[c.idx()]
     }
     pub fn try_get(&self, c: CardId) -> Option<&CardDef> {
-        self.cards.get(c.idx())
+        (c.0 & !CardId::VALID_MASK == 0)
+            .then(|| self.cards.get(c.idx()))
+            .flatten()
     }
     pub fn find(&self, id: &str) -> Option<CardId> {
         self.by_id.get(id).copied()
+    }
+    /// Public numeric identity, independent of a preview/client string alias.
+    pub fn find_dbf(&self, dbf: u32) -> Option<CardId> {
+        self.by_dbf.get(&dbf).copied()
     }
     /// Lookup by string id; panics with the id on a typo (scripts use this).
     pub fn id(&self, id: &str) -> CardId {
@@ -447,17 +546,76 @@ mod tests {
     }
 
     #[test]
-    fn pool_counts_match_bundle() {
+    fn pool_counts_match_current_ruleset() {
         let d = db();
         assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 245);
         assert_eq!(d.iter().filter(|c| c.pools.hero).count(), 116);
         assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 70);
-        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 236);
+        // 37.0.3: - Emergency Gearblade, - both Kiri; + Putricide Sticker.
+        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 232);
     }
 
     #[test]
     fn all_races_sentinel() {
         let paradox = db().get(db().id("BG36_360t3"));
         assert_eq!(paradox.races, Races::ALL);
+    }
+
+    #[test]
+    fn appended_definitions_cross_the_old_instance_boundary() {
+        let mut input: serde_json::Value = serde_json::from_str(CARDS_JSON).unwrap();
+        let cards = input["cards"].as_array_mut().unwrap();
+        cards.truncate(4095);
+        let original_ids: Vec<_> = cards
+            .iter()
+            .map(|c| c["id"].as_str().unwrap().to_owned())
+            .collect();
+        let template = cards
+            .iter()
+            .find(|c| c["kind"] == "minion" && c["normal"] == "")
+            .unwrap()
+            .clone();
+        for i in cards.len()..5000 {
+            let mut c = template.clone();
+            c["id"] = format!("CAPACITY_PROBE_{i}").into();
+            c["dbf"] = (1_000_000 + i).into();
+            c["normal"] = "".into();
+            c["golden"] = "".into();
+            cards.push(c);
+        }
+        cards[4096]["golden"] = "CAPACITY_PROBE_4097".into();
+        cards[4097]["normal"] = "CAPACITY_PROBE_4096".into();
+        let d = CardDb::parse(&serde_json::to_string(&input).unwrap());
+        assert_eq!(d.len(), 5000);
+        for (index, id) in original_ids.iter().enumerate() {
+            assert_eq!(d.id(id).idx(), index, "an existing definition moved");
+        }
+        assert_eq!(d.get(CardId(4095)).id, "CAPACITY_PROBE_4095");
+        assert_eq!(d.get(CardId(4096)).id, "CAPACITY_PROBE_4096");
+        assert_eq!(d.golden_of(CardId(4096)), CardId(4097));
+        assert_eq!(d.normal_of(CardId(4097)), CardId(4096));
+        for ordinal in 0..CardId::INSTANCES {
+            let owned = CardId(4096).instance(ordinal);
+            assert_eq!(owned.instance_ordinal(), ordinal);
+            assert_eq!(d.get(owned).id, "CAPACITY_PROBE_4096");
+            assert_ne!(owned, CardId(0).instance(ordinal));
+        }
+    }
+
+    #[test]
+    fn definition_and_owned_instance_encoding_round_trip_without_aliasing() {
+        let mut seen = std::collections::HashSet::new();
+        for definition in [0, 4095, 4096, 32768, 65535] {
+            for ordinal in 0..CardId::INSTANCES {
+                let card = CardId(definition).instance(ordinal);
+                assert!(seen.insert(card));
+                assert_eq!(card.base(), CardId(definition));
+                let encoded = serde_json::to_string(&card).unwrap();
+                assert_eq!(serde_json::from_str::<CardId>(&encoded).unwrap(), card);
+            }
+        }
+        assert_eq!(CardId(4096).copy(), CardId(4096).instance(1));
+        assert!(serde_json::from_str::<CardId>("1048576").is_err());
+        assert!(db().try_get(CardId(1 << 20)).is_none());
     }
 }

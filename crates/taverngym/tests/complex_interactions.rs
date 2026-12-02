@@ -18,7 +18,7 @@ fn rewards(g: &Game) -> Vec<i32> {
         .hand
         .iter()
         .filter_map(|h| match h.item {
-            Item::Spell { card, data } if card == cid("TB_BaconShop_Triples_01") => Some(data),
+            Item::Spell { card, data, .. } if card == cid("TB_BaconShop_Triples_01") => Some(data),
             _ => None,
         })
         .collect()
@@ -165,6 +165,7 @@ fn triple_reward_with_exhausted_tier_gets_a_three_gold_pouch() {
             Item::Spell {
                 card: cid("TB_BaconShop_Triples_01"),
                 data: 6,
+                mods: Default::default(),
             },
         );
     });
@@ -468,47 +469,29 @@ fn timewarp_triples_keep_improvement_growth_but_reset_ordinary_progress() {
 }
 
 #[test]
-fn mukla_uses_independent_big_banana_rolls_for_every_living_recipient() {
-    use taverngym::script::{Me, script};
-    let mut kinds = std::collections::HashSet::new();
-    for seed in 17021..17041 {
-        let mut g = game(seed);
-        let mut rng = g.rng.clone();
-        let expected: Vec<CardId> = (0..9)
-            .map(|_| {
-                cid(if rng.chance(33, 100) {
-                    "BG_TB_006"
-                } else {
-                    "BG_EX1_014t"
-                })
-            })
-            .collect();
-        let power = cid("TB_BaconShop_HP_038");
-        g.with_recruit(0, |c| {
-            script(power).unwrap().start_of_turn.unwrap()(
-                c,
-                Me {
-                    side: 0,
-                    eid: 0,
-                    card: power,
-                    golden: false,
-                    opt: 0,
-                    pos: 0,
-                    data: 0,
-                },
-            );
-        });
-        let actual: Vec<CardId> = g
-            .players
-            .iter()
-            .flat_map(|p| p.hand.iter().map(|h| h.item.card()))
-            .collect();
-        assert_eq!(actual, expected);
+fn mukla_gives_tavern_dish_bananas_to_each_living_recipient() {
+    for dead in [false, true] {
+        let mut g = game(17021);
+        g.players[0].set_hero_power(0, cid("TB_BaconShop_HP_038"));
+        g.players[7].alive = !dead;
+        g.with_recruit(0, |c| c.run_player_hook(0, |s| s.start_of_turn, "Mukla"));
         assert_eq!(g.players[0].hand.len(), 2);
-        assert!(g.players.iter().skip(1).all(|p| p.hand.len() == 1));
-        kinds.extend(actual);
+        for p in g.players.iter().skip(1) {
+            assert_eq!(p.hand.len(), usize::from(p.alive));
+        }
+        assert!(
+            g.players
+                .iter()
+                .flat_map(|p| &p.hand)
+                .all(|h| h.item.card() == cid("BG28_897"))
+        );
+        // The replacement is a Tavern spell, so it receives Tavern-spell bonuses.
+        set_board(&mut g, 0, &["BG_ICC_026t"]);
+        g.players[0].stats.spell_atk = 3;
+        g.players[0].stats.spell_hp = 4;
+        cast_on(&mut g, 0, 0);
+        assert_eq!(stats(&g, 0), vec![(6, 7)]);
     }
-    assert_eq!(kinds.len(), 2);
 }
 
 #[test]
@@ -667,10 +650,10 @@ fn timewarp_saurolisks_count_repeated_deathrattles_permanently_for_the_owner() {
     let dying = c.boards[0][2].eid;
     c.destroy(dying);
     c.resolve_deaths();
-    assert_eq!(c.g.players[0].board[0].atk, before[0].0 + 6);
-    assert_eq!(c.g.players[0].board[0].max_hp, before[0].1 + 4);
-    assert_eq!(c.g.players[0].board[1].atk, before[1].0 + 12);
-    assert_eq!(c.g.players[0].board[1].max_hp, before[1].1 + 8);
+    assert_eq!(c.g.players[0].board[0].atk, before[0].0 + 8 + 10);
+    assert_eq!(c.g.players[0].board[0].max_hp, before[0].1 + 6 + 10);
+    assert_eq!(c.g.players[0].board[1].atk, before[1].0 + 16 + 10);
+    assert_eq!(c.g.players[0].board[1].max_hp, before[1].1 + 12 + 10);
     let after = c.g.players[0].board[0].atk;
     c.emit(taverngym::event::Event::DeathrattleTriggered {
         side: 1,
@@ -715,8 +698,22 @@ fn timewarp_whirl_copies_attached_and_gained_deathrattles_without_recursing() {
     let mut c = combat_ctx(&mut g);
     c.run_board_hook(0, |s| s.start_of_combat, 1, "start of combat");
     let expected = vec![cid("BGS_018"), cid("BG36_854"), cid("BGS_018")];
-    assert_eq!(c.boards[0][0].gained_dr, expected.repeat(2));
-    assert_eq!(c.boards[0][1].gained_dr, expected);
+    assert_eq!(
+        c.boards[0][0]
+            .deathrattle_grants
+            .iter()
+            .filter_map(|x| x.script_card())
+            .collect::<Vec<_>>(),
+        expected.repeat(2)
+    );
+    assert_eq!(
+        c.boards[0][1]
+            .deathrattle_grants
+            .iter()
+            .filter_map(|x| x.script_card())
+            .collect::<Vec<_>>(),
+        expected
+    );
     assert!(c.g.players[0].board[0].gained_dr.is_empty());
 }
 

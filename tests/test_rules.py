@@ -32,6 +32,9 @@ def fixture(seed=541, n=2, **cfg):
     cfg = dict(record_log=True, num_players=n, triple_copies=99, lobby_types=LOBBY,
                lesser_trinket_turn=0, greater_trinket_turn=0, **cfg)
     g = taverngym.Game(seed, json.dumps(cfg))
+    # Copy the pristine serialized defaults before hero effects. This retains fixed
+    # array shapes (e.g. Tier bonuses), and clears nested parameters as well as scalars.
+    defaults = snap(g)["players"][0]["stats"]
     for p in range(n):
         g.step(p, json.loads(g.view(p))["actions"]["CHOOSE"])
     s = snap(g)
@@ -40,13 +43,7 @@ def fixture(seed=541, n=2, **cfg):
                   "powers", "turn_data", "counters", "secrets"]:
             p[k] = []
         p.update(skipping=False, gold=30, tier=6)
-        for k, v in p["stats"].items():
-            if isinstance(v, bool):
-                p["stats"][k] = False
-            elif isinstance(v, int):
-                p["stats"][k] = 0
-            elif isinstance(v, list):
-                p["stats"][k] = []
+        p["stats"] = json.loads(json.dumps(defaults))
     return restore(s)
 
 
@@ -64,6 +61,48 @@ def hero_power(g, card, target=None):
     g.step(0, view(g)["actions"]["HERO_POWER"])
     if target is not None:
         choose_target(g, target)
+
+
+def test_squirky_instance_survives_python_snapshot_and_matches_public_observation():
+    import numpy as np
+
+    g = fixture(seed=372518)
+    add(g, "PREVIEW_DBF_135479")
+    dbg(g, cmd="add_spell", p=0, zone="hand", card="BG28_897")
+    dbg(g, cmd="add_spell", p=0, zone="hand", card="BG28_897")
+    hid = view(g)["me"]["hand"][1]["hid"]
+    g.step(0, view(g)["actions"]["ACTIVATE"])
+    choose_target(g, hid)
+    g = restore(snap(g))
+    hand = view(g)["me"]["hand"]
+    assert hand[0]["spell_mods"] == {"atk": 0, "hp": 0}
+    assert hand[1]["spell_mods"] == {"atk": 3, "hp": 3}
+    layout = dict(taverngym.layout())
+    assert layout["LEARNED_SPELL_MODS_OFFSET"] + 2 == layout["MINION_F"]
+    floats = np.frombuffer(g.observe(0)[0], dtype=np.float32)
+    start = (layout["GLOBAL_F"] + layout["N_QUESTS"] * layout["QUEST_F"]
+             + layout["PENDING_KINDS"] + layout["N_BOARD"] * layout["MINION_F"])
+    offset = start + layout["ITEM_F"] + layout["SPELL_MODS_OFFSET"]
+    np.testing.assert_allclose(floats[offset:offset + 2], [0.3, 0.3])
+
+
+def test_captured_minion_registry_survives_python_roundtrip_and_rejects_missing_payload():
+    g = fixture(seed=372619)
+    add(g, "PREVIEW_DBF_136016")
+    add(g, "PREVIEW_DBF_134521", atk=13, hp=23)
+    target = view(g)["me"]["board"][1]["eid"]
+    g.step(0, view(g)["actions"]["ACTIVATE"])
+    choose_target(g, target)
+    g = restore(snap(g))
+    s = snap(g)
+    grant = s["players"][0]["board"][0]["deathrattle_grants"][0]
+    key = str(grant["effect"]["SummonSnapshot"]["snapshot"])
+    assert len(s["minion_snapshots"]) == 1
+    assert s["minion_snapshots"][key]["atk"] == 13
+    assert view(g)["captured_minions"][key]["max_hp"] == 23
+    s["minion_snapshots"].clear()
+    with pytest.raises(ValueError, match="missing captured minion snapshot"):
+        restore(s)
 
 
 @pytest.mark.parametrize("n,last", [(2, False), (2, True), (8, False), (8, True)])

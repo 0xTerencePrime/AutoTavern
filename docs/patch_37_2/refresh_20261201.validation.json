@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-01T15:09:51.390972+08:00",
+  "checkpoint": "REFRESH-20261201",
+  "prior_commit": "historical-source",
+  "scope": "Evidence and handoff refresh plus bounded CI compilation after SIGKILL; no runtime or card-pool changes",
+  "runtime_changed": false,
+  "rust_version": "1.2.0-dev.3741",
+  "python_package_version": "1.2.0.dev3741",
+  "rules": "37.2-preview.21",
+  "targeted_rust_passed": 18,
+  "new_rust_tests": 0,
+  "targeted_log_sha256": "d95af1fa0858766e796913e3077b39bedf62168f153d367fb09c79c0d80733c3",
+  "targeted_command": "cargo test --locked -p taverngym --test season_372_resolution --test season_372_refresh --test season_372_pools -j2",
+  "full_suite_run_locally_this_batch": false,
+  "wheel_built_locally_this_batch": false,
+  "fuzz_run_locally_this_batch": false,
+  "checks": {
+    "evidence": {
+      "command": [
+        "python3",
+        "docs/patch_37_2/verify.py",
+        "--december-sources",
+        "[local artifact path omitted]"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b88f4243f750a57b6670cb1cee704bdc0c283405bab88faf4a1c11f80a124caf"
+    },
+    "generator": {
+      "command": [
+        "python3",
+        "tools/gen_season.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ec4e0bfa3f7dd644591fe5b04b6225c0ebc485b85f865df057a2ed5ec7391ee1"
+    },
+    "source_only": {
+      "command": [
+        "python3",
+        "ci/check.py",
+        "--source-only"
+      ],
+      "exit_code": 0,
+      "log_sha256": "8bacfeefb0a1cd90fb5602ea2007fa830acb3cabc6682c0acb61629af9afbed5"
+    },
+    "format": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "paired_official_records": 27,
+  "unchanged_since_nov29": 25,
+  "extra_queries_match_existing_reuse_records": [
+    61932,
+    127762
+  ],
+  "successful_raw_sources_verified": 14,
+  "community_records_verified_against_raw": 14,
+  "pool": {
+    "declared": 864,
+    "available": 851,
+    "quarantined": 13
+  },
+  "definitions": 4285,
+  "runtime_identity_evidence": "git diff historical-source has only docs/patch_37_2, ci/README.md and CI workflow build concurrency changes; generator --check passes. Prior native fingerprint is historical, not freshly loaded here.",
+  "self_review": {
+    "independent_review": false,
+    "scope": [
+      "official vs community provenance",
+      "extra queries are not newly published cards",
+      "no old community raw comparison claimed",
+      "all 13 roots and N'Zoth boundaries retained",
+      "regional launch dates clarified",
+      "no runtime delta; no version bump",
+      "temporary sources not promised as permanent artifacts"
+    ]
+  },
+  "source_secret_scan": "CI 563 secret scan passed on historical-source. New head must be scanned separately; exact result recorded in PR.",
+  "remote_ci": "New exact-head CI pending after CARGO_BUILD_JOBS=2; original CI 563 failure retained, never counted as pass.",
+  "remote_first_attempt": {
+    "head": "historical-source",
+    "run": 563,
+    "job": 564,
+    "conclusion": "failure",
+    "error": "rustc mechanics SIGKILL; no OOM kernel evidence",
+    "release_wheel_built_and_installed": true,
+    "full_tests_completed": false,
+    "log_sha256": "e25f97842606d00a240f6e90b55400ad68696b260e3631a787ad9627e2e4478c",
+    "final_log_sha256": "7a07297a8bd33321230d70fbe9e9c6e9c5bb3d5fc871a6bbf77b2fbba0ca506a"
+  },
+  "ci_concurrency_mitigation": {
+    "CARGO_BUILD_JOBS": 2,
+    "optimization_changed": false,
+    "test_scope_changed": false,
+    "timeout_changed": false
+  }
+}

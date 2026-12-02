@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use crate::cards::{CardId, CardKind, db};
-use crate::config::{ContentMode, RulesConfig};
+use crate::config::{ContentMode, PoolProfile, RulesConfig};
 use crate::engine::{Game, Phase};
 use crate::rng::Rng;
 use crate::script::{implemented, script};
@@ -55,9 +55,15 @@ fn hero_fits_from(
 ) -> bool {
     let aberrations = lobby.intersects(Races::ABERRATION);
     let id = c.id.as_str();
-    !HERO_BANNED_WITH[..bans]
-        .iter()
-        .any(|(h, r)| *h == id && lobby.intersects(*r))
+    let seasonal = cfg.pool_profile == PoolProfile::Season372Preview;
+    !HERO_BANNED_WITH[..bans].iter().any(|(h, r)| {
+        *h == id
+            && lobby.intersects(*r)
+            && !(seasonal && matches!(*h, "BG34_HERO_000" | "BG34_HERO_004"))
+    }) && !(seasonal
+        && bans == HERO_BANNED_WITH.len()
+        && lobby.intersects(Races::PIRATE)
+        && matches!(id, "TB_BaconShop_HERO_27" | "TB_BaconShop_HERO_49"))
         && !(aberrations && yshaarj && YSHAARJ_HERO_BANS.contains(&id))
         && !cfg.hero_bans.iter().any(|b| b == id)
         && (!cfg.hero_type_filter || c.assoc.is_none() || c.assoc.intersects(lobby))
@@ -80,7 +86,7 @@ impl Game {
     pub fn lobby_heroes(&self) -> impl Iterator<Item = &'static crate::cards::CardDef> + '_ {
         let yshaarj = self.deity.is_some_and(|d| db().get(d).id == "BGFYM_011");
         db().iter()
-            .filter(|c| c.pools.hero && c.kind == CardKind::Hero)
+            .filter(|c| self.cfg.pools(c).hero && c.kind == CardKind::Hero)
             .filter(|c| !self.cfg.experimental_mode || crate::experimental::hero_allowed(c))
             .filter(move |c| hero_fits(&self.cfg, self.lobby_races, yshaarj, c))
     }
@@ -151,10 +157,11 @@ impl Game {
             .iter()
             // Tier 7 minions share the pool too (5 copies each; only Tier 7 Taverns draw them).
             .filter(|c| {
-                let t7 = c.pools.tier7 && c.normal.is_none();
-                (c.pools.minion || t7) && c.kind == CardKind::Minion
+                let pools = cfg.pools(c);
+                let t7 = pools.tier7 && c.normal.is_none();
+                (pools.minion || t7) && c.kind == CardKind::Minion
             })
-            .filter(|c| c.tier >= 1 && (c.tier <= cfg.max_regular_tier || c.pools.tier7))
+            .filter(|c| c.tier >= 1 && (c.tier <= cfg.max_regular_tier || cfg.pools(c).tier7))
             .filter(|c| {
                 if c.id.starts_with("BG36_360t") {
                     return c.cid == paradox;
@@ -180,7 +187,7 @@ impl Game {
         let spell_universe: Vec<CardId> = d
             .iter()
             // Tier 7 spells are in the pool too; only a Tier 7 Tavern draws them.
-            .filter(|c| c.pools.spell && c.kind == CardKind::TavernSpell && c.tier <= 7)
+            .filter(|c| cfg.pools(c).spell && c.kind == CardKind::TavernSpell && c.tier <= 7)
             .filter(|c| content_ok(c.cid) && script(c.cid).is_some())
             // Spells tied to a minion type (Bounties: Pirates, Cloning Conch: Murlocs...)
             // need that type in the lobby (client subset tags, `CardDef::lobby_req`).
@@ -191,7 +198,8 @@ impl Game {
             .collect();
         let trinket_universe: Vec<CardId> = d
             .iter()
-            .filter(|c| c.pools.trinket && c.kind.is_trinket())
+            .filter(|c| cfg.pools(c).trinket && c.kind.is_trinket())
+            .filter(|c| !cfg.excluded_cards.contains(&c.id))
             // Bundle condition `lobby_or_offer_association`: a trinket associated with minion types
             // needs at least one of them in the lobby (exact weights unknown).
             .filter(|c| c.assoc.is_none() || c.assoc.intersects(lobby))
@@ -213,7 +221,7 @@ impl Game {
             .filter(|c| !cfg.experimental_mode || crate::experimental::hero_allowed(c))
             .filter(|c| {
                 if cfg.hero_pool.is_empty() {
-                    c.pools.hero
+                    cfg.pools(c).hero
                         && hero_fits_from(&cfg, lobby, yshaarj, c, HERO_BANS_BEFORE_SHUFFLE)
                 } else {
                     cfg.hero_pool.contains(&c.id)
@@ -275,6 +283,7 @@ impl Game {
             // No Deity without Aberrations in the lobby (36.6.3: they are in half of them).
             p.deity = aberrations.then(|| DeityState {
                 card: deity,
+                awaken_after: d.get(deity).deity_threshold,
                 atk: d.get(deity).atk,
                 hp: d.get(deity).hp,
                 golden: false,
@@ -290,8 +299,10 @@ impl Game {
             turn: 0,
             phase: Phase::HeroSelect,
             players,
+            previous_warbands: vec![None; n],
             pool,
             next_eid: 0,
+            minion_snapshots: Default::default(),
             lobby_races: lobby,
             deity: Some(deity),
             paradox: Some(paradox),
@@ -309,6 +320,7 @@ impl Game {
             stopped_reason: None,
             turn_limit_end: false,
             card_table: d.fingerprint,
+            card_id_encoding: CardId::ENCODING_VERSION,
             pairs: vec![],
             turn_alive: 0,
             log: vec![],
@@ -322,6 +334,19 @@ impl Game {
             )
         });
         g
+    }
+
+    /// Construct with validated, same-mode prior-game snapshots before any seat acts.
+    pub fn new_with_history(
+        seed: u64,
+        cfg: RulesConfig,
+        history: crate::history::PreviousWarbands,
+    ) -> Result<Game, String> {
+        cfg.validate()?;
+        crate::history::validate(&history, cfg.num_players)?;
+        let mut g = Self::new(seed, cfg);
+        g.previous_warbands = history;
+        Ok(g)
     }
 
     /// Apply a hero choice; starts turn 1 once everyone has chosen.
@@ -376,11 +401,14 @@ impl Game {
         let base = (cfg.start_gold + cfg.gold_increment * (turn - 1)).min(cfg.gold_refill_cap);
         let discount = cfg.upgrade_discount_per_turn;
         let pl = &mut self.players[p];
+        pl.recruit_turn = self.turn;
         pl.ended_turn = false;
         pl.actions_this_turn = 0;
         pl.freezes_this_turn = 0;
         pl.skipping = false;
         pl.turn_data.clear();
+        pl.next_minion_buy.clear();
+        pl.tavern_turn_health = 0;
         // Refill: the natural amount plus max-Gold bonuses, capped at 99; Gold gained on top at the
         // start of the turn has no cap.
         pl.gold = (base + pl.max_gold_bonus).min(99) + pl.gold_next_turn;
@@ -396,6 +424,7 @@ impl Game {
         pl.stats.tavern_spells_cast_turn = 0;
         pl.stats.cards_played_turn = 0;
         pl.stats.minions_played_turn = 0;
+        pl.stats.minions_bought_turn = 0;
         pl.stats.spellcraft_cast_turn = 0;
         pl.stats.elementals_played_turn = 0;
         pl.stats.battlecries_turn = 0;
@@ -418,11 +447,13 @@ impl Game {
         }
         for m in pl.board.iter_mut() {
             expire_temp(m);
+            m.expire_deathrattle_grants(self.turn);
             m.activations = 0;
         }
         for h in pl.hand.iter_mut() {
             if let Item::Minion(m) = &mut h.item {
                 expire_temp(m);
+                m.expire_deathrattle_grants(self.turn);
             }
             if !h.held {
                 h.locked = h.locked.saturating_sub(1);
@@ -431,6 +462,21 @@ impl Game {
         for s in pl.shop.iter_mut() {
             if let Item::Minion(m) = &mut s.item {
                 expire_temp(m);
+                m.expire_deathrattle_grants(self.turn);
+            }
+        }
+        for item in &mut pl.hand_queue {
+            if let Item::Minion(m) = item {
+                m.expire_deathrattle_grants(self.turn);
+            }
+        }
+        for choice in &mut pl.pending {
+            if let Pending::Discover { options, .. } = choice {
+                for item in options {
+                    if let Item::Minion(m) = item {
+                        m.expire_deathrattle_grants(self.turn);
+                    }
+                }
             }
         }
         let log_start = self.log.len();
@@ -486,7 +532,7 @@ impl Game {
         };
         // Two separate tests: a Greater offer moved onto the Lesser turn (Marin with Ornate
         // Clock) comes that turn too, on top of the Lesser one.
-        let greater_due = turn >= greater && !pl.greater_offered;
+        let greater_due = greater > 0 && turn >= greater && !pl.greater_offered;
         if turn == lesser {
             self.offer_trinkets(p, CardKind::TrinketLesser);
         }
@@ -551,7 +597,11 @@ impl Game {
         let offer = self.trinket_offer(p, kind);
         let gold = self.players[p].gold;
         // Nothing affordable: the offer is skipped (an assumption).
-        if offer.is_empty() || offer.iter().all(|t| self.trinket_price(p, *t) > gold) {
+        if offer.is_empty()
+            || offer
+                .iter()
+                .all(|t| self.regular_trinket_price(p, *t) > gold)
+        {
             self.players[p].trinket_pivots = if below { kept } else { Vec::new() };
             self.log(|| format!("p{p}: no affordable trinket, offer skipped"));
             return;
@@ -559,6 +609,7 @@ impl Game {
         if below {
             self.players[p].trinket_pivot_stack.push(kept);
         }
+        self.with_recruit(p, |c| crate::content::prepare_trinket_options(c, 0, &offer));
         self.players[p].pending.push(Pending::Trinket {
             options: offer,
             free: false,
@@ -568,6 +619,20 @@ impl Game {
 
     /// Price of trinket `t` in player `p`'s current offer (pivot options are cheaper).
     pub fn trinket_price(&self, p: PlayerId, t: CardId) -> i32 {
+        let cost = db().get(t).cost;
+        if matches!(
+            self.players[p].pending.last(),
+            Some(Pending::Trinket {
+                replace: Some(_),
+                ..
+            })
+        ) {
+            return cost;
+        }
+        self.regular_trinket_price(p, t)
+    }
+
+    pub(crate) fn regular_trinket_price(&self, p: PlayerId, t: CardId) -> i32 {
         let cost = db().get(t).cost;
         if self.players[p].trinket_pivots.contains(&t) {
             (cost - self.cfg.trinket_pivot_discount).max(0)
@@ -731,7 +796,8 @@ impl Game {
     /// condition (e.g. Ancient Wishbone needs an active hero power). Lobby-type association is
     /// applied when the lobby's trinket universe is built.
     pub fn trinket_eligible(&self, p: PlayerId, t: CardId) -> bool {
-        if self.players[p].has_trinket_id(t)
+        if self.cfg.excluded_cards.contains(&db().get(t).id)
+            || self.players[p].has_trinket_id(t)
             || !crate::content::trinket_offers::offer_rule(self, p, &db().get(t).id)
         {
             return false;
@@ -782,10 +848,14 @@ impl Game {
             let i = legal[self.rng.below(legal.len())];
             let _ = self.choose(p, i);
         }
+        self.with_recruit(p, |ctx| {
+            ctx.run_board_hook(0, |s| s.turn_end_check, 1, "turn end condition");
+        });
         self.ending_turn = false;
         let pl = &mut self.players[p];
         pl.ended_turn = true;
         pl.chronum_balance = 0;
+        pl.next_minion_buy.clear();
         // Temporary cards (Spellcraft spells) leave the hand, and the queue of cards waiting
         // for space; this is not a discard.
         pl.drop_temporary_cards();
@@ -819,6 +889,7 @@ impl Game {
         pl.pending.clear();
         pl.ended_turn = true;
         pl.chronum_balance = 0;
+        pl.next_minion_buy.clear();
         pl.drop_temporary_cards();
         if self.cfg.experimental_mode {
             pl.normalize_timewarp_hand_limit(self.cfg.hand_size);
@@ -860,7 +931,7 @@ impl Game {
     }
 
     /// `viewer` has fought `other` (or its ghost) this turn: it remembers what it saw.
-    fn note_scouted(&mut self, viewer: PlayerId, other: PlayerId) {
+    pub(crate) fn note_scouted(&mut self, viewer: PlayerId, other: PlayerId) {
         let n = self.players.len();
         let o = &self.players[other];
         let seen = Scouted {

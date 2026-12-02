@@ -11,7 +11,16 @@ use crate::engine::{Game, Phase};
 use crate::state::{Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races};
 
-pub const MINION_F: usize = 8 + Kw::NAMES.len() + Races::COUNT;
+pub mod details;
+pub mod static_cards;
+
+pub const MISSION_OFFSET: usize = 8 + Kw::NAMES.len() + Races::COUNT;
+/// Total captured attachment stats, before trigger multipliers (public values).
+pub const GRANTED_STATS_OFFSET: usize = MISSION_OFFSET + 2;
+pub const LEARNED_SPELL_MODS_OFFSET: usize = GRANTED_STATS_OFFSET + 2;
+pub const MINION_F: usize = LEARNED_SPELL_MODS_OFFSET + 2;
+/// Per-spell Attack/Health enrichment, relative to the start of an Item payload.
+pub const SPELL_MODS_OFFSET: usize = 9 + 2;
 /// Item header: present, is-minion, cost, locked, temporary, Choose-One-combined, frozen
 /// (Tavern: frozen; hand: dies if played this turn, Tomb Turning), kept from last turn
 /// (Tavern), marked (Tavern: Darkmoon Ticket; hand: linked group).
@@ -77,6 +86,25 @@ fn push_minion(f: &mut Vec<f32>, m: Option<&Minion>) {
     for i in 0..Races::COUNT {
         f.push((m.races.0 >> i & 1) as f32);
     }
+    let (progress, completed) = m.mission.map_or((0.0, 0.0), |state| {
+        (
+            state.progress as f32 / state.goal.max(1) as f32,
+            state.completed as u8 as f32,
+        )
+    });
+    f.extend([progress, completed]);
+    let (a, h) = m
+        .attachment_stats
+        .iter()
+        .flatten()
+        .fold((0i64, 0i64), |(a, h), (da, dh)| {
+            (a.saturating_add(*da as i64), h.saturating_add(*dh as i64))
+        });
+    f.extend([a as f32 / 10.0, h as f32 / 10.0]);
+    let mods = m
+        .learned_spell
+        .map_or(crate::state::SpellMods::NONE, |s| s.mods);
+    f.extend([mods.atk as f32 / 10.0, mods.hp as f32 / 10.0]);
 }
 
 fn push_item(f: &mut Vec<f32>, it: Option<&Item>, cost: i32, locked: u8, flags: [bool; 5]) {
@@ -100,12 +128,12 @@ fn push_item(f: &mut Vec<f32>, it: Option<&Item>, cost: i32, locked: u8, flags: 
             f.extend(head(1.0));
             push_minion(f, Some(m));
         }
-        Some(Item::Spell { card, data }) => {
+        Some(Item::Spell { card, data, mods }) => {
             f.extend(head(0.0));
             f.push(1.0);
             f.push(*data as f32 / 6.0);
-            f.push(0.0);
-            f.push(0.0);
+            f.push(mods.atk as f32 / 10.0);
+            f.push(mods.hp as f32 / 10.0);
             f.push(db().get(*card).tier as f32 / 6.0);
             f.extend(std::iter::repeat_n(0.0, MINION_F - 5));
         }

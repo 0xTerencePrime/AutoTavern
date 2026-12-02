@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-29T15:57:59.160101+08:00",
+  "checkpoint": "REFRESH-20261129",
+  "prior_commit": "historical-source",
+  "rust_version": "1.2.0-dev.3741",
+  "python_version": "3.12.12",
+  "rules": "37.2-preview.21",
+  "build_info": {
+    "source_hash": "60598f7c5faf3862",
+    "profile": "release",
+    "file": "[local artifact path omitted]"
+  },
+  "wheel_sha256": "f2516c45a0280e6767c27e7ed1acb2bbb880e5ac6c5353105ce87c1fb9192538",
+  "wheel_python_files_compared": 5,
+  "python_prefix": "[local artifact path omitted]",
+  "rust_passed": 1241,
+  "python_passed": 78,
+  "targeted_passed": 18,
+  "new_rust_tests": 5,
+  "cli": {
+    "completed": true,
+    "seed": 374119,
+    "seat": 0,
+    "turn": 15,
+    "actions": 1132,
+    "placements": [
+      8,
+      5,
+      7,
+      2,
+      4,
+      3,
+      1,
+      6
+    ],
+    "turn_limit_end": false,
+    "truncated_combats": 0,
+    "truncated_recruit_contexts": 0,
+    "stopped_reason": null,
+    "pool_profile": "Season372Preview",
+    "source_hash": "60598f7c5faf3862",
+    "natural_end": true
+  },
+  "fuzz": {
+    "command": "cargo run --locked --example fuzz -j2 -- 50 374100 --season-372 --details",
+    "seeds": [
+      374100,
+      374149
+    ],
+    "runs": [
+      {
+        "mode": "Implemented",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43750,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 7.0
+      },
+      {
+        "mode": "Implemented",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 42302,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 6.7
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43750,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 6.9
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 42302,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 6.7
+      }
+    ],
+    "total_actions": 172104,
+    "detail_checks": 2786,
+    "note": "50 shared seeds x 4 configurations; ContentMode pairs duplicate, not 200 independent seeds. Natural pool fuzz does not cover isolated N'Zoth; use targeted tests."
+  },
+  "evidence_files_checked": 16,
+  "paired_official_records": 25,
+  "pool": {
+    "declared": 864,
+    "available": 851,
+    "quarantined": 13
+  },
+  "definitions": 4285,
+  "preserved_identity_count": 4285,
+  "logs": {
+    "workspace.log": "20ff3b6332305053baf6b4b1b8d031ff66e86829eb837081d421bf89cc125c98",
+    "targeted.log": "ee93fc07ab3e6e2b859a6953b5c9873241266ae163bbe59f87f5e775f7ab72da",
+    "python.log": "9423a33d0779d7e0dd5bdcd27c881a37b017007d7578302d852e6886f221d0af",
+    "fuzz.log": "1c8e66229b9ef6a90ac69ad43a4038cc59d4632f21d6f35dbb74cc802c904b76",
+    "wheel.log": "bdcdbab0ae3fbc30fccb190c29cdc88af76c37ab96faa5a31602588308a33f3b",
+    "refresh-red.log": "0b018386a201efffd0554ae5aeb7321d96282d26578665d848333292a91c1340",
+    "install.log": "3f62932e11faee21f69012090179310824a3ada1cdf0f5e3009b07f976d7fd0d",
+    "python-initial.log": "0bdb9ab61c898a059933a6031557136dc3f3a382e5b9c475958baaeda9bcf996",
+    "fresh-environment.log": "0d302a4f7bb2bf01d9215e3918114622728aa9c2b5c144fe0812c120a3c7c1a7"
+  },
+  "self_review": {
+    "runtime_diff_reviewed": true,
+    "scope": "shared Deity bookkeeping, Sparkbot official evidence and pool activation; no inferred client behavior released",
+    "independent_review": false
+  },
+  "remote_ci": "Pending push; exact commit status recorded in PR after checking, not inferred from local results.",
+  "source_secret_scan": {
+    "files": 602,
+    "returncode": 0,
+    "findings": 0,
+    "snapshot": "[local artifact path omitted]",
+    "log_sha256": "131c99b559226e003bab98114aea0fcf0282511057b019afaa018bdf58b98e1a",
+    "note": "Full tracked plus nonignored source snapshot, taken after docs/validation were written and before adding this scan result; remote CI separately scans exact pushed commit."
+  }
+}

@@ -164,7 +164,7 @@ fn living_azerite_grows_the_elementals_in_the_tavern() {
         // The Elemental grows, the minion without a type does not.
         assert_eq!(
             shop_stats(&g),
-            vec![(2 + 4 * times, 1 + 3 * times), (3, 3)],
+            vec![(2 + 3 * times, 1 + 3 * times), (3, 3)],
             "{azerite}"
         );
         // "In the Tavern": not the Elemental on the board (the Azerite itself).
@@ -173,7 +173,7 @@ fn living_azerite_grows_the_elementals_in_the_tavern() {
         cast(&mut g, COIN);
         assert_eq!(
             shop_stats(&g),
-            vec![(2 + 8 * times, 1 + 6 * times), (3, 3)],
+            vec![(2 + 6 * times, 1 + 6 * times), (3, 3)],
             "{azerite}"
         );
     }
@@ -187,13 +187,13 @@ fn living_azerite_bonus_is_on_elementals_that_come_later() {
     set_board(&mut g, 0, &["BG28_707"]);
     cast(&mut g, COIN);
     let st = &g.players[0].stats;
-    assert_eq!((st.tavern_elemental_atk, st.tavern_elemental_hp), (4, 3));
+    assert_eq!((st.tavern_elemental_atk, st.tavern_elemental_hp), (3, 3));
     let mut seen = false;
     for _ in 0..20 {
         g.apply(0, Action::Refresh).unwrap();
         for (races, a, h) in tavern_bonuses(&mut g) {
             let elemental = races.intersects(Races::ELEMENTAL);
-            let want = if elemental { (4, 3) } else { (0, 0) };
+            let want = if elemental { (3, 3) } else { (0, 0) };
             assert_eq!((a, h), want);
             seen |= elemental;
         }
@@ -225,20 +225,20 @@ fn arcane_absorption_gives_half_the_stats_of_the_healthiest_tavern_minion() {
     // "Give a friendly Elemental half the stats of the highest-Health minion in the Tavern."
     let mut g = game(36_122);
     set_board(&mut g, 0, &[CYCLONE, GUARD]);
-    shop(&mut g, &["BG36_851", GUARD]); // Spark Snapper 6/8 (the highest Health), a 3/3
+    shop(&mut g, &["BG36_851", GUARD]); // Spark Snapper 8/8 (the highest Health), a 3/3
     cast_at(&mut g, ABSORPTION, 0);
-    assert_eq!(stats(&g, 0), vec![(2 + 3, 1 + 4), (3, 3)]);
+    assert_eq!(stats(&g, 0), vec![(2 + 4, 1 + 4), (3, 3)]);
     // Nothing is taken from the Tavern.
-    assert_eq!(shop_stats(&g), vec![(6, 8), (3, 3)]);
+    assert_eq!(shop_stats(&g), vec![(8, 8), (3, 3)]);
 }
 
 // ---------------------------------------------------------------------------- 2-3, 7. Demons
 
 #[test]
 fn devilish_distractor_spell_on_it_buffs_the_tavern_for_the_game() {
-    // "Whenever you cast a spell on this, give minions in the Tavern +1/+2 this game."
-    // Golden: "... +2/+4 this game."
-    for (distractor, a, h) in [("BG36_762", 1, 2), ("BG36_762_G", 2, 4)] {
+    // "Whenever you cast a spell on this, give minions in the Tavern +1/+1 this game."
+    // Golden: "... +2/+2 this game."
+    for (distractor, a, h) in [("BG36_762", 1, 1), ("BG36_762_G", 2, 2)] {
         let mut g = game(36_201);
         g.players[0].gold = 10;
         set_board(&mut g, 0, &[distractor, GUARD]);
@@ -267,8 +267,8 @@ fn devilish_distractor_spell_on_it_buffs_the_tavern_for_the_game() {
 
 #[test]
 fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
-    // "After your hero takes damage, rewind it and give minions in the Tavern +2/+2 this
-    // turn." Golden: "... +4/+4 this turn."
+    // "After your hero takes damage, rewind it and give minions in the Tavern +1/+2 this
+    // turn." Golden: "... +2/+4 this turn."
     for (corruptor, k) in [("BG32_873", 2), ("BG32_873_G", 4)] {
         let mut g = game(36_210);
         set_board(&mut g, 0, &[corruptor, WRATH_WEAVER]);
@@ -282,7 +282,7 @@ fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
         assert_eq!(life(&g), before, "{corruptor}: the damage is rewound");
         assert_eq!(
             shop_stats(&g),
-            vec![(2 + k, 1 + k), (3 + k, 3 + k)],
+            vec![(2 + k / 2, 1 + k), (3 + k / 2, 3 + k)],
             "{corruptor}"
         );
     }
@@ -290,13 +290,13 @@ fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
 
 #[test]
 fn ashen_corruptor_tavern_buff_is_gone_next_turn() {
-    // "... +2/+2 this turn": a minion kept in the Tavern by a Freeze has lost it next turn.
+    // "... +1/+2 this turn": a minion kept in the Tavern by a Freeze has lost it next turn.
     let mut g = game(36_211);
     set_board(&mut g, 0, &["BG32_873", WRATH_WEAVER]);
     shop(&mut g, &[CYCLONE, GUARD]);
     give(&mut g, 0, WRATH_WEAVER);
     play_last(&mut g, 0);
-    assert_eq!(shop_stats(&g), vec![(2 + 2, 1 + 2), (3 + 2, 3 + 2)]);
+    assert_eq!(shop_stats(&g), vec![(2 + 1, 1 + 2), (3 + 1, 3 + 2)]);
     let kept: Vec<_> = g.players[0].shop.iter().map(|s| s.sid).collect();
     g.apply(0, Action::Freeze).unwrap();
     end_turn_all(&mut g);
@@ -331,8 +331,8 @@ fn ashen_corruptor_rewinds_a_refresh_paid_with_health() {
 }
 
 #[test]
-fn felboar_consumes_a_tavern_minion_after_three_spells() {
-    // "After you cast 3 spells, consume a minion in the Tavern to gain its stats. (3 left!)"
+fn felboar_consumes_a_tavern_minion_after_four_spells() {
+    // "After you cast 4 spells, consume a minion in the Tavern to gain its stats. (4 left!)"
     // Golden: "... to gain double its stats."
     for (felboar, mult) in [("BG28_633", 1), ("BG28_633_G", 2)] {
         let mut g = game(36_220);
@@ -341,7 +341,7 @@ fn felboar_consumes_a_tavern_minion_after_three_spells() {
         // Twice, to see the count start again: (the minion in the Tavern, its stats).
         for (food, a, h) in [(CAMPER, 2, 3), (GUARD, 3, 3)] {
             shop(&mut g, &[food]);
-            for cast_so_far in [1, 2] {
+            for cast_so_far in [1, 2, 3] {
                 cast(&mut g, COIN);
                 assert_eq!(stats(&g, 0)[0], want, "{felboar}");
                 assert_eq!(shop_stats(&g), vec![(a, h)], "{felboar}");
@@ -354,7 +354,7 @@ fn felboar_consumes_a_tavern_minion_after_three_spells() {
                 shop_stats(&g).is_empty(),
                 "{felboar}: the minion is consumed"
             );
-            assert_eq!(g.players[0].board[0].counter, 0, "{felboar}: 3 left again");
+            assert_eq!(g.players[0].board[0].counter, 0, "{felboar}: 4 left again");
         }
     }
 }
@@ -505,9 +505,9 @@ fn misplaced_tea_set_buffs_one_minion_of_each_type() {
     // Two Beasts: one of them.
     let mut beasts = [s[0], s[1]];
     beasts.sort();
-    assert_eq!(beasts, [(1, 4), (1 + 4, 4 + 4)]);
-    assert_eq!(s[2], (1 + 4, 3 + 4), "the Demon");
-    assert_eq!(s[3], (1 + 4, 1 + 4), "the Undead");
+    assert_eq!(beasts, [(1, 4), (1 + 3, 4 + 3)]);
+    assert_eq!(s[2], (1 + 3, 3 + 3), "the Demon");
+    assert_eq!(s[3], (1 + 3, 1 + 3), "the Undead");
     assert_eq!(s[4], (3, 3), "no type");
 }
 
@@ -531,8 +531,8 @@ fn gatekeeper_amalgam_casts_a_tea_set_when_a_spell_is_cast_on_it() {
         assert_eq!(
             stats(&g, 0),
             vec![
-                (before[0].0 + 2 + 4 * sets, before[0].1 + 2 + 4 * sets),
-                (1 + 4 * sets, 3 + 4 * sets),
+                (before[0].0 + 2 + 3 * sets, before[0].1 + 2 + 3 * sets),
+                (1 + 3 * sets, 3 + 3 * sets),
                 (3 + 2, 3 + 2),
             ],
             "{amalgam}"
@@ -573,8 +573,8 @@ fn balinda_makes_the_amalgam_cast_its_tea_set_for_every_cast() {
         assert_eq!(
             stats(&g, 0),
             vec![
-                (6 + (2 + 4) * times, 6 + (2 + 4) * times),
-                (1 + 4 * times, 3 + 4 * times),
+                (6 + (2 + 3) * times, 6 + (2 + 3) * times),
+                (1 + 3 * times, 3 + 3 * times),
                 before[2], // Balinda has no type
             ],
             "{balinda}"
@@ -584,13 +584,13 @@ fn balinda_makes_the_amalgam_cast_its_tea_set_for_every_cast() {
 
 #[test]
 fn balinda_doubles_the_spell_cast_on_the_distractor() {
-    // Two casts on the Devilish Distractor: the Tavern gets its +1/+2 twice.
+    // Two casts on the Devilish Distractor: the Tavern gets its +1/+1 twice.
     let mut g = game(36_422);
     set_board(&mut g, 0, &["BG36_762", "BG35_883"]);
     shop(&mut g, &[GUARD]);
     cast_at(&mut g, BANANA, 0);
-    assert_eq!(stats(&g, 0)[0], (4 + 4, 7 + 4));
-    assert_eq!(shop_stats(&g), vec![(3 + 2, 3 + 4)]);
+    assert_eq!(stats(&g, 0)[0], (5 + 4, 8 + 4));
+    assert_eq!(shop_stats(&g), vec![(3 + 2, 3 + 2)]);
 }
 
 // ---------------------------------------------------------------------------- 8-10. Mechs
@@ -641,18 +641,18 @@ fn spark_snapper_magnetizes_a_satellite_to_a_played_mech_and_improves() {
         play_last(&mut g, 0);
         let m = &g.players[0].board[1];
         assert_eq!((m.atk, m.hp, m.attached.len()), (3, 3, 0), "{snapper}");
-        // A Mech (2/1): the Satellite.
+        // A Mech (4/1): the Satellite.
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[2];
-        assert_eq!((m.atk, m.hp), (2 + 2 * k, 1 + 3 * k), "{snapper}");
+        assert_eq!((m.atk, m.hp), (4 + 2 * k, 1 + 2 * k), "{snapper}");
         assert_eq!(m.attached.len(), 1, "{snapper}");
         assert_eq!(db().get(m.attached[0]).name, "Satellite", "{snapper}");
         // Improved: the next Satellite is one printed amount larger.
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[3];
-        assert_eq!((m.atk, m.hp), (2 + 4 * k, 1 + 6 * k), "{snapper}");
+        assert_eq!((m.atk, m.hp), (4 + 4 * k, 1 + 4 * k), "{snapper}");
         // The Snapper itself gets nothing.
         assert_eq!(stats(&g, 0)[0], own, "{snapper}");
     }
@@ -672,7 +672,7 @@ fn utility_drone_buffs_per_magnetization_at_the_end_of_the_turn() {
             g.apply(0, Action::Magnetize { hand, board }).unwrap();
         }
         let before = stats(&g, 0);
-        assert_eq!(before[1], (2 + 8, 1 + 8), "{drone}");
+        assert_eq!(before[1], (4 + 8, 1 + 8), "{drone}");
         g.apply(0, Action::EndTurn).unwrap(); // the others are still in their turn
         let after = stats(&g, 0);
         assert_eq!(after[0], (before[0].0 + a, before[0].1 + h), "{drone}");

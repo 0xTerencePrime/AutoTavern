@@ -14,11 +14,38 @@ pub struct PlayInfo {
     pub tier: u8,
     pub golden: bool,
     pub battlecry: bool,
+    #[serde(default)]
+    pub deathrattle: bool,
+    #[serde(default)]
+    pub rally: bool,
     pub repeated: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeywordLifetime {
+    Permanent,
+    Combat,
+    UntilNextTurn,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
+    /// A spell's effect resolved, including spells cast by a card rather than
+    /// by the player. Distinct from the ownership-sensitive SpellCast hooks.
+    SpellResolved {
+        side: Side,
+        card: CardId,
+        target: EntityId,
+    },
+    /// Newly gained bonus keywords of a minion already on the board. Initial
+    /// printed properties and persistence mirrors are not additional gains.
+    BonusKeywordsGained {
+        side: Side,
+        eid: EntityId,
+        added: Kw,
+        source: Option<CardId>,
+        lifetime: KeywordLifetime,
+    },
     /// A minion was played from hand (after its Battlecry resolved).
     Played {
         side: Side,
@@ -29,6 +56,18 @@ pub enum Event {
     Summoned {
         side: Side,
         eid: EntityId,
+    },
+    /// A summon attempt could not enter a full board. Queued summons are not attempts.
+    ExcessSummon {
+        side: Side,
+        card: CardId,
+    },
+    /// Positive damage blocked by a shield, including a hit that did not break it.
+    ShieldPrevented {
+        side: Side,
+        eid: EntityId,
+        amount: i32,
+        source: EntityId,
     },
     /// A card was bought from the tavern.
     Bought {
@@ -50,6 +89,7 @@ pub enum Event {
     },
     /// A spell was cast. `tavern` = a Tavern spell (not Blood Gems, rewards...).
     SpellCast {
+        mods: crate::state::SpellMods,
         side: Side,
         card: CardId,
         target: EntityId,
@@ -114,6 +154,8 @@ pub enum Event {
     Discarded {
         side: Side,
         card: CardId,
+        /// Snapshot before discard-triggered mutations; boxed to keep other events small.
+        item: Box<crate::state::Item>,
     },
     Magnetized {
         side: Side,
@@ -154,8 +196,8 @@ pub enum Event {
         side: Side,
         attacker: EntityId,
     },
-    /// A Discover choice resolved (the card went to hand, or waits for hand space). `hid` is
-    /// the hand id it has or was promised (0: none).
+    /// A real Discover resolved. `hid` is the actual or promised hand id, or 0 when
+    /// the card goes elsewhere (e.g. Nellie's ship crew). Virtual choice menus do not emit it.
     Discovered {
         side: Side,
         card: CardId,
@@ -196,11 +238,19 @@ pub mod ev {
     pub const CONSUMED: u32 = 1 << 22;
     pub const DISCOVERED: u32 = 1 << 23;
     pub const ATTACK_DONE: u32 = 1 << 24;
+    pub const BONUS_KEYWORDS_GAINED: u32 = 1 << 25;
+    pub const SPELL_RESOLVED: u32 = 1 << 26;
+    pub const EXCESS_SUMMON: u32 = 1 << 27;
+    pub const SHIELD_PREVENTED: u32 = 1 << 28;
 }
 
 impl Event {
     pub fn kind(&self) -> u32 {
         match self {
+            Event::SpellResolved { .. } => ev::SPELL_RESOLVED,
+            Event::ExcessSummon { .. } => ev::EXCESS_SUMMON,
+            Event::ShieldPrevented { .. } => ev::SHIELD_PREVENTED,
+            Event::BonusKeywordsGained { .. } => ev::BONUS_KEYWORDS_GAINED,
             Event::Played { .. } => ev::PLAYED,
             Event::Summoned { .. } => ev::SUMMONED,
             Event::Bought { .. } => ev::BOUGHT,
@@ -232,7 +282,11 @@ impl Event {
     /// The side the event belongs to ("friendly" for listeners on that side).
     pub fn side(&self) -> Side {
         match *self {
-            Event::Played { side, .. }
+            Event::ExcessSummon { side, .. }
+            | Event::ShieldPrevented { side, .. }
+            | Event::SpellResolved { side, .. }
+            | Event::BonusKeywordsGained { side, .. }
+            | Event::Played { side, .. }
             | Event::Summoned { side, .. }
             | Event::Bought { side, .. }
             | Event::Sold { side, .. }

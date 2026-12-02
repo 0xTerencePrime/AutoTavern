@@ -22,7 +22,7 @@ fn plain(f: crate::script::FxT) -> Script {
 /// Next-combat "Start of Combat:" spell: the cast adds a stack, Start of Combat uses it.
 fn next_combat(soc: crate::script::Fx) -> Script {
     Script {
-        spell: Some(|c, me, _| c.add_player_effect(me.side, me.card, 1)),
+        spell: Some(|c, me, _| c.add_player_effect_with_mods(me.side, me.card, 1, me.spell_mods)),
         start_of_combat: Some(soc),
         flags: flag::NEXT_COMBAT,
         ..E
@@ -48,6 +48,18 @@ fn discover_where(c: &mut Ctx, me: Me, f: impl Fn(&crate::cards::CardDef, u8) ->
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        // Archived stat-spell dependency: parameters survive to the next combat.
+        (
+            "BG28_519",
+            Script {
+                shown: Some(|c, sh| shown_spell_stats(c, sh, 2, 1)),
+                ..next_combat(|c, me| {
+                    for t in c.friendly_where(me.side, |_| true) {
+                        spell_buff(c, me, t, 2, 1);
+                    }
+                })
+            },
+        ),
         // Chef's Choice: choose a minion; get a different minion of the same type. By hand
         // only a minion with a type can be chosen; an effect's cast can land on a typeless
         // one (`effect_target_spec`) and then gives a Tavern Coin.
@@ -198,10 +210,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG28_845",
             Script {
-                // "Choose a minion. Give all minions that share a type with it +2/+1." The
+                // "Choose a minion. Give all minions that share a type with it +2/+2." The
                 // client offers only minions with a type (a typeless Balinda is never a
                 // target).
-                shown: Some(|c, sh| shown_spell_stats(c, sh, 2, 1)),
+                shown: Some(|c, sh| shown_spell_stats(c, sh, 2, 2)),
                 ..target_spell(TargetSpec::AnyTyped, |c, me, t| {
                     // Every type it has: aimed at an Amalgam, every minion with a type shares one
                     // with it (Gatekeeper Amalgam; it was narrowed to one random type like "its
@@ -226,7 +238,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         );
                     }
                     for x in all {
-                        spell_buff(c, me, x, 2, 1);
+                        spell_buff(c, me, x, 2, 2);
                     }
                 })
             },
@@ -279,7 +291,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     // With the Tavern-spell extra.
-                    let (ea, eh) = c.spell_extra(me.side);
+                    let (ea, eh) = c.spell_extra_with_mods(me.side, me.spell_mods);
                     if let Some(p) = c.player(me.side) {
                         p.stats
                             .tavern_race
@@ -299,7 +311,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "EBG_Spell_014",
             Script {
                 // "Give a minion +4 Attack."
-                shown: Some(|c, sh| vec![c.spell_extra(sh.side).0.saturating_add(4)]),
+                shown: Some(|c, sh| {
+                    vec![
+                        c.spell_extra_with_mods(sh.side, sh.spell_mods)
+                            .0
+                            .saturating_add(4),
+                    ]
+                }),
                 ..target_spell(ANY, |c, me, t| spell_buff(c, me, t, 4, 0))
             },
         ),

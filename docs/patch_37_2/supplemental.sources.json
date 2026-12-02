@@ -1,0 +1,58 @@
+{
+  "evidence": "E44",
+  "preserved_prefix": {
+    "count": 4282,
+    "ids_sha256": "a63974ee558ce4f0a50f3e68e5b2de1dd090abf2595d67f1bfdf13a5a07124a2"
+  },
+  "sources": [
+    {
+      "response_id": "candidate_growing_ooze",
+      "url": "https://hsbg.cards/patch-notes/37.0.3_37.2/thumbs/added-132156-growing-ooze.webp",
+      "sha256": "005b563bb341f4d1af9e51556d4ddcb89781ff82269f1f194c2373eb41d89afb",
+      "bytes": 71566
+    },
+    {
+      "response_id": "candidate_nzoth",
+      "url": "https://hsbg.cards/patch-notes/37.0.3_37.2/thumbs/added-132510-nzoth.webp",
+      "sha256": "0516c61855451a3b8fc067d6b2cea05d17f96fc7ecb3358eb99fe466043d5b46",
+      "bytes": 78784
+    },
+    {
+      "response_id": "candidate_nzoth_gold",
+      "url": "https://hsbg.cards/patch-notes/37.0.3_37.2/thumbs/added-132510-nzoth_golden.webp",
+      "sha256": "6380af75d2523755938529c7ad1bbc5437d9773c60e514d82f2034555354bb7f",
+      "bytes": 82080
+    },
+    {
+      "response_id": "candidate_sovereign_gold",
+      "url": "https://hsbg.cards/patch-notes/37.0.3_37.2/thumbs/added-134533-scaled-sovereign_golden.webp",
+      "sha256": "53bc141e1780992665888a4b1de3e561ff16049a617d627c97777502e778ba87",
+      "bytes": 74218
+    },
+    {
+      "response_id": "community_372",
+      "url": "https://hsbg.cards/patch-notes/37.2",
+      "sha256": "fec2676551f1eb3dcab6b6f317e73418219e12c93da282ce0c91a2194f984b8d",
+      "bytes": 1989565
+    },
+    {
+      "url": "https://api.hearthstonejson.com/v1/latest/enUS/cards.json",
+      "final_url": "https://api.hearthstonejson.com/v1/latest/enUS/cards.json",
+      "bytes": 10011237,
+      "sha256": "6246806e84755d85d764508d92dba76dd3c332bd7e5ceaee19a20f64d8cdb81f"
+    },
+    {
+      "response_id": "resolution_core_en_US",
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=en_US&gameMode=battlegrounds&ids=136262%2C136263%2C136236%2C136237%2C132156%2C132510%2C134533%2C134534%2C123644%2C123645%2C136067%2C136069&pageSize=100",
+      "sha256": "0cd6ad5d4f69d86d585e9ae211650738e3a1412a688170a8b4f46bde2e71b27b",
+      "bytes": 6193
+    },
+    {
+      "response_id": "resolution_core_zh_CN",
+      "url": "https://hearthstone.blizzard.com/en-us/api/cards?locale=zh_CN&gameMode=battlegrounds&ids=136262%2C136263%2C136236%2C136237%2C132156%2C132510%2C134533%2C134534%2C123644%2C123645%2C136067%2C136069&pageSize=100",
+      "sha256": "846b2d0616f592bd9763bcdc3edfb6b540e6950e9668a1a77c785286fe6fe264",
+      "bytes": 6341
+    }
+  ],
+  "policy": "Supplemental identities append after all existing 4282 definitions; numeric gold 134534 relation comes from official API, picture text is community-hosted. No invented N'Zoth golden DBF. Raw first-import snapshot is immutable."
+}

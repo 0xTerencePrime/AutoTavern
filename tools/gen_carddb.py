@@ -1,17 +1,19 @@
-"""Generate the engine card database from the read-only resource bundle.
+"""Generate the Season 15 database from committed, reviewed inputs.
 
 Output: crates/taverngym/data/cards.json (embedded into the Rust engine at compile time).
 Run:    python tools/gen_carddb.py          (write)
         python tools/gen_carddb.py --check  (exit 1 if the committed file is stale)
 
-Only game-relevant categories are exported; enchantments, cosmetics, anomalies and quest
-objects stay in the bundle. Pool membership comes from rules/current_ruleset.json and the
-current views -- never from the raw catalogue alone.
+The default path uses gen_season.build(): the frozen 37.0.2 baseline, reviewed
+37.2 overlay, pinned client delta and explicit seasonal pool ledger. It needs no
+network or raw client bundle. This is the same pipeline as gen_season.py.
 
-The resource bundle (a content pack compiled from the 253216 client data) is not distributed
-with this repository; to regenerate, point `--bundle DIR` or `TAVERNGYM_BUNDLE` at a copy.
+For historical baseline research only, --bundle DIR --output FILE invokes the
+legacy client-253216 importer below. Its output cannot overwrite the seasonal
+database. Raw resource bundles are excluded from the repository.
 """
 
+import argparse
 import json
 import os
 import re
@@ -21,8 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = Path(os.environ.get("TAVERNGYM_BUNDLE", ROOT / "content_pack"))
 OUT = ROOT / "crates" / "taverngym" / "data" / "cards.json"
-# Patch overlay (36.6.3) on top of the read-only 253216 / 36.6.1 resource pack.
-OVERLAY = ROOT / "tools" / "overlays" / "36.6.3.json"
+# Patch overlay (37.0.2) on top of the read-only 253216 / 36.6.1 resource pack.
+OVERLAY = ROOT / "tools" / "overlays" / "37.0.2.json"
 
 KINDS = {
     "minion": "minion",
@@ -51,6 +53,9 @@ def clean(text):
 def split_variants(text):
     """Card texts with a progress counter come as two variants glued together with the
     counter's value: "A (3 left!)3A (Done!)". Returns [first, second] ("" when single)."""
+    if text.count("@") == 1:
+        first, second = text.split("@", 1)
+        return [first.strip(), second.strip()]
     head = text[:5]
     for m in re.finditer(r"\d+", text):
         # The second variant may itself start with a digit ("...2" + "2回合后...").
@@ -87,12 +92,12 @@ def text_keywords(kind, kws, text):
 
 
 def load_json(rel):
-    return json.loads((BUNDLE / rel).read_text())
+    return json.loads((BUNDLE / rel).read_text(encoding="utf-8"))
 
 
 def build():
     catalogue = {}
-    with open(BUNDLE / "data" / "catalogue.jsonl") as f:
+    with open(BUNDLE / "data" / "catalogue.jsonl", encoding="utf-8") as f:
         for line in f:
             o = json.loads(line)
             catalogue[o["id"]] = o
@@ -102,7 +107,7 @@ def build():
     quest_goal = {}  # QUEST_PROGRESS_TOTAL (base quest / reward progress goal)
     prize_tier = {}  # BATTLEGROUNDS_DARKMOON_PRIZE_TURN (Darkmoon Prize tier 1-4)
     reward_dbf = {}  # BACON_CARD_DBID_REWARD: the card a Quest Reward refers to
-    with open(BUNDLE / "data" / "raw_selected_entities.jsonl") as f:
+    with open(BUNDLE / "data" / "raw_selected_entities.jsonl", encoding="utf-8") as f:
         for line in f:
             o = json.loads(line)
             s = (o.get("enUS") or {}).get("spellSchool")
@@ -275,23 +280,36 @@ def finish(db):
 
 def main():
     global BUNDLE
-    if "--bundle" in sys.argv:
-        BUNDLE = Path(sys.argv[sys.argv.index("--bundle") + 1])
-    if not (BUNDLE / "data" / "catalogue.jsonl").is_file():
-        sys.exit(f"no resource bundle at {BUNDLE} (pass --bundle DIR or set TAVERNGYM_BUNDLE)")
-    db = build()
-    if OVERLAY.exists():
-        db = apply_overlay(db, json.loads(OVERLAY.read_text()))
-    db = finish(db)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--bundle", type=Path, help="explicit legacy resource bundle")
+    parser.add_argument("--output", type=Path, help="output file (required with --bundle)")
+    args = parser.parse_args()
+    out = args.output or OUT
+    if args.bundle:
+        if args.output is None or out.resolve() == OUT.resolve():
+            parser.error("--bundle requires a separate --output for the historical baseline")
+        BUNDLE = args.bundle
+        if not (BUNDLE / "data" / "catalogue.jsonl").is_file():
+            parser.error("the specified resource bundle has no data/catalogue.jsonl")
+        db = build()
+        if OVERLAY.exists():
+            db = apply_overlay(db, json.loads(OVERLAY.read_text(encoding="utf-8")))
+        db = finish(db)
+    else:
+        if __package__:
+            from .gen_season import build as build_season
+        else:
+            from gen_season import build as build_season
+        db = build_season()
     text = render(db)
-    if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT} is stale; run python tools/gen_carddb.py")
-            sys.exit(1)
-        print("cards.json up to date")
+    if args.check:
+        if not out.exists() or out.read_text(encoding="utf-8") != text:
+            parser.exit(1, "card database is stale; run python tools/gen_carddb.py\n")
+        print(f"cards.json up to date: {len(db['cards'])} definitions")
         return
-    OUT.write_text(text)
-    print(f"wrote {OUT} ({len(text) // 1024} KiB)")
+    out.write_text(text, encoding="utf-8")
+    print(f"wrote {len(db['cards'])} definitions ({len(text) // 1024} KiB)")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 //! Dragons: Chromadrakes and the cards that make them.
 
+use super::season_37_2::mission;
 use super::*;
 
 fn chroma(c: &mut Ctx, me: Me) {
@@ -34,8 +35,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_635t",
             Script {
                 battlecry: Some(|c, me, _| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_hp = p.spell_hp.saturating_add(me.g());
                     }
                 }),
                 ..E
@@ -62,8 +63,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_638t",
             Script {
                 battlecry: Some(|c, me, _| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(me.g());
                     }
                 }),
                 ..E
@@ -138,24 +139,29 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
 /// Phase 1 Dragons.
 pub fn scripts_p1() -> Vec<(&'static str, Script)> {
     vec![
-        // Scarlet Survivor: once this reaches 6 Attack, gain Divine Shield (counter = done).
+        // A condition Mission. Its reward persists even if reached during combat.
         (
             "BG35_814",
             Script {
                 on_stats: Some(|c, me| {
-                    if let Some(m) = c.minion_mut(me.eid)
-                        && m.counter == 0
-                        && m.atk >= 6
+                    if c.minion(me.eid).is_some_and(|m| m.atk >= 6)
+                        && c.advance_mission(me.side, me.eid, 1)
                     {
-                        m.counter = 1;
-                        c.give_kw(me.eid, Kw::DIVINE_SHIELD);
+                        if let Some(m) = c.minion_mut(me.eid) {
+                            m.counter = 1;
+                        }
+                        c.give_kw_perm(me.side, me.eid, Kw::DIVINE_SHIELD);
                     }
                 }),
                 on_create: Some(|m| {
+                    let mut state = mission(1);
                     if m.atk >= 6 {
+                        state.progress = 1;
+                        state.completed = true;
                         m.counter = 1;
                         m.give(Kw::DIVINE_SHIELD);
                     }
+                    m.mission = Some(state);
                 }),
                 ..E
             },
@@ -185,8 +191,8 @@ pub fn scripts_p1() -> Vec<(&'static str, Script)> {
             "BG33_924",
             Script {
                 rally: Some(|c, me, _| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_hp = p.spell_hp.saturating_add(me.g());
                     }
                 }),
                 ..E
@@ -218,9 +224,9 @@ pub fn scripts_p1() -> Vec<(&'static str, Script)> {
             "BG32_821",
             Script {
                 end_of_turn: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(me.g());
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(me.g());
+                        p.spell_hp = p.spell_hp.saturating_add(me.g());
                     }
                 }),
                 ..E

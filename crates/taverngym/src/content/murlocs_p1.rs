@@ -23,9 +23,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG32_860",
             Script {
                 on_sell: Some(|c, me| {
-                    if let Some(p) = c.player(me.side) {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(me.g());
-                        p.stats.spell_hp = p.stats.spell_hp.saturating_add(me.g());
+                    if let Some(p) = c.player_stats_mut(me.side) {
+                        p.spell_atk = p.spell_atk.saturating_add(me.g());
+                        p.spell_hp = p.spell_hp.saturating_add(me.g());
                     }
                 }),
                 ..E
@@ -86,30 +86,26 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         .and_then(|p| p.hand.iter().find(|h| h.item.as_minion().is_some()))
                         .map(|h| h.hid);
                     if let Some(h) = first {
-                        c.buff(h, 8 * me.g(), 8 * me.g());
+                        c.buff(h, 9 * me.g(), 9 * me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
                 ..E
             },
         ),
-        // Hackerfin: Battlecry: your other minions +3/+2 (+6/+4), improved (by the base) for
-        // each different Bonus Keyword in your warband.
+        // Hackerfin repeats separate buffs: stat-gain listeners see every repetition.
         (
             "BG31_148",
             Script {
                 battlecry: Some(|c, me, _| {
-                    let k = me.g() * (1 + distinct_bonus_keywords(c, me.side));
-                    for t in c.friendly_where(me.side, |m| m.eid != me.eid) {
-                        c.buff(t, 3 * k, 2 * k);
+                    let repeats = 1 + distinct_bonus_keywords(c, me.side);
+                    for _ in 0..repeats {
+                        for t in c.friendly_where(me.side, |m| m.eid != me.eid) {
+                            c.buff(t, 3 * me.g(), 2 * me.g());
+                        }
                     }
                 }),
-                // "Battlecry: Give your other minions +3/+2. (Improved by each different
-                // Bonus Keyword in your warband!)"
-                shown: Some(|c, sh| {
-                    let k = sh.g() * (1 + distinct_bonus_keywords(c, sh.side));
-                    vec![3 * k, 2 * k]
-                }),
+                shown: Some(|_, sh| vec![3 * sh.g(), 2 * sh.g()]),
                 ..E
             },
         ),
@@ -141,7 +137,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                     let k = 3 * me.g();
                     for m in c.friendly_where(me.side, |m| m.is(Races::MURLOC)) {
-                        c.buff(m, k, k);
+                        c.buff(m, k, 4 * me.g());
                     }
                     let hand: Vec<EntityId> = c
                         .player_ref(me.side)
@@ -154,7 +150,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         })
                         .unwrap_or_default();
                     for h in hand {
-                        c.buff(h, k, k);
+                        c.buff(h, k, 4 * me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
@@ -193,18 +189,35 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 on_event: Some(|c, me, e| {
-                    let Event::Bought { side, card, .. } = e else {
+                    let Event::Bought {
+                        side, card, eid, ..
+                    } = e
+                    else {
                         return;
                     };
                     if *side != me.side || !is_tavern_spell(*card) {
                         return;
                     }
+                    let learned = c
+                        .player_ref(me.side)
+                        .and_then(|p| {
+                            p.hand
+                                .iter()
+                                .find(|h| h.hid == *eid)
+                                .and_then(|h| h.item.spell_record())
+                        })
+                        .unwrap_or(crate::state::SpellRecord {
+                            card: *card,
+                            data: 0,
+                            mods: crate::state::SpellMods::NONE,
+                        });
                     let Some(m) = c.minion_mut(me.eid).filter(|m| m.counter > 0) else {
                         return;
                     };
                     m.counter -= 1;
                     let mut a = c.new_minion(me.side, cid(APPRENTICE));
                     a.counter = card.0 as i32 + 1; // taught spell
+                    a.learned_spell = Some(learned);
                     c.add_to_hand(me.side, Item::Minion(a));
                 }),
                 listens: ev::BOUGHT,
@@ -227,7 +240,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let Some(n) = c.minion(me.eid).map(|m| m.counter).filter(|n| *n > 0) else {
                         return;
                     };
-                    let spell = crate::cards::CardId((n - 1) as u16);
+                    let learned = c.minion(me.eid).and_then(|m| m.learned_spell).unwrap_or(
+                        crate::state::SpellRecord {
+                            card: crate::cards::CardId((n - 1) as u32),
+                            data: 0,
+                            mods: crate::state::SpellMods::NONE,
+                        },
+                    );
+                    let spell = learned.card;
                     let sc = script(spell);
                     let spec = effect_target_spec(spell).unwrap_or(TargetSpec::None);
                     let target = if spec == TargetSpec::None {
@@ -253,7 +273,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } else {
                         0
                     };
-                    c.cast_spell(me.side, spell, 0, target, opt);
+                    c.cast_spell_with_mods(me.side, spell, learned.data, target, opt, learned.mods);
                 }),
                 ..E
             },

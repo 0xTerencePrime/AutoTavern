@@ -11,21 +11,20 @@ const TAPESTRY: &str = "BG35_MagicItem_152";
 const WHISTLE: &str = "BG35_MagicItem_930"; // Warband Whistle
 const CANDLE: &str = "BG32_MagicItem_366";
 
-fn counter_of(p: &Player, id: &str) -> i32 {
-    p.counters
-        .iter()
-        .find(|x| db().get(x.0).id == id)
-        .map_or(0, |x| x.1)
+fn counter_of(p: &Player, card: CardId) -> i32 {
+    p.counters.iter().find(|x| x.0 == card).map_or(0, |x| x.1)
 }
 
 /// The Eye of Sargeras: the next card you buy is the fourth (costs Health).
 pub fn sargeras_ready(p: &Player) -> bool {
-    p.has_trinket(SARGERAS) && counter_of(p, SARGERAS) == 3
+    p.trinket_effects()
+        .any(|t| t.base() == crate::cardid!(SARGERAS) && counter_of(p, t) == 3)
 }
 
 /// Demonic Tapestry: 4 Refreshes done since its last use.
-pub fn tapestry_armed(p: &Player) -> bool {
-    counter_of(p, TAPESTRY) >= 4
+pub fn tapestry_armed(p: &Player) -> Option<CardId> {
+    p.trinket_effects()
+        .find(|t| t.base() == crate::cardid!(TAPESTRY) && counter_of(p, *t) >= 4)
 }
 
 /// A per-card price rule was used for a purchase.
@@ -40,11 +39,7 @@ pub fn price_rule_used(c: &mut Ctx, side: Side, rule: CardId) {
 /// The trinkets of card `id` `side`'s player owns (a Souvenir Stand copy is a second one).
 fn copies(c: &Ctx, side: Side, id: CardId) -> Vec<CardId> {
     c.player_ref(side).map_or(Vec::new(), |p| {
-        p.trinkets
-            .iter()
-            .copied()
-            .filter(|t| t.base() == id)
-            .collect()
+        p.trinket_effects().filter(|t| t.base() == id).collect()
     })
 }
 
@@ -85,27 +80,26 @@ pub fn player_refresh(c: &mut Ctx, side: Side) {
 /// "Every N Refreshes" counters: the Refresh button only.
 fn after_you_refresh(c: &mut Ctx, side: Side) {
     let Some(p) = c.player_ref(side) else { return };
-    if p.trinkets.is_empty() {
+    if p.trinket_effects().next().is_none() {
         return;
     }
-    let has = |id: &str| p.has_trinket(id);
-    let tapestry = has(TAPESTRY);
+    let tapestries: Vec<_> = p
+        .trinket_effects()
+        .filter(|t| t.base() == crate::cardid!(TAPESTRY))
+        .collect();
     // Souvenir copies each keep their own refresh counter and improvement level.
     let wheels: Vec<CardId> = p
-        .trinkets
-        .iter()
-        .copied()
+        .trinket_effects()
         .filter(|t| t.base() == cid("BG30_MagicItem_879t"))
         .collect();
     for wheel in wheels {
         if c.tick_counter(side, wheel, 4) {
-            tavern_aura(c, side, 2, 2);
             c.improve_card(side, wheel);
+            super::trinkets_p6::sync_held_trinket_auras(c, side);
         }
     }
     // Demonic Tapestry: armed after 4 Refreshes.
-    if tapestry {
-        let t = cid(TAPESTRY);
+    for t in tapestries {
         let n = c.card_data(side, t);
         c.set_card_data(side, t, (n + 1).min(4));
     }
@@ -120,9 +114,7 @@ fn tier6_refresh(c: &mut Ctx, side: Side) {
             break;
         };
         let sid = m.eid;
-        c.g.players[p]
-            .shop
-            .push(crate::state::ShopSlot::new(sid, Item::Minion(m)));
+        c.offer_shop_slot(side, crate::state::ShopSlot::new(sid, Item::Minion(m)));
     }
     for _ in 0..c.g.cfg.shop_spell_slots {
         if let Some(s) = c.draw_pool_spell(|d| d.tier == 6) {
@@ -135,25 +127,25 @@ fn tier6_refresh(c: &mut Ctx, side: Side) {
     if let Some(f) = c.shop_fixup.take() {
         f(c, side);
     }
-    if let Some(pl) = c.player(side) {
-        pl.stats.refreshes = pl.stats.refreshes.saturating_add(1);
+    if let Some(pl) = c.player_stats_mut(side) {
+        pl.refreshes = pl.refreshes.saturating_add(1);
     }
     c.emit(Event::Refreshed { side, auto: false });
 }
 
 /// "Minions in the Tavern have +a/+h" (a Tavern aura added now; improvements add more).
 fn tavern_aura(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(a);
-        p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.tavern_atk = p.tavern_atk.saturating_add(a);
+        p.tavern_hp = p.tavern_hp.saturating_add(h);
     }
     c.buff_tavern(side, a, h, Races::NONE);
 }
 
 fn tavern_elementals(c: &mut Ctx, side: Side, a: i32, h: i32) {
-    if let Some(p) = c.player(side) {
-        p.stats.tavern_elemental_atk = p.stats.tavern_elemental_atk.saturating_add(a);
-        p.stats.tavern_elemental_hp = p.stats.tavern_elemental_hp.saturating_add(h);
+    if let Some(p) = c.player_stats_mut(side) {
+        p.tavern_elemental_atk = p.tavern_elemental_atk.saturating_add(a);
+        p.tavern_elemental_hp = p.tavern_elemental_hp.saturating_add(h);
     }
     c.buff_tavern(side, a, h, Races::ELEMENTAL);
 }
@@ -197,7 +189,9 @@ fn double_highest(c: &mut Ctx, side: Side) {
 
 /// Electrode Attractor: an extra Magnetic Mech (tier <= yours) from the pool.
 fn extra_magnetic_mech(c: &mut Ctx, side: Side) {
-    let Some(p) = c.owner[side] else { return };
+    if c.owner[side].is_none() {
+        return;
+    }
     if !c.shop_make_room(side) {
         return;
     }
@@ -223,9 +217,7 @@ fn extra_magnetic_mech(c: &mut Ctx, side: Side) {
     c.take_pool_copy(&mut m);
     c.apply_tavern_buffs(side, &mut m);
     let sid = m.eid;
-    c.g.players[p]
-        .shop
-        .push(crate::state::ShopSlot::new(sid, Item::Minion(m)));
+    c.offer_shop_slot(side, crate::state::ShopSlot::new(sid, Item::Minion(m)));
 }
 
 /// Warband Whistle: a free Refresh whose minion slots are plain copies of warband minions
@@ -236,7 +228,9 @@ fn extra_magnetic_mech(c: &mut Ctx, side: Side) {
 /// adds its minions if the copies are fewer and its spell while the Tavern has room: seven copies
 /// leave no spell.
 fn whistle_copies(c: &mut Ctx, side: Side) {
-    let Some(p) = c.owner[side] else { return };
+    if c.owner[side].is_none() {
+        return;
+    }
     let mut cards: Vec<CardId> = c.boards[side]
         .iter()
         .map(|m| db().normal_of(m.card))
@@ -248,9 +242,7 @@ fn whistle_copies(c: &mut Ctx, side: Side) {
         m.pool_copies = u8::from(c.g.pool.take(card));
         c.apply_tavern_buffs(side, &mut m);
         c.shop_priority.push(m.eid);
-        c.g.players[p]
-            .shop
-            .push(crate::state::ShopSlot::new(m.eid, Item::Minion(m)));
+        c.offer_shop_slot(side, crate::state::ShopSlot::new(m.eid, Item::Minion(m)));
     }
     c.shop_fill_cap = Some(c.g.cfg.shop_max_cards);
 }
@@ -269,14 +261,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG30_MagicItem_541",
             Script {
-                on_attach: Some(|c, me| tavern_aura(c, me.side, 2, 2)),
+                on_attach: Some(|c, me| super::trinkets_p6::sync_held_trinket_auras(c, me.side)),
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::HeroDamaged { side, in_combat: false, amount } if *side == me.side && *amount > 0)
                         && c.tick_counter(me.side, me.card, 3)
                     {
-                        tavern_aura(c, me.side, 2, 2);
-                        // The level is only kept for the card text (`shown`).
                         c.improve_card(me.side, me.card);
+                        super::trinkets_p6::sync_held_trinket_auras(c, me.side);
                     }
                 }),
                 listens: ev::HERO_DAMAGED,
@@ -341,7 +332,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG30_MagicItem_879t",
             Script {
-                on_attach: Some(|c, me| tavern_aura(c, me.side, 2, 2)),
+                on_attach: Some(|c, me| super::trinkets_p6::sync_held_trinket_auras(c, me.side)),
                 // "Minions in the Tavern have +2/+2. Improves every 4 times you Refresh.
                 // (4 left!)"
                 shown: Some(|c, sh| shown_tavern_aura(c, sh, 4)),
@@ -571,14 +562,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::SpellCast { side, target, .. } if *side == me.side && *target != 0)
-                        && c.tick_counter(me.side, me.card, 3)
+                        && c.tick_counter(me.side, me.card, 2)
                     {
                         c.gain_gold(me.side, 1);
                     }
                 }),
                 listens: ev::SPELL_CAST,
-                // "After you cast 3 spells on minions, gain 1 Gold. (3 left!)"
-                shown: Some(|c, sh| vec![3, 1, shown_left(c, sh, 3)]),
+                // "After you cast 2 spells on minions, gain 1 Gold. (2 left!)"
+                shown: Some(|c, sh| vec![2, 1, shown_left(c, sh, 2)]),
                 ..E
             },
         ),

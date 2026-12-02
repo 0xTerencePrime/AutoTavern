@@ -15,11 +15,31 @@ pub enum ContentMode {
     AllVanilla,
 }
 
+/// Pool identity is separate from script availability and per-game lobby restrictions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PoolProfile {
+    /// Keep existing pool choices; this does not restore an older engine's rules.
+    #[default]
+    Baseline,
+    /// Announced 37.2 roots with explicit unresolved entries quarantined.
+    Season372Preview,
+}
+
+impl PoolProfile {
+    pub fn pools(self, card: &crate::cards::CardDef) -> crate::cards::Pools {
+        match self {
+            Self::Baseline => card.pools,
+            Self::Season372Preview => card.season_pools,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct RulesConfig {
     pub num_players: usize,
     pub content: ContentMode,
+    pub pool_profile: PoolProfile,
 
     // --- Economy (the client's recruit tips; base rules) -------------------------------------
     pub start_gold: i32,
@@ -194,6 +214,11 @@ pub struct RulesConfig {
     // --- Deity ------------------------------------------------------------------------
     pub deity_threshold: u32,
 
+    /// Candidate calibration only: Mysterybox, Hand of Fate, Curse of Flesh,
+    /// Goggles, Hunger, Rod. None retains the inherited unofficial 19/19/19/19/19/5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub yogg_wheel_weights: Option<[u32; 6]>,
+
     /// Turn cap (simulator safety, not a game rule; 0 = none): after this turn's combat the
     /// survivors are ranked by Health + Armor. Real games end long before; without it a
     /// lobby whose survivors can't field a minion never ends (found by fuzzing).
@@ -228,6 +253,7 @@ impl Default for RulesConfig {
         RulesConfig {
             num_players: 8,
             content: ContentMode::Implemented,
+            pool_profile: PoolProfile::Baseline,
             start_gold: 3,
             gold_increment: 1,
             gold_refill_cap: 10,
@@ -283,6 +309,7 @@ impl Default for RulesConfig {
             timewarp_type_min: timewarp_type_min(),
             triple_copies: 3,
             deity_threshold: 4,
+            yogg_wheel_weights: None,
             max_actions_per_turn: max_actions(),
             turn_action_caps: Vec::new(),
             freeze_presses_per_turn: freeze_presses(),
@@ -293,6 +320,22 @@ impl Default for RulesConfig {
 }
 
 impl RulesConfig {
+    /// Explicit candidate preset. Baseline defaults and production entry points stay unchanged.
+    pub fn season_372_preview() -> Self {
+        Self {
+            pool_profile: PoolProfile::Season372Preview,
+            timewarp_enabled: true,
+            lesser_trinket_turn: 0,
+            greater_trinket_turn: 0,
+            dark_gift_uses: 0,
+            ..Self::default()
+        }
+    }
+
+    pub fn pools(&self, card: &crate::cards::CardDef) -> crate::cards::Pools {
+        self.pool_profile.pools(card)
+    }
+
     /// The most actions a seat may take in `turn`: its entry of `turn_action_caps` (at most
     /// `max_actions_per_turn`); `u32::MAX`, no cap, when the table is empty.
     pub fn action_cap(&self, turn: u32) -> u32 {
@@ -327,10 +370,20 @@ impl RulesConfig {
 
     /// The fields that are not written while they have their default (the default config
     /// stays the same): `from_json` knows them by name.
-    const UNWRITTEN_AT_DEFAULT: [&'static str; 3] =
-        ["hero_bans", "freeze_presses_per_turn", "experimental_mode"];
+    const UNWRITTEN_AT_DEFAULT: [&'static str; 4] = [
+        "hero_bans",
+        "freeze_presses_per_turn",
+        "experimental_mode",
+        "yogg_wheel_weights",
+    ];
 
     pub fn validate(&self) -> Result<(), String> {
+        if self
+            .yogg_wheel_weights
+            .is_some_and(|w| w.iter().all(|x| *x == 0))
+        {
+            return Err("yogg_wheel_weights must have positive total weight".into());
+        }
         let (b, h, s) = (self.board_size, self.hand_size, 7 + self.shop_spell_slots);
         if !(1..=7).contains(&b) {
             return Err(format!("board_size {b} must be 1..=7"));
@@ -497,9 +550,9 @@ impl RulesConfig {
             4 => [(&[2], false), (&[2], false), (&[3], false)],
             5 => [(&[3], false), (&[3], false), (&[3], false)],
             6 => [(&[3], true), (&[4], false), (&[4], false)],
-            7 => [(&[4], true), (&[4], false), (&[4], false)],
-            8 => [(&[4], true), (&[5], false), (&[5], false)],
-            9 => [(&[4, 5], true), (&[5], false), (&[6], false)],
+            7 => [(&[4], true), (&[4], true), (&[4], false)],
+            8 => [(&[4], true), (&[5], true), (&[5], false)],
+            9 => [(&[4, 5], true), (&[5], true), (&[6], false)],
             _ => [(&[5], true), (&[5, 6], true), (&[5, 6], false)],
         }
     }

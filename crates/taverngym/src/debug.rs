@@ -11,8 +11,9 @@ use crate::actions::*;
 use crate::cards::{CardId, CardKind, db};
 use crate::engine::{CombatRecord, Ctx, Game, Phase};
 use crate::script::{Shown, flag, implemented, script};
-use crate::state::{Item, Minion, Pending};
+use crate::state::{Item, Minion, Pending, Scouted};
 use crate::types::{Kw, PlayerId, Races, Side};
+use std::sync::Arc;
 
 fn kind_name(k: CardKind) -> &'static str {
     match k {
@@ -95,6 +96,8 @@ pub fn card_json(c: CardId) -> Value {
         "races": race_names(d.races),
         "implemented": implemented(c),
         "in_pool": d.pools.minion || d.pools.spell || d.pools.hero || d.pools.trinket,
+        "pool_profiles": {"Baseline": d.pools, "Season372Preview": d.season_pools},
+        "grants_hero_power_id": d.grants_hero_power.map(|h| db().get(h).id.clone()),
         "pool_tag": d.pool_tag,
         "reachable": d.reachable,
         "golden_id": d.golden.map(|g| db().get(g).id.clone()),
@@ -105,6 +108,29 @@ pub fn card_json(c: CardId) -> Value {
         "hero_power_scripted": d.hero_power.is_some_and(|h| script(h).is_some()),
         "gift_window": d.window.map(|(a, b)| json!([a, b])),
     })
+}
+
+/// Choice cards in action order (opt_a, opt_b), independent of token ID order.
+fn choose_one_options(card: CardId) -> [Value; 2] {
+    let cards = db();
+    let id = cards.get(card).id.as_str();
+    let (first, second) = match id {
+        "BG31_890" => (cards.find("BG31_890t2"), cards.find("BG31_890t")),
+        "BG31_893" => (cards.find("BG31_326t"), cards.find("BG31_326t2")),
+        "BG31_842_G" => {
+            // The engine consumes for the usual stats even when the source is golden.
+            (cards.find("BG31_842_Gt"), cards.find("BG31_842t2"))
+        }
+        _ => (
+            cards.find(&format!("{id}t")),
+            cards.find(&format!("{id}t2")),
+        ),
+    };
+
+    match (first, second) {
+        (Some(a), Some(b)) => [card_json(a), card_json(b)],
+        _ => [card_json(card), card_json(card)],
+    }
 }
 
 fn mod_kind(k: crate::state::ModKind) -> &'static str {
@@ -240,7 +266,7 @@ fn named_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
         "BG33_890t" => {
             let (en, zh) = match sh.counter() {
                 n if n > 0 => {
-                    let spell = db().get(CardId((n - 1) as u16));
+                    let spell = db().get(CardId((n - 1) as u32));
                     (spell.name.as_str(), spell.name_zh.as_str())
                 }
                 _ => ("nothing yet", "（尚未学会法术）"),
@@ -254,6 +280,7 @@ fn named_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
         "BG30_MagicItem_426"
         | "BG30_MagicItem_426t"
         | "BG32_MagicItem_901"
+        | "BG30_MagicItem_973"
         | "BG24_Reward_134"
         | "BG27_Reward_812" => {
             let data =
@@ -325,9 +352,19 @@ pub fn live_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
     if let Some(t) = named_text(c, sh) {
         return Some(t);
     }
-    let f = script(sh.card).and_then(|s| s.shown)?;
-    let vals = f(c, sh);
     let printed = text_numbers(&d.text);
+    let mut vals = script(sh.card)
+        .and_then(|s| s.shown)
+        .map_or_else(|| printed.clone(), |f| f(c, sh));
+    // Mission is structured state. Its remaining-count display is shared by
+    // all cards; reward numbers and thresholds retain their printed positions.
+    if d.text.contains("left!")
+        && let Some(m) = sh.minion.filter(|m| m.card == sh.card)
+        && let Some(mission) = m.mission
+        && let Some(left) = vals.last_mut()
+    {
+        *left = mission.goal.saturating_sub(mission.progress) as i32;
+    }
     if vals.len() != printed.len() || vals == printed {
         return None;
     }
@@ -341,6 +378,7 @@ pub fn live_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
 
 fn shown_minion<'a>(side: usize, m: &'a Minion) -> Shown<'a> {
     Shown {
+        spell_mods: Default::default(),
         side,
         card: m.card,
         golden: m.golden,
@@ -351,6 +389,7 @@ fn shown_minion<'a>(side: usize, m: &'a Minion) -> Shown<'a> {
 
 fn shown_card(card: CardId) -> Shown<'static> {
     Shown {
+        spell_mods: Default::default(),
         side: 0,
         card,
         golden: db().get(card).normal.is_some(),
@@ -362,7 +401,8 @@ fn shown_card(card: CardId) -> Shown<'static> {
 fn shown_item(it: &Item) -> Shown<'_> {
     match it {
         Item::Minion(m) => shown_minion(0, m),
-        Item::Spell { card, data } => Shown {
+        Item::Spell { card, data, mods } => Shown {
+            spell_mods: *mods,
             data: *data,
             ..shown_card(*card)
         },
@@ -374,7 +414,22 @@ type LiveMap = HashMap<String, (String, String)>;
 /// A minion and the cards attached to it (Dark Gifts: `<key>a<index>`).
 fn put_minion(c: &Ctx, out: &mut LiveMap, key: String, m: &Minion) {
     for (i, a) in m.attached.iter().enumerate() {
+        if let Some((atk, hp)) = m.attachment_stats_at(i) {
+            let d = db().get(*a);
+            let vals = [atk, hp];
+            let printed = text_numbers(&d.text);
+            if printed.len() == 2 {
+                let zh = if text_numbers(&d.text_zh) == printed {
+                    with_numbers(&d.text_zh, &vals)
+                } else {
+                    d.text_zh.clone()
+                };
+                out.insert(format!("{key}a{i}"), (with_numbers(&d.text, &vals), zh));
+                continue;
+            }
+        }
         let sh = Shown {
+            spell_mods: Default::default(),
             card: *a,
             golden: false,
             data: m.attachment_data_at(i),
@@ -542,6 +597,10 @@ pub fn minion_json(m: &Minion) -> Value {
         "base_atk": d.atk,
         "base_hp": d.hp,
         "counter": m.counter,
+        "learned_spell": m.learned_spell,
+        "gained_dr": m.gained_dr,
+        "deathrattle_grants": m.deathrattle_grants,
+        "mission": m.mission,
         "tier": m.tier,
         "atk": m.atk,
         "hp": m.hp,
@@ -551,6 +610,7 @@ pub fn minion_json(m: &Minion) -> Value {
         "races": race_names(m.races),
         "shield_hits": m.shield_hits,
         "attached": m.attached.iter().map(|a| card_json(*a)).collect::<Vec<_>>(),
+        "attachment_stats": m.attachment_stats,
         "breakdown": breakdown(m),
         "shield_max": m.shield_max,
         "pool_copies": m.pool_copies,
@@ -571,10 +631,11 @@ fn item_json(it: &Item) -> Value {
             v["type"] = json!("minion");
             v
         }
-        Item::Spell { card, data } => {
+        Item::Spell { card, data, mods } => {
             let mut v = card_json(*card);
             v["type"] = json!("spell");
             v["data"] = json!(data);
+            v["spell_mods"] = json!(mods);
             v["unplayable"] = json!(script(*card).is_some_and(|s| s.has_flag(flag::UNPLAYABLE)));
             v
         }
@@ -644,15 +705,20 @@ fn view_for(g: &Game, p: PlayerId, public: bool, combats: bool) -> Value {
                 v
             }).collect::<Vec<_>>(),
         }),
-        Pending::Discover { source, options } => json!({
+        Pending::Discover {
+            source,
+            source_eid,
+            options,
+        } => json!({
             "kind": "discover",
+            "source_eid": source_eid,
             "source": card_json(*source),
             "options": options.iter().map(item_json).collect::<Vec<_>>(),
         }),
         Pending::ChooseOne { card, .. } => json!({
             "kind": "choose_one",
             "source": card_json(*card),
-            "options": [card_json(*card), card_json(*card)],
+            "options": choose_one_options(*card),
         }),
         Pending::Target { options, .. } => json!({
             "kind": "target",
@@ -803,6 +869,7 @@ fn view_for(g: &Game, p: PlayerId, public: bool, combats: bool) -> Value {
                 // Playing a hand card costs nothing; the key stays for readers of the view.
                 v["play_cost"] = json!(0);
                 v["temporary"] = json!(h.temporary);
+                v["transform"] = json!(h.transform);
                 v["combined"] = json!(h.combined);
                 if g.cfg.experimental_mode && i >= crate::actions::N_HAND {
                     let mut probe = g.clone();
@@ -876,8 +943,11 @@ fn view_for(g: &Game, p: PlayerId, public: bool, combats: bool) -> Value {
                 "used_this_turn": pl.dark_gift_used_turn,
             },
             "deity": pl.deity.as_ref().map(|d| json!({"card": card_json(d.card), "atk": d.atk, "hp": d.hp, "golden": d.golden, "reborn": d.reborn})),
-            "effects": pl.effects.iter().map(|x| json!({"card": card_json(x.card), "stacks": x.stacks})).collect::<Vec<_>>(),
-            "scheduled": pl.scheduled.iter().map(|s| json!({"card": card_json(s.script), "turns_left": s.turns_left, "if_won": s.if_won})).collect::<Vec<_>>(),
+            "effects": pl.effects.iter().map(|x| json!({"card": card_json(x.card), "stacks": x.stacks, "spell_mods": x.spell_mods})).collect::<Vec<_>>(),
+            "next_minion_buy": pl.next_minion_buy,
+            "previous_warband": g.previous_warbands[p],
+            "survival_rewards": pl.survival_rewards,
+            "scheduled": pl.scheduled.iter().map(|s| json!({"card": card_json(s.script), "turns_left": s.turns_left, "if_won": s.if_won, "spell_mods": s.spell_mods})).collect::<Vec<_>>(),
             "stats": serde_json::to_value(&pl.stats).unwrap_or(Value::Null),
             "pending": pending,
             "last_opponent": pl.last_opponent,
@@ -946,6 +1016,46 @@ fn view_for(g: &Game, p: PlayerId, public: bool, combats: bool) -> Value {
             set_live(&mut q["reward"], &live, format!("q{i}r"));
         }
     }
+    if !g.minion_snapshots.is_empty() {
+        // Resolve only references already present in this view. Publishing the whole
+        // registry would expose other players' unseen captures.
+        fn references(value: &Value, out: &mut Vec<u32>) {
+            match value {
+                Value::Object(map) => {
+                    if let Some(id) = map
+                        .get("SummonSnapshot")
+                        .and_then(|v| v.get("snapshot"))
+                        .and_then(Value::as_u64)
+                    {
+                        out.push(id as u32);
+                    }
+                    for child in map.values() {
+                        references(child, out);
+                    }
+                }
+                Value::Array(items) => {
+                    for item in items {
+                        references(item, out);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut todo = Vec::new();
+        references(&view, &mut todo);
+        let mut seen = std::collections::HashSet::new();
+        let mut payloads = serde_json::Map::new();
+        while let Some(id) = todo.pop() {
+            if seen.insert(id)
+                && let Some(m) = g.minion_snapshots.get(&id)
+            {
+                let payload = minion_json(m);
+                references(&payload, &mut todo);
+                payloads.insert(id.to_string(), payload);
+            }
+        }
+        view["captured_minions"] = Value::Object(payloads);
+    }
     view
 }
 
@@ -973,6 +1083,38 @@ pub enum DebugCmd {
     },
     SetTurn {
         turn: u32,
+    },
+    /// Real-client scene import: `p` has seen `o`'s current board in a combat (`turn`, default
+    /// this turn - 1); also makes it `o`'s `seen_board`.
+    ScoutBoard {
+        p: PlayerId,
+        o: PlayerId,
+        turn: Option<u32>,
+    },
+    /// Real-client scene import: an open choice. `kind`: discover (`cards` minions/spells to add
+    /// to hand, `source` the card offering them) / trinket (free) / hero_power.
+    SetPending {
+        p: PlayerId,
+        #[serde(default)]
+        kind: Option<String>,
+        #[serde(default)]
+        source: Option<String>,
+        cards: Vec<String>,
+    },
+    /// Real-client scene import: pairing, last result, shop freeze, refresh counter.
+    SetMeta {
+        p: PlayerId,
+        last_opponent: Option<PlayerId>,
+        next_opponent: Option<PlayerId>,
+        won_last: Option<bool>,
+        lost_last: Option<bool>,
+        tied_last: Option<bool>,
+        frozen: Option<bool>,
+        refreshes: Option<i32>,
+        #[serde(default)]
+        gem_atk: Option<i32>,
+        #[serde(default)]
+        gem_hp: Option<i32>,
     },
     /// Create a minion (by card id string) in board/hand/shop.
     AddMinion {
@@ -1168,6 +1310,125 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             }
         }
         DebugCmd::SetTurn { turn } => g.turn = turn.max(1),
+        DebugCmd::ScoutBoard { p, o, turn } => {
+            check(p)?;
+            check(o)?;
+            let n = g.players.len();
+            let board = g.players[o].board.clone();
+            g.players[o].seen_board.clone_from(&board);
+            let turn = turn.unwrap_or(g.turn.saturating_sub(1)).max(1);
+            let known = &mut g.players[p].scouted;
+            if known.len() < n {
+                known.resize_with(n, Scouted::default);
+            }
+            known[o] = Scouted {
+                board: Arc::new(board),
+                turn,
+            };
+        }
+        DebugCmd::SetPending {
+            p,
+            kind,
+            source,
+            cards,
+        } => {
+            check(p)?;
+            let ids = cards
+                .iter()
+                .map(|c| card(c))
+                .collect::<Result<Vec<_>, _>>()?;
+            if ids.is_empty() {
+                return Err("no cards".into());
+            }
+            // kind omitted: from the first option (trinkets / hero powers / anything else = discover)
+            let kind = kind.unwrap_or_else(|| match db().get(ids[0]).kind {
+                CardKind::TrinketLesser | CardKind::TrinketGreater => "trinket".into(),
+                CardKind::HeroPower => "hero_power".into(),
+                _ => "discover".into(),
+            });
+            let pend = match kind.as_str() {
+                "discover" => {
+                    let src = match source {
+                        Some(s) => card(&s).unwrap_or(ids[0]),
+                        None => ids[0],
+                    };
+                    let mut options = Vec::new();
+                    for c in ids {
+                        if db().get(c).kind == CardKind::Minion {
+                            options
+                                .push(Item::Minion(g.with_recruit(p, |ctx| ctx.new_minion(0, c))));
+                        } else {
+                            options.push(Item::Spell {
+                                card: c,
+                                data: 0,
+                                mods: Default::default(),
+                            });
+                        }
+                    }
+                    Pending::Discover {
+                        source_eid: None,
+                        source: src,
+                        options,
+                    }
+                }
+                "trinket" => Pending::Trinket {
+                    options: ids,
+                    free: false,
+                    replace: None,
+                },
+                "hero_power" => Pending::HeroPowerChoice {
+                    options: ids,
+                    slot: 0,
+                },
+                _ => return Err("kind must be discover/trinket/hero_power".into()),
+            };
+            g.players[p].pending.push(pend);
+        }
+        DebugCmd::SetMeta {
+            p,
+            last_opponent,
+            next_opponent,
+            won_last,
+            lost_last,
+            tied_last,
+            frozen,
+            refreshes,
+            gem_atk,
+            gem_hp,
+        } => {
+            check(p)?;
+            if let Some(o) = last_opponent {
+                check(o)?;
+                g.players[p].last_opponent = Some(o);
+            }
+            if let Some(o) = next_opponent {
+                check(o)?;
+                g.players[p].next_opponent = Some(o);
+                g.players[o].next_opponent = Some(p);
+            }
+            let pl = &mut g.players[p];
+            if let Some(v) = won_last {
+                pl.stats.won_last = v;
+            }
+            if let Some(v) = lost_last {
+                pl.stats.lost_last = v;
+            }
+            if let Some(v) = tied_last {
+                pl.stats.tied_last = v;
+            }
+            if let Some(v) = frozen {
+                pl.set_frozen(v);
+            }
+            if let Some(v) = refreshes {
+                pl.stats.refreshes = v;
+            }
+            if let Some(v) = gem_atk {
+                pl.stats.gem_atk = v;
+            }
+            if let Some(v) = gem_hp {
+                pl.stats.gem_hp = v;
+            }
+        }
         DebugCmd::AddMinion {
             p,
             zone,
@@ -1223,14 +1484,27 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             }
             match zone.as_str() {
                 "hand" => {
-                    g.with_recruit(p, |ctx| ctx.add_to_hand(0, Item::Spell { card: c, data }))
-                        .ok_or("hand is full")?;
+                    g.with_recruit(p, |ctx| {
+                        ctx.add_to_hand(
+                            0,
+                            Item::Spell {
+                                card: c,
+                                data,
+                                mods: Default::default(),
+                            },
+                        )
+                    })
+                    .ok_or("hand is full")?;
                 }
                 "shop" => {
                     let sid = g.alloc_eid();
                     g.players[p].shop.push(crate::state::ShopSlot::new(
                         sid,
-                        Item::Spell { card: c, data },
+                        Item::Spell {
+                            card: c,
+                            data,
+                            mods: Default::default(),
+                        },
                     ));
                 }
                 _ => return Err("zone must be hand/shop".into()),
@@ -1322,6 +1596,9 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     let p2 = p;
                     g.with_recruit(p2, |ctx| {
                         let me = crate::script::Me {
+                            deathrattle_counter: None,
+                            spell_mods: Default::default(),
+                            granted_stats: None,
                             side: 0,
                             eid,
                             card: a,
@@ -1372,6 +1649,9 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             if let Some(fx) = script(c).and_then(|s| s.on_attach) {
                 g.with_recruit(p, |ctx| {
                     let me = crate::script::Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side: 0,
                         eid: 0,
                         card: c,
@@ -1559,6 +1839,9 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             if let Some(fx) = script(c).and_then(|s| s.on_attach) {
                 g.with_recruit(p, |ctx| {
                     let me = crate::script::Me {
+                        deathrattle_counter: None,
+                        spell_mods: Default::default(),
+                        granted_stats: None,
                         side: 0,
                         eid: 0,
                         card: c,

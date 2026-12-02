@@ -1,0 +1,55 @@
+{
+  "evidence": "E48",
+  "checked_at": "2026-12-02T13:12:57.883805+08:00",
+  "sources": [
+    {
+      "url": "https://us.forums.blizzard.com/en/hearthstone/t/bans-what-and-where/151289.json",
+      "at": "2026-12-02T13:09:39.319286+08:00",
+      "bytes": 28152,
+      "sha256": "0818ca7cfb3a656fb490b4182fba19d59a4bbbf29d740bab8ac565a6008f7077",
+      "response_id": "bans",
+      "local_file": "bans.raw",
+      "post_id": 1182419,
+      "post_updated_at": "2026-12-01T18:10:51.537Z",
+      "post_version": 134,
+      "cooked_sha256": "6070b593a117c209187bf20dff294c4a05f3bda665b8316bae9588ad773fc751"
+    },
+    {
+      "url": "https://us.forums.blizzard.com/en/hearthstone/t/372-highlights-known-issues/153567.json",
+      "at": "2026-12-02T13:09:41.292978+08:00",
+      "bytes": 194805,
+      "sha256": "be27397512cf3cdbe05dadfc99c17eb14f5376f64fa1d33167ec6b5800b92ba5",
+      "response_id": "known-issues",
+      "local_file": "known-issues.raw",
+      "post_id": 1194899,
+      "post_updated_at": "2026-12-01T22:39:39.613Z",
+      "post_version": 619,
+      "cooked_sha256": "705fa562cc7e41256c6bfa2d4e42de3a95bb3cc398724aa95d3b283284429057"
+    }
+  ],
+  "banned_dbfs": [
+    127401,
+    136304
+  ],
+  "unbanned_dbfs": [
+    64062,
+    127109
+  ],
+  "already_enabled_unbanned_dbfs": [
+    64062
+  ],
+  "known_issues": [
+    {
+      "card": "Nzoth",
+      "summary": "Multiple Nzoths dying in combat cannot all be resummoned; official tracked live-client bug, not a complete rule definition.",
+      "action": "Retain explicit multiple-body/timing observation gap; do not imitate unspecified server failure."
+    },
+    {
+      "dbf": 134577,
+      "card": "Freedom Fighter",
+      "summary": "Officially tracks triggers from incorrect cards.",
+      "action": "Keep intended English purchase-price rule; collect actual paid cost/card kind and Power.log to compare."
+    }
+  ],
+  "policy": "December 1 live update supersedes Nov 16 Last One Standing ban; preserve historical CARRYOVER facts as history."
+}

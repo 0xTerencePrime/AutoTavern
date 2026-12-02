@@ -135,7 +135,10 @@ class Session:
     def call(self, name, args):
         if name not in ("test_play", "inspect"):
             return {"error": f"unknown tool {name}"}
-        g = E.from_state(self.spec["state"])
+        try:
+            g = E.from_state(self.spec["state"])
+        except ValueError as exc:
+            return {"error": f"incompatible saved scene: {exc}", "kind": "state_incompatible"}
         err = do_apply(g, list(args.get("actions") or []))
         out = {"state": state_text(g)}
         if err:

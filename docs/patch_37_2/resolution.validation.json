@@ -1,0 +1,107 @@
+{
+  "at": "2026-11-25T16:46:47.289577+08:00",
+  "rust_version": "1.2.0-dev.3740",
+  "python_version": "1.2.0.dev3740",
+  "rules": "37.2-preview.20",
+  "build_info": {
+    "source_hash": "2b1c5e284df16144",
+    "profile": "release",
+    "file": "[local artifact path omitted]"
+  },
+  "wheel_sha256": "2b14d24d326b937a147f349fff789a40ec932c2dd15c652d5f43b5e1bd3cd708",
+  "wheel_python_files_compared": 5,
+  "rust_passed": 1236,
+  "python_passed": 78,
+  "cli": {
+    "completed": true,
+    "seed": 374019,
+    "seat": 0,
+    "turn": 12,
+    "actions": 758,
+    "placements": [
+      8,
+      1,
+      2,
+      4,
+      3,
+      5,
+      6,
+      7
+    ],
+    "turn_limit_end": false,
+    "truncated_combats": 0,
+    "truncated_recruit_contexts": 0,
+    "stopped_reason": null,
+    "pool_profile": "Season372Preview",
+    "source_hash": "2b1c5e284df16144",
+    "natural_end": true
+  },
+  "fuzz": {
+    "at": "2026-11-25T16:46:47.289577+08:00",
+    "rules": "37.2-preview.20",
+    "source_hash": "2b1c5e284df16144",
+    "command": "cargo run --locked --example fuzz -j2 -- 50 374000 --season-372 --details",
+    "seeds": [
+      374000,
+      374049
+    ],
+    "note": "50 shared seeds x 4 configurations, not 200 independent seeds; ContentMode pairs currently duplicate. Natural end rejects all four safeguards. Isolated candidates are covered by targeted tests, not this pool fuzz.",
+    "runs": [
+      {
+        "mode": "Implemented",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43944,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 9.0
+      },
+      {
+        "mode": "Implemented",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 43758,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 9.1
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": false,
+        "games": 50,
+        "actions": 43944,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 9.3
+      },
+      {
+        "mode": "AllVanilla",
+        "aberration_forced": true,
+        "games": 50,
+        "actions": 43758,
+        "finished": 50,
+        "panics": 0,
+        "problems": 0,
+        "seconds": 12.7
+      }
+    ],
+    "total_actions": 175404,
+    "detail_checks": 2854,
+    "raw_log_sha256": "ffba63d0ad9382276484a5d4dfc18e649eb99025b6124436de7ca03cb1940611"
+  },
+  "logs": {
+    "workspace.log": "c0f0bfef9e875fb825432880206e6d48eb4d0d5d40703ebf9a7fcd54ddffce73",
+    "python.log": "96d660b80fa501de29f2876133eb8118d535630cf813c8e7454a1b30a6941802",
+    "fuzz.log": "ffba63d0ad9382276484a5d4dfc18e649eb99025b6124436de7ca03cb1940611",
+    "gitleaks.log": "3809eaa08741971c866c8a3b2ec4a765173ddceb6a83b6b43bd8d9104e6ce2f4",
+    "resolution-targeted-final.log": "ae574e081453e8649266bf0049198a69fcf4b3f78f5969c49d83fcf8c00758d9"
+  },
+  "final_secret_scan": {
+    "files": 597,
+    "findings": 0,
+    "log_sha256": "cd31cdd694e023860eb246dc5cbc23b25878c49aee4ae47187344edc5148b09b"
+  }
+}
