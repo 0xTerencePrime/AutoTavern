@@ -100,6 +100,19 @@ pub fn check(g: &Game) -> Vec<String> {
     if places.windows(2).any(|w| w[0] == w[1]) {
         bad.push(format!("duplicate placements {places:?}"));
     }
+    // When the game is over every seat has a final placement and together they are exactly
+    // 1..=n: the training reward is derived from them.
+    if g.is_over() {
+        let mut all: Vec<u8> = g.players.iter().map(|p| p.placement).collect();
+        all.sort_unstable();
+        let expected: Vec<u8> = (1..=g.players.len() as u8).collect();
+        if all != expected {
+            bad.push(format!(
+                "final placements {all:?} are not 1..={}",
+                g.players.len()
+            ));
+        }
+    }
     bad
 }
 

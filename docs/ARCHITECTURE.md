@@ -264,8 +264,8 @@ With `RulesConfig::record_log`, `Game::log` holds a text event log and each `Com
 - `crates/taverngym/tests/` holds `mechanics.rs` (a focused test per mechanic), `persistence.rs`
   (combat never leaks into the persistent warband) and content tests; modules carry unit tests
   (e.g. `batch`: thread independence, exact save/load); pytest (`tests/`) covers the Python side.
-- CI runs `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings`,
-  `cargo test --release`, `pip install -e ".[test]"` and `pytest`.
+- CI runs `cargo fmt --check`, `cargo clippy --profile ci --all-targets -- -D warnings`,
+  `cargo test --profile ci`, `pip install -e ".[test]"` and `pytest`.
 
 ## Performance conventions
 

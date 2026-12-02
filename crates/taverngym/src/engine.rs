@@ -3212,8 +3212,19 @@ impl<'g> Ctx<'g> {
         reward: CardId,
         types: (u16, u16),
     ) {
-        let goal = crate::content::quest_goal(self.g.lobby_races, quest, reward);
+        // The interface (observation and invariants) holds N_QUESTS active Quests. Offers made
+        // while there was room can resolve one after another, so the cap is enforced where a
+        // Quest is actually taken: a full player simply gets no further Quest.
         let who = self.who(side);
+        if self
+            .player(side)
+            .is_some_and(|pl| pl.quests.len() >= crate::obs::N_QUESTS)
+        {
+            self.g
+                .log(|| format!("{who} has no room for another Quest"));
+            return;
+        }
+        let goal = crate::content::quest_goal(self.g.lobby_races, quest, reward);
         let (qn, rn) = (&db().get(quest).name, &db().get(reward).name);
         self.g
             .log(|| format!("{who} takes Quest {qn} ({goal}) for {rn}"));
