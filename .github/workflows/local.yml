@@ -1,0 +1,39 @@
+name: Local acceptance
+
+# Runs ONLY when a collaborator pushes a branch named local/** (there is no pull_request trigger),
+# on the maintainer's self-hosted runner. Used for fast full acceptance on the Mac mini.
+# Runner prerequisites: rustup, python3 (3.10+), gh (logged in is not required: GH_TOKEN is provided),
+# gitleaks. Runner labels: self-hosted, autotavern-m4.
+on:
+  push:
+    branches: ["local/**"]
+
+concurrency:
+  group: local-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance-local:
+    if: github.repository == '0xTerencePrime/AutoTavern'
+    runs-on: [self-hosted, autotavern-m4]
+    timeout-minutes: 60
+    permissions:
+      contents: write   # only to post the report as a commit comment
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: false   # keep target/ and .venv-ci between runs so builds are incremental
+      - name: Install and run acceptance
+        run: |
+          python3 -m venv .venv-ci
+          . .venv-ci/bin/activate
+          pip install -q -e ".[test]"
+          python ci/acceptance.py --strict
+      - name: Publish acceptance report (commit comment + job summary)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_SHA: ${{ github.sha }}
+        run: python3 ci/post_report.py
