@@ -368,7 +368,7 @@ E46 后续验证说明：首次推送 `historical-source` 的 CI 563 编译 mech
 
 ## E47 — 2026-12-02：固定客户端 258741、英文优先与已确定机制
 
-策略 USER-S15-0003：英文优先。取得新的 HearthSim commit `79371753e30aaeddf9d8bc33303813144bfc49ef`、双语 HearthstoneJSON 258741，各 36,802 记录；与 E46 旧构建区分。原始 URL、字节哈希与抽取范围在 [client_258741.sources.json](client_258741.sources.json)，371 行可重建差量与全表排除审计均固定哈希。客户端 XML 的 10 个相关实体标签保存在 [client_258741.xml.jsonl](client_258741.xml.jsonl)。`verify.py --client-sources DIR` 可重验全部原件，历史 E45/E46 快照继续独立校验。
+策略 POLICY-S15-0003：英文优先。取得新的 HearthSim commit `79371753e30aaeddf9d8bc33303813144bfc49ef`、双语 HearthstoneJSON 258741，各 36,802 记录；与 E46 旧构建区分。原始 URL、字节哈希与抽取范围在 [client_258741.sources.json](client_258741.sources.json)，371 行可重建差量与全表排除审计均固定哈希。客户端 XML 的 10 个相关实体标签保存在 [client_258741.xml.jsonl](client_258741.xml.jsonl)。`verify.py --client-sources DIR` 可重验全部原件，历史 E45/E46 快照继续独立校验。
 
 保留 4,285 个索引并追加 5 项，确认 302 个客户端别名；解封 8 根至 859/864。确认触手旧 DBF 新 1/1 无嘲讽、恩佐斯金色 135991 与同阈值 3、克苏恩 12 护甲和被动技能；英文争议按用户政策实现而非假称全部中文修正。补感染者、福尔摩斯空场奖励、新植物身份及两张资格未定的纳迦法术。详见 [CLIENT_258741](CLIENT_258741.md) 和 8 个 `season_372_client` 测试。
 

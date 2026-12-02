@@ -15,7 +15,7 @@
 {"pool":"hero","card_id":"TB_BaconShop_HERO_25","dbf":58044,"name":"Lich Baz'hial","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"TB_BaconShop_HERO_27","dbf":58435,"name":"Sindragosa","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"TB_BaconShop_HERO_28","dbf":58534,"name":"Infinite Toki","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"hero","card_id":"TB_BaconShop_HERO_29","dbf":58535,"name":"C'Thun","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"hero","card_id":"TB_BaconShop_HERO_29","dbf":58535,"name":"C'Thun","basis":["carried_from_baseline","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"TB_BaconShop_HERO_33","dbf":59203,"name":"The Curator","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"TB_BaconShop_HERO_34","dbf":59397,"name":"Patchwerk","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"TB_BaconShop_HERO_35","dbf":59805,"name":"Yogg-Saron, Hope's End","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -115,7 +115,7 @@
 {"pool":"hero","card_id":"BG36_HERO_000","dbf":134502,"name":"Drest'agath","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"BG36_HERO_002","dbf":134504,"name":"Kith'ix","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"hero","card_id":"PREVIEW_DBF_136099","dbf":136099,"name":"Vanessa the Ringleader","basis":["new_heroes"],"status":"available_preview","issues":[]}
-{"pool":"hero","card_id":"PREVIEW_DBF_136236","dbf":136236,"name":"Eternus","basis":["new_heroes"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Eternus: T1 purchases lock; auto-cast on 45 Gold release; later visits normal. Client edge timing unresolved."}
+{"pool":"hero","card_id":"PREVIEW_DBF_136236","dbf":136236,"name":"Eternus","basis":["new_heroes"],"status":"available_preview","issues":[],"resolution":"E44 / POLICY-S15-0001","candidate_policy":"Eternus: T1 purchases lock; auto-cast on 45 Gold release; later visits normal. Client edge timing unresolved."}
 {"pool":"minion","card_id":"BGS_004","dbf":59670,"name":"Wrath Weaver","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_008","dbf":59687,"name":"Ghastcoiler","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BGS_012","dbf":59935,"name":"Kangor's Apprentice","basis":["Returning-Minions:013"],"status":"available_preview","issues":[]}
@@ -266,7 +266,7 @@
 {"pool":"minion","card_id":"BG35_604","dbf":130996,"name":"Sewer Lord","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG35_143","dbf":131216,"name":"Deepwater Chieftain","basis":["Returning-Minions:008"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_097","dbf":131692,"name":"Mindbender Ghur'sha","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BG36_098","dbf":131694,"name":"Zoatroid","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_098","dbf":131694,"name":"Zoatroid","basis":["carried_from_baseline","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_099","dbf":131696,"name":"Brain Rotter","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_100","dbf":131698,"name":"Wandering Willbreaker","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_106","dbf":131710,"name":"Cutthroat K'Thir","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -288,7 +288,7 @@
 {"pool":"minion","card_id":"BG36_763","dbf":132987,"name":"Treasure Parrot","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_704","dbf":133026,"name":"Shamanic Tidecaller","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_113","dbf":133098,"name":"Drifting Sacrifice","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"BG36_116","dbf":133104,"name":"Underrot Spawn","basis":["carried_from_baseline","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"BG36_116","dbf":133104,"name":"Underrot Spawn","basis":["carried_from_baseline","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_640","dbf":133329,"name":"Gatekeeper Amalgam","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_354","dbf":133434,"name":"Decoy Conjurer","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"BG36_620","dbf":133703,"name":"Boom-in-a-Box","basis":["carried_from_baseline"],"status":"available_preview","issues":[]}
@@ -298,7 +298,7 @@
 {"pool":"minion","card_id":"PREVIEW_DBF_134525","dbf":134525,"name":"Pain Promoter","basis":["New-Minions:040"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134527","dbf":134527,"name":"Imp-erial","basis":["New-Minions:031"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134529","dbf":134529,"name":"Future Fighter","basis":["New-Minions:022"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_134533","dbf":134533,"name":"Scaled Sovereign","basis":["New-Minions:047"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
+{"pool":"minion","card_id":"PREVIEW_DBF_134533","dbf":134533,"name":"Scaled Sovereign","basis":["New-Minions:047"],"status":"available_preview","issues":[],"resolution":"E44 / POLICY-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
 {"pool":"minion","card_id":"PREVIEW_DBF_134535","dbf":134535,"name":"Twilight Traverser","basis":["New-Minions:060"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134537","dbf":134537,"name":"Thunder Knight","basis":["New-Minions:057"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134539","dbf":134539,"name":"Land Upheaver","basis":["New-Minions:032"],"status":"available_preview","issues":[]}
@@ -319,7 +319,7 @@
 {"pool":"minion","card_id":"PREVIEW_DBF_134595","dbf":134595,"name":"Crypt Crawler","basis":["New-Minions:008"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134609","dbf":134609,"name":"Tainted Tormentor","basis":["New-Minions:054"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134611","dbf":134611,"name":"Erupting Eyestalk","basis":["New-Minions:018"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_134613","dbf":134613,"name":"Underrot Infestor","basis":["New-Minions:062","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_134613","dbf":134613,"name":"Underrot Infestor","basis":["New-Minions:062","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134615","dbf":134615,"name":"Shambling Shadowfiend","basis":["New-Minions:050"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_134619","dbf":134619,"name":"Vindictive Preacher","basis":["New-Minions:063"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135013","dbf":135013,"name":"Surging Sanctifier","basis":["New-Minions:053"],"status":"available_preview","issues":[]}
@@ -334,8 +334,8 @@
 {"pool":"minion","card_id":"PREVIEW_DBF_135703","dbf":135703,"name":"Crooked Banker","basis":["New-Minions:007"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135705","dbf":135705,"name":"Ruthless Pursuer","basis":["New-Minions:045"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135872","dbf":135872,"name":"Crafty Cookfire","basis":["New-Minions:006"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_135874","dbf":135874,"name":"Driftaway Djinni","basis":["New-Minions:014","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
-{"pool":"minion","card_id":"PREVIEW_DBF_135876","dbf":135876,"name":"Desert Duelist","basis":["New-Minions:013","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135874","dbf":135874,"name":"Driftaway Djinni","basis":["New-Minions:014","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"minion","card_id":"PREVIEW_DBF_135876","dbf":135876,"name":"Desert Duelist","basis":["New-Minions:013","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135914","dbf":135914,"name":"Shackled Shade","basis":["New-Minions:049"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135916","dbf":135916,"name":"Defense Mechanism","basis":["New-Minions:012"],"status":"available_preview","issues":[]}
 {"pool":"minion","card_id":"PREVIEW_DBF_135940","dbf":135940,"name":"Ambitious Recruit","basis":["New-Minions:002"],"status":"available_preview","issues":[]}
@@ -580,7 +580,7 @@
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135912","dbf":135912,"name":"Timewarped Contortionist","basis":["New-Minor-Timewarp:011"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135959","dbf":135959,"name":"Timewarped Telescope","basis":["New-Minor-Timewarp:034"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135960","dbf":135960,"name":"Timewarped Outpourer","basis":["New-Minor-Timewarp:022"],"status":"available_preview","issues":[]}
-{"pool":"timewarp","card_id":"PREVIEW_DBF_135962","dbf":135962,"name":"Timewarped Avalanche Caller","basis":["New-Minor-Timewarp:008","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_135962","dbf":135962,"name":"Timewarped Avalanche Caller","basis":["New-Minor-Timewarp:008","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135964","dbf":135964,"name":"Timewarped Prophet of the Boar","basis":["New-Minor-Timewarp:025"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135966","dbf":135966,"name":"Timewarped Scrapsmith","basis":["New-Minor-Timewarp:031"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_135968","dbf":135968,"name":"Timewarped Sr. Scout","basis":["New-Minor-Timewarp:033"],"status":"available_preview","issues":[]}
@@ -602,7 +602,7 @@
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136062","dbf":136062,"name":"Power of Zerek","basis":["New-Minor-Timewarp:005"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136063","dbf":136063,"name":"Timewarped Piggy Bank","basis":["New-Minor-Timewarp:024"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136064","dbf":136064,"name":"Timewarped Morchie","basis":["New-Minor-Timewarp:018"],"status":"available_preview","issues":[]}
-{"pool":"timewarp","card_id":"PREVIEW_DBF_136067","dbf":136067,"name":"Timewarped Murozond","basis":["New-Major-Timewarp:025"],"status":"available_preview","issues":[],"resolution":"E44 / USER-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136067","dbf":136067,"name":"Timewarped Murozond","basis":["New-Major-Timewarp:025"],"status":"available_preview","issues":[],"resolution":"E44 / POLICY-S15-0001","candidate_policy":"Reviewed 2026-11-25 numeric definition / golden picture."}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136133","dbf":136133,"name":"Timewarped Endurer","basis":["New-Major-Timewarp:010"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136135","dbf":136135,"name":"Timewarped Gem Smuggler","basis":["New-Major-Timewarp:016"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136137","dbf":136137,"name":"Timewarped Phalanx","basis":["New-Major-Timewarp:028"],"status":"available_preview","issues":[]}
@@ -617,7 +617,7 @@
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136238","dbf":136238,"name":"Timewarped Cage Gnawer","basis":["New-Major-Timewarp:005"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136264","dbf":136264,"name":"Timewarped Necromancer","basis":["New-Minor-Timewarp:021"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136266","dbf":136266,"name":"Timewarped Soldier","basis":["New-Minor-Timewarp:032"],"status":"available_preview","issues":[]}
-{"pool":"timewarp","card_id":"PREVIEW_DBF_136268","dbf":136268,"name":"Timewarped Willbreaker","basis":["New-Minor-Timewarp:037","E47:client_258741_and_USER-S15-0003_English"],"status":"available_preview","issues":[]}
+{"pool":"timewarp","card_id":"PREVIEW_DBF_136268","dbf":136268,"name":"Timewarped Willbreaker","basis":["New-Minor-Timewarp:037","E47:client_258741_and_POLICY-S15-0003_English"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136270","dbf":136270,"name":"Timewarped Duke","basis":["New-Minor-Timewarp:014"],"status":"available_preview","issues":[]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136272","dbf":136272,"name":"Timewarped Rot","basis":["New-Minor-Timewarp:029"],"status":"quarantined","issues":["growing_ooze_growth_scope_candidate_needs_client"]}
 {"pool":"timewarp","card_id":"PREVIEW_DBF_136274","dbf":136274,"name":"Timewarped Tumor","basis":["New-Minor-Timewarp:036"],"status":"available_preview","issues":[]}
