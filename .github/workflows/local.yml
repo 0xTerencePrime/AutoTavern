@@ -2,8 +2,7 @@ name: Local acceptance
 
 # Runs ONLY when a collaborator pushes a branch named local/** (there is no pull_request trigger),
 # on the maintainer's self-hosted macOS ARM64 runner. Used for fast full acceptance on the Mac mini.
-# Runner prerequisites: rustup, python3 (3.10+), gh (logged in is not required: GH_TOKEN is provided),
-# gitleaks. Runner labels: self-hosted, macOS, ARM64 (the defaults).
+# Runner prerequisites: rustup and python3 (3.10+). gitleaks is optional (its stage is skipped). Runner labels: self-hosted, macOS, ARM64 (the defaults).
 on:
   push:
     branches: ["local/**"]
@@ -37,13 +36,15 @@ jobs:
             if command -v "$c" >/dev/null; then PY="$c"; break; fi
           done
           [ -z "$PY" ] && missing="$missing python>=3.10"
-          for tool in cargo rustup gitleaks gh; do
+          for tool in cargo rustup; do
             command -v "$tool" >/dev/null || missing="$missing $tool"
           done
+          # Optional here: the cloud CI runs the strict secret scan, and reporting uses plain HTTPS.
+          command -v gitleaks >/dev/null || echo "::warning::gitleaks is not installed: the secrets stage is skipped"
           echo "PY=$PY" >> "$GITHUB_ENV"
-          echo "python=$PY cargo=$(command -v cargo) gitleaks=$(command -v gitleaks) gh=$(command -v gh)"
+          echo "python=$PY cargo=$(command -v cargo) gitleaks=$(command -v gitleaks)"
           if [ -n "$missing" ]; then
-            echo "::error::missing on the runner:$missing (system python3 is too old; install e.g. brew install python@3.12 gitleaks gh, and rustup from https://rustup.rs)"
+            echo "::error::missing on the runner:$missing (system python3 is too old; install e.g. brew install python@3.12, and rustup from https://rustup.rs)"
             exit 1
           fi
       - name: Install and run acceptance
@@ -54,7 +55,7 @@ jobs:
           . .venv-ci/bin/activate
           python -m pip install -q --upgrade pip
           pip install -q -e ".[test]"
-          python ci/acceptance.py --strict
+          python ci/acceptance.py
       - name: Publish acceptance report (commit comment + job summary)
         if: always()
         continue-on-error: true

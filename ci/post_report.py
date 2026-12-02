@@ -12,8 +12,9 @@ from pathlib import Path
 import argparse
 import json
 import os
-import subprocess
 import sys
+import urllib.error
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "target" / "acceptance" / "report.json"
@@ -69,10 +70,21 @@ def main():
     if not (repo and sha):
         print("GITHUB_REPOSITORY/REPORT_SHA missing; summary only")
         return 0
-    r = subprocess.run(["gh", "api", f"repos/{repo}/commits/{sha}/comments", "-f", f"body={body}"],
-                       capture_output=True, text=True)
-    if r.returncode:
-        print("could not post commit comment (read-only token?):", r.stderr.strip()[:300], file=sys.stderr)
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        print("no GH_TOKEN; summary only")
+        return 0
+    # Plain HTTPS instead of the `gh` CLI, so a runner needs nothing installed for reporting.
+    req = urllib.request.Request(
+        f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}/commits/{sha}/comments",
+        data=json.dumps({"body": body}).encode(),
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json", "User-Agent": "tavern-acceptance-report"},
+        method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+    except (urllib.error.URLError, OSError) as e:  # read-only token, offline...
+        print("could not post commit comment:", str(e)[:300], file=sys.stderr)
     return 0  # never fail the job because of reporting
 
 

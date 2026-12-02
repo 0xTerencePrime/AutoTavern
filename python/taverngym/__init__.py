@@ -4,6 +4,7 @@ reinforcement-learning interface.
 - `Game`: one eight-player game, every seat driven explicitly.
 - `BattlegroundsEnv`: one learning seat against seven scripted bots (Gymnasium-style).
 - `BatchEnv`: many games stepped together, any set of controlled seats.
+- `AsyncBatchEnv`: independent `BatchEnv` shards stepped in background threads (best CPU scaling).
 """
 
 from pathlib import Path
@@ -69,7 +70,7 @@ def build_is_current(repo_root=REPO_ROOT):
     return None if here is None else built == here
 
 
-from taverngym.batch import BatchEnv  # noqa: E402
+from taverngym.batch import AsyncBatchEnv, BatchEnv  # noqa: E402
 from taverngym.env import BattlegroundsEnv  # noqa: E402
 from taverngym.observations import observation_schema  # noqa: E402
 
@@ -91,6 +92,7 @@ __all__ = [
     "OBS_CARDS",
     "OBS_FLOATS",
     "REPO_ROOT",
+    "AsyncBatchEnv",
     "BatchEnv",
     "BattlegroundsEnv",
     "Game",

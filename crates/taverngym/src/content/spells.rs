@@ -105,9 +105,69 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         ("BG28_810", sp(|c, me, _| c.gain_gold(me.side, 1))), // Tavern Coin
+        // Historical stat spells (outside the Season 15 pool; kept playable for old saves).
+        // Lantern Light: stats equal to your Tier.
+        (
+            "BG28_885",
+            tsp(ANY, |c, me, t| {
+                let k = i32::from(c.tier(me.side));
+                spell_buff(c, me, t, k, k)
+            }),
+        ),
+        // The Bouncer: a friendly minion +6/+6 and Taunt.
+        (
+            "BG34_Treasure_906",
+            tsp(TargetSpec::Friendly, |c, me, t| {
+                spell_buff(c, me, t, 6, 6);
+                c.give_kw(t, Kw::TAUNT);
+            }),
+        ),
+        // Nimble Wingbeat: a Dragon +8 Health and Windfury.
+        (
+            "BG33_248",
+            tsp(TargetSpec::AnyRace(Races::DRAGON), |c, me, t| {
+                spell_buff(c, me, t, 0, 8);
+                c.give_kw(t, Kw::WINDFURY);
+            }),
+        ),
+        // Align the Elements: Elementals in the Tavern +3/+3.
+        (
+            "BG32_814",
+            sp(|c, me, _| {
+                for e in c.tavern_minions(me.side) {
+                    if c.find_any(e).is_some_and(|m| m.is(Races::ELEMENTAL)) {
+                        spell_buff(c, me, e, 3, 3);
+                    }
+                }
+            }),
+        ),
+        // Haunted Carapace: your minions have +3/+1 until next turn.
+        (
+            "BG33_112",
+            sp(|c, me, _| {
+                for e in c.friendly(me.side) {
+                    c.buff_temp(e, 3, 1);
+                }
+            }),
+        ),
+        // Mounting Avalanche: sell a friendly minion, give its stats to your left-most Elemental.
+        (
+            "BG33_899",
+            tsp(TargetSpec::Friendly, |c, me, t| {
+                let Some(idx) = c.boards[me.side].iter().position(|m| m.eid == t) else {
+                    return;
+                };
+                let (atk, hp) = (c.boards[me.side][idx].atk, c.boards[me.side][idx].hp);
+                c.sell_minion(me.side, idx);
+                let elemental = c.friendly_where(me.side, |m| m.is(Races::ELEMENTAL));
+                if let Some(e) = elemental.first() {
+                    c.buff(*e, atk, hp);
+                }
+            }),
+        ),
         ("BG28_800", sp(|c, me, _| c.gold_next_turn(me.side, 2))), // Careful Investment
-        ("BG28_805", sp(|c, me, _| c.add_max_gold(me.side, 1))), // Strike Oil
-        ("BG33_815", sp(|c, me, _| c.gain_gold(me.side, 2))), // Wealthy Bounty
+        ("BG28_805", sp(|c, me, _| c.add_max_gold(me.side, 1))),   // Strike Oil
+        ("BG33_815", sp(|c, me, _| c.gain_gold(me.side, 2))),      // Wealthy Bounty
         (
             "BG28_827", // Leaf Through the Pages
             sp(|c, me, _| {

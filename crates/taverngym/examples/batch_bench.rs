@@ -55,7 +55,91 @@ fn bench(games: usize, threads: usize, secs: f64) -> (f64, f64, f64) {
     )
 }
 
+/// `threads` OS threads in this process, each stepping its own single-thread `BatchEnv` of
+/// `games` games: no shared scheduling at all. Returns total agent steps per second.
+fn multi_env(games: usize, threads: usize, secs: f64, barrier: bool) -> f64 {
+    let total = std::sync::atomic::AtomicU64::new(0);
+    let gate = std::sync::Barrier::new(threads);
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|s| {
+        for t in 0..threads {
+            let (total, gate, stop) = (&total, &gate, &stop);
+            std::thread::Builder::new()
+                .stack_size(taverngym::workers::STACK)
+                .spawn_scoped(s, move || {
+                    taverngym::guard::thread_started(taverngym::workers::STACK);
+                    let mut env = BatchEnv::new(
+                        games,
+                        1 + t as u64 * 7919,
+                        RulesConfig::season_372_preview(),
+                        vec![0],
+                        1,
+                    )
+                    .unwrap();
+                    let n = env.n_slots();
+                    let (mut f, mut c) = (vec![0f32; n * OBS_FLOATS], vec![0i32; n * OBS_CARDS]);
+                    let (mut m, mut r) = (vec![0u8; n * N_ACTIONS], vec![0u8; n]);
+                    let mut out = vec![SlotResult::default(); n];
+                    let mut rng = Rng::new(7 + t as u64);
+                    let (mut steps, start) = (0u64, Instant::now());
+                    loop {
+                        // With the barrier every thread waits for the slowest game of each round,
+                        // as one `BatchEnv` does; without it the threads never wait for each other.
+                        if barrier {
+                            if t == 0 && start.elapsed().as_secs_f64() >= secs {
+                                stop.store(true, std::sync::atomic::Ordering::SeqCst);
+                            }
+                            gate.wait();
+                            if stop.load(std::sync::atomic::Ordering::SeqCst) {
+                                break;
+                            }
+                        } else if start.elapsed().as_secs_f64() >= secs {
+                            break;
+                        }
+                        env.observe(&mut f, &mut c, &mut m, &mut r).unwrap();
+                        let actions: Vec<i64> = (0..n)
+                            .map(|s| {
+                                let row = &m[s * N_ACTIONS..(s + 1) * N_ACTIONS];
+                                let legal: Vec<usize> =
+                                    (0..N_ACTIONS).filter(|a| row[*a] != 0).collect();
+                                if legal.is_empty() {
+                                    0
+                                } else {
+                                    legal[rng.below(legal.len())] as i64
+                                }
+                            })
+                            .collect();
+                        steps += r.iter().filter(|x| **x != 0).count() as u64;
+                        env.step(&actions, &mut out).unwrap();
+                    }
+                    total.fetch_add(steps, std::sync::atomic::Ordering::Relaxed);
+                })
+                .unwrap();
+        }
+    });
+    total.load(std::sync::atomic::Ordering::Relaxed) as f64 / secs
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("multi") {
+        let games: usize = std::env::args()
+            .nth(2)
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(64);
+        println!("one process, N threads each with its own single-thread env of {games} games:");
+        let base = multi_env(games, 1, 6.0, false);
+        println!("threads=1: {base:7.0} steps/s");
+        for threads in [2, 4] {
+            let free = multi_env(games, threads, 6.0, false);
+            let gated = multi_env(games, threads, 6.0, true);
+            println!(
+                "threads={threads}: independent {free:7.0} steps/s ({:.2}x) | waiting for each other after every step {gated:7.0} steps/s ({:.2}x)",
+                free / base,
+                gated / base
+            );
+        }
+        return;
+    }
     let mut args = std::env::args().skip(1);
     let games: usize = args.next().and_then(|s| s.parse().ok()).unwrap_or(256);
     let secs: f64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(6.0);

@@ -124,3 +124,53 @@ def test_season_15_results_do_not_depend_on_threads():
     for history, saves in runs[1:]:
         assert same(base_history, history)
         assert saves == base_saves
+
+
+def greedy(obs):
+    """A policy that depends only on the observation: the first legal action after a rotation."""
+    mask = obs["action_mask"]
+    out = np.zeros(len(mask), dtype=np.int64)
+    for s in np.flatnonzero(obs["ready"]):
+        legal = np.flatnonzero(mask[s])
+        out[s] = legal[(int(obs["features"][s, 0] * 1000) + s) % len(legal)]
+    return out
+
+
+def test_async_shards_match_the_same_shards_stepped_one_by_one():
+    steps, shards = 120, 3
+    kwargs = dict(games_per_shard=4, seed=21, controlled=(0,), config=taverngym.season_372_config())
+    expected = {}
+    for i in range(shards):
+        env = BatchEnv(4, seed=21 + i * 1_000_003, controlled=(0,), config=kwargs["config"], threads=1)
+        seq = []
+        for _ in range(steps):
+            r, d, info = env.step(greedy(env.observe()))
+            seq.append((r.copy(), d.copy(), info["placement"].copy()))
+        expected[i] = seq
+    got = {i: [] for i in range(shards)}
+    with taverngym.AsyncBatchEnv(shards, **kwargs) as env:
+        for i in range(shards):
+            s, obs, last = env.next()
+            assert last is None
+            env.act(s, greedy(obs))
+        while min(len(v) for v in got.values()) < steps:
+            s, obs, last = env.next()
+            r, d, info = last
+            got[s].append((r.copy(), d.copy(), info["placement"].copy()))
+            if len(got[s]) < steps:
+                env.act(s, greedy(obs))
+    for i in range(shards):
+        assert same(expected[i], got[i][:steps]), f"shard {i} differs"
+
+
+def test_async_shards_report_errors_and_misuse():
+    with taverngym.AsyncBatchEnv(2, games_per_shard=2, seed=1) as env:
+        s, obs, _ = env.next()
+        with pytest.raises(ValueError, match="no shard"):
+            env.act(9, [0])
+        env.act(s, [0, 0, 0, 0])  # wrong number of actions for a 2-slot shard: surfaces in next()
+        with pytest.raises(ValueError):
+            for _ in range(3):
+                env.next(timeout=30)
+    with pytest.raises(ValueError):
+        taverngym.AsyncBatchEnv(0, games_per_shard=1)
