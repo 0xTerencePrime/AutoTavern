@@ -1,0 +1,23 @@
+# TODO and known issues
+
+Single source of truth for what is **not** finished. `python ci/acceptance.py` checks this file's format.
+Status: `OPEN` (can be worked now) · `BLOCKED` (needs evidence or a decision from outside this repo) · `DONE`.
+
+**Season 15 equivalence with the live server is NOT verified.** Everything below is a gap in that claim.
+
+| ID | Status | Area | Issue | Unblock / next step |
+| --- | --- | --- | --- | --- |
+| T1 | BLOCKED | Rules | Growing Ooze family (135985, 136344, 136272): size of later improvements, which held cards and whether it carries across fights is unknown (O1-O3 in `docs/patch_37_2/UNRESOLVED.md`). | Client observation or Power.log for the O1-O3 scenarios. |
+| T2 | BLOCKED | Rules | Deflect-o-Bot 61930: whether its own reborn/resummon triggers it. | Same-board client comparison; record attack and divine shield. |
+| T3 | BLOCKED | Rules | Timewarped Warden 127761: default Yogg outcome weights are inherited assumptions. | Traceable probability table or documented sampling with error bars. |
+| T4 | BLOCKED | Rules | N'Zoth / deity: simultaneous deaths, reborn, copied deathrattles, attribute inheritance (N1-N5). Only one main entity is tracked. | Client logs for N1-N5. |
+| T5 | BLOCKED | Pool | Naga spells 110406 / 120900 / 130713 still carry original pool flags but are not in the audited season list. Scripts exist; kept out of natural pools. | An authoritative season roster or an in-game sighting. |
+| T6 | BLOCKED | Pool | Dark Gift / Eternus ordering uses an explicit preview timing, not a client-confirmed one (`docs/patch_37_2/RESOLUTIONS.md`). | First-divergence replay. |
+| T7 | BLOCKED | Validation | No first-divergence replay against the live server; no independent review of the Season 15 rules. | Obtain replays; independent reviewer. |
+| T8 | OPEN | Content | 10 historical stat spells have no script (`docs/patch_37_2/historical.stat_spells.jsonl`). All are excluded from the season pool, so there is no gameplay effect today. | Implement only if one is added to the season pool. |
+| T9 | OPEN | Data | 60 field differences outside the audited scope and 3 undefined game modes (`docs/patch_37_2/client_258741.audit.json`). | Review and either import or document each. |
+| T10 | OPEN | Benchmark | TavernBench (960 tasks) still targets 36.6.3; no Season 15 task set or model results exist. Tool-use scenes saved under 36.6.3 report `state_incompatible` under the Season 15 engine. | Design and generate a Season 15 task set (generators are not part of this repo). |
+| T11 | DONE | Process | Acceptance job added to the GitHub workflow (`python ci/acceptance.py --strict`). | Verify the first remote run; this environment cannot read Actions results. |
+| T12 | OPEN | Data | Policy tags such as `USER-S15-0003` remain in `docs/patch_37_2/*.jsonl` as opaque identifiers; the ledger they point to is not published. | Replace with public issue numbers once an issue tracker is used. |
+
+When you close an item, change its status to `DONE` in the same commit that fixes it, and mention the test that guards it.

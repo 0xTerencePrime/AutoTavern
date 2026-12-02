@@ -1,15 +1,23 @@
-# Public preview checks
+# Acceptance and checks
+
+**One command for reviewers:** `python ci/acceptance.py` (add `--quick` to skip compilation, `--strict` to
+fail on skipped stages, `--list` for stage names). It checks sources, generated data, formatting, strict
+Clippy, Rust and Python tests, `docs/CONTENT.md`, repeated-seed determinism, fuzz invariants, repository
+hygiene (private addresses, paths, credentials, forbidden files), a pinned hash of the historical TavernBench
+files (`ci/benchmark.sha256`), `TODO.md` format and, when installed, `gitleaks` over the full history.
+The result is printed and saved to `target/acceptance/report.json`. Passing does not prove agreement with
+the live game server; open gaps are listed in [TODO.md](../TODO.md).
+
+## Individual commands
 
 `python ci/check.py --source-only` parses the maintained Python sources and regenerates the
 Season 15 card table from committed inputs. It does not replace compiled-engine tests.
 `python ci/check.py` additionally runs the locked Rust workspace and Python/migration tests;
 first install a wheel built from the same checkout into a fresh environment.
 
-The existing GitHub workflow is retained unchanged from the public base. It runs formatting,
-strict Clippy, release Rust tests and Python 3.10/3.12 tests using an editable installation.
-Fresh-wheel acceptance, generated-content checks, repeated-seed fuzz/stress and full-history
-secret scanning remain separate reviewer commands; they are not covered by that workflow.
-Extending the workflow is deferred to the next reviewer. A workflow run is not review approval.
+The GitHub workflow runs formatting, strict Clippy, release Rust tests and Python 3.10/3.12 tests, plus an
+`acceptance` job that runs `python ci/acceptance.py --strict` with `gitleaks`. A workflow run is not review
+approval, and this repository's tooling cannot read remote run results: look at the Actions tab.
 
 ```bash
 python tools/gen_carddb.py --check
