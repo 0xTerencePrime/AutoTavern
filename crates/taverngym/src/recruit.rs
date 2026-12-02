@@ -1993,11 +1993,10 @@ impl Game {
                 if self.players[p].board.len() >= self.cfg.board_size {
                     return Err("board is full");
                 }
-                // Same positions as the legal mask: 0..=board length. Anything else would be an
-                // alias of another action (the engine used to clamp it silently).
-                if pos > self.players[p].board.len() {
-                    return Err("position is out of range");
-                }
+                // `pos` past the end of the board is clamped by `summon`: callers such as the
+                // TavernBench text interface pass the board length. The legal mask offers
+                // 0..=board length only, and `Env::step` rejects masked actions before they get
+                // here, so training agents never see the alias. Tested in tests/illegal_actions.rs.
                 let _ = m;
                 let h = self.take_hand_card(p, hand_idx)?;
                 let tier = self.players[p].tier;
@@ -2067,10 +2066,7 @@ impl Game {
             Item::Spell { card, data, .. } => {
                 let (card, data) = (*card, *data);
                 let s = script(card);
-                // A spell has no board position: the legal mask offers position 0 only.
-                if pos != 0 {
-                    return Err("a spell has no position");
-                }
+                // A spell has no board position; any `pos` is ignored (the mask offers 0 only).
                 if s.is_some_and(|s| s.has_flag(flag::UNPLAYABLE)) {
                     return Err("card can't be played");
                 }

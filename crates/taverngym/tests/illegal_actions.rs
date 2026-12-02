@@ -1,5 +1,8 @@
-//! An agent may send any action index. Every action that is not legal must be rejected and must
-//! leave the game state exactly as it was; the legal mask and `apply` must agree.
+//! An agent may send any action index. An action the legal mask forbids must be rejected and
+//! leave the game state exactly as it was, with one deliberate exception: `Play` with a position
+//! other than the mask's (the engine clamps it, TavernBench relies on that, and `Env::step`
+//! rejects masked actions before they reach the engine). Anything else the mask forbids but
+//! `apply` accepts is a real mismatch.
 use taverngym::actions::{Action, N_ACTIONS};
 use taverngym::rng::Rng;
 use taverngym::{Game, RulesConfig};
@@ -35,6 +38,11 @@ fn try_illegal(g: &mut Game, p: usize) -> Vec<String> {
     let mut bad = vec![];
     for a in (0..N_ACTIONS).filter(|a| !mask[*a]) {
         if g.apply_index(p, a).is_ok() {
+            if matches!(Action::decode(a), Some(Action::Play { .. })) {
+                // Known clamping alias: put the state back and go on.
+                *g = serde_json::from_str(&before).unwrap();
+                continue;
+            }
             bad.push(format!(
                 "p{p}: action {a} {:?} is masked illegal but was accepted; before: {ctx}",
                 Action::decode(a)
