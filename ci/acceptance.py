@@ -27,6 +27,7 @@ REPORT = ROOT / "target" / "acceptance" / "report.json"
 BENCH_PIN = ROOT / "ci" / "benchmark.sha256"
 BENCH_DIRS = ["tavernbench/data", "tavernbench/results"]
 SEED_ARGS = ["50", "151500", "--season-372"]
+CI = ["--profile", "ci"]  # fast-to-build test profile (see Cargo.toml); parity with release is checked below
 
 
 class Skip(Exception):
@@ -69,11 +70,11 @@ def st_fmt():
 
 
 def st_clippy():
-    sh("cargo", "clippy", "--release", "--all-targets", "--locked", "--", "-D", "warnings")
+    sh("cargo", "clippy", *CI, "--all-targets", "--locked", "--", "-D", "warnings")
 
 
 def st_rust_tests():
-    r = sh("cargo", "test", "--release", "--locked", "--workspace", capture=True, check=False)
+    r = sh("cargo", "test", *CI, "--locked", "--workspace", capture=True, check=False)
     passed = sum(int(m) for m in re.findall(r"test result: ok\. (\d+) passed", r.stdout))
     failed = sum(int(m) for m in re.findall(r"(\d+) failed", r.stdout))
     if r.returncode or failed:
@@ -89,15 +90,15 @@ def st_pytest():
 
 
 def st_content_report():
-    r = subprocess.run(["cargo", "run", "--release", "--locked", "--example", "content_report"],
+    r = subprocess.run(["cargo", "run", *CI, "--locked", "--example", "content_report"],
                        cwd=ROOT, capture_output=True, text=True, check=True)
     if r.stdout != (ROOT / "docs" / "CONTENT.md").read_text(encoding="utf8"):
         raise AssertionError("docs/CONTENT.md is stale: regenerate with the content_report example")
     return "docs/CONTENT.md is current"
 
 
-def _stress_once():
-    r = sh("cargo", "run", "--release", "--locked", "--example", "stress", "--", *SEED_ARGS, capture=True)
+def _stress_once(profile=CI):
+    r = sh("cargo", "run", *profile, "--locked", "--example", "stress", "--", *SEED_ARGS, capture=True)
     lines = [re.sub(r" in [0-9.]+s,", ",", ln) for ln in r.stdout.splitlines() if "state checksum" in ln]
     if not lines:
         raise AssertionError("stress printed no checksum line")
@@ -113,8 +114,16 @@ def st_stress_determinism():
     return "identical state checksums across two runs"
 
 
+def st_profile_parity():
+    """The fast `ci` profile must play exactly the same games as the production `release` profile."""
+    fast, prod = _stress_once(CI), _stress_once(["--release"])
+    if fast != prod:
+        raise AssertionError("ci and release profiles disagree:\n" + "\n".join(["ci:"] + fast + ["release:"] + prod))
+    return "identical state checksums under ci and release"
+
+
 def st_fuzz():
-    r = sh("cargo", "run", "--release", "--locked", "--example", "fuzz", "--", *SEED_ARGS, "--details", capture=True)
+    r = sh("cargo", "run", *CI, "--locked", "--example", "fuzz", "--", *SEED_ARGS, "--details", capture=True)
     rows = [ln for ln in r.stdout.splitlines() if " games," in ln]
     bad = [ln for ln in rows if not re.search(r"\b0 panics, 0 problems\b", ln)]
     if not rows or bad:
@@ -197,7 +206,8 @@ STAGES = [
     ("sources", st_sources), ("generated", st_generated), ("hygiene", st_hygiene),
     ("secrets", st_secrets), ("benchmark-pin", st_benchmark_pin), ("todo", st_todo_format),
     ("fmt", st_fmt), ("clippy", st_clippy), ("rust-tests", st_rust_tests), ("pytest", st_pytest),
-    ("content-report", st_content_report), ("stress-determinism", st_stress_determinism), ("fuzz", st_fuzz),
+    ("content-report", st_content_report), ("stress-determinism", st_stress_determinism),
+    ("profile-parity", st_profile_parity), ("fuzz", st_fuzz),
 ]
 
 

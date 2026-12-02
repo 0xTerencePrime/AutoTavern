@@ -14,7 +14,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
       - run: cargo clippy --release --all-targets -- -D warnings
-      - run: cargo test --release
+      - run: cargo test --profile ci
 
   python:
     runs-on: ubuntu-latest
