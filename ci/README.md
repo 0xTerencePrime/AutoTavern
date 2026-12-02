@@ -13,8 +13,7 @@ full test build takes minutes instead of tens of minutes. It must play exactly t
 production `release` profile, which the `profile-parity` stage of `python ci/acceptance.py` checks
 (identical fixed-seed state checksums). Use `--release` for training and benchmarking.
 
-Measured on a Mac mini M4 as the self-hosted runner: the full acceptance takes 7 minutes with a cold build cache
-(plus a one-time 3 minute Rust install) and **54 seconds** with a warm one; the GitHub cloud runner takes about 8 minutes.
+The full acceptance takes about 8 minutes on the GitHub cloud runner.
 
 ## Individual commands
 
@@ -49,12 +48,3 @@ seed range and compare results while excluding elapsed time. Fuzz and stress che
 invariants and determinism, not agreement with the live server or policy strength.
 
 See [UNRESOLVED](../docs/patch_37_2/UNRESOLVED.md).
-
-## Self-hosted runner (optional)
-
-`.github/workflows/local.yml` runs the full strict acceptance on a self-hosted macOS ARM64 runner (default
-labels `self-hosted, macOS, ARM64`), only when a collaborator pushes a branch named `local/**`. The runner needs rustup,
-python3, gitleaks and the `gh` CLI. **Do not register a runner on a public repository unless
-Settings > Actions > General > "Fork pull request workflows from outside collaborators" requires approval
-for all outside collaborators**, and run it as a dedicated user or container with no private data or
-credentials: any workflow in the repository, including one changed by a pull request, can target it.
